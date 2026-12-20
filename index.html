@@ -48,17 +48,6 @@ section .unter{text-align:center;color:var(--muted);margin:0 auto 28px;max-width
 .karte h3{margin:6px 0 4px;color:var(--cyan);font-size:19px}
 .karte p{margin:0;color:#c3d4e6;font-size:15.5px}
 
-/* Bildergalerie */
-.galerie{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
-.galerie figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in;transition:transform .15s,border-color .15s}
-.galerie figure:hover{transform:translateY(-3px);border-color:var(--cyan)}
-.galerie img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;display:block}
-.galerie figcaption{padding:10px 14px;font-size:15px;color:#c3d4e6}
-.galerie figcaption b{color:var(--text)}
-#gross{position:fixed;inset:0;z-index:40;background:#000d;display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
-#gross.an{display:flex}
-#gross img{max-width:96vw;max-height:88vh;border-radius:10px;border:1px solid var(--line)}
-#gross p{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#cde}
 
 /* Schritte */
 .schritte{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;counter-reset:s}
@@ -129,21 +118,6 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
 
   <section>
     <div class="wrap">
-      <h2>Bilder aus dem Spiel</h2>
-      <p class="unter">Klick auf ein Bild, um es groß anzusehen.</p>
-      <div class="galerie">
-        <figure><img src="bilder/polizeiscan.png" alt="Andocken während eines Polizeiscans" loading="lazy"><figcaption><b>Andocken unter Beobachtung</b> – der Polizeiscan läuft, Schmuggelware an Bord.</figcaption></figure>
-        <figure><img src="bilder/pilotenerstellung.png" alt="Pilotenerstellung" loading="lazy"><figcaption><b>Pilotenerstellung</b> – gestalte deinen eigenen Charakter.</figcaption></figure>
-        <figure><img src="bilder/karte-route-galaxie.png" alt="Galaxiekarte mit Route" loading="lazy"><figcaption><b>Galaxiekarte</b> – Routen planen über mehrere Systeme.</figcaption></figure>
-        <figure><img src="bilder/alle-schiffe-designs.png" alt="Übersicht aller Schiffe" loading="lazy"><figcaption><b>Die Flotte</b> – vom kleinen Kurier bis zum Schlachtschiff.</figcaption></figure>
-        <figure><img src="bilder/schiff-datenblatt.png" alt="Schiffsdatenblatt und Vergleich" loading="lazy"><figcaption><b>Schiffe vergleichen</b> – Werte prüfen, bevor du kaufst.</figcaption></figure>
-        <figure><img src="bilder/fraktionsakte.png" alt="Fraktionsakte der Föderation" loading="lazy"><figcaption><b>Fraktionen</b> – jede mit eigener Geschichte und eigenen Zielen.</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
       <h2>So geht's los</h2>
       <p class="unter">Keine Installation, kein Konto. Nur ein aktueller Browser.</p>
       <div class="schritte">
@@ -156,8 +130,6 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
     </div>
   </section>
 </main>
-
-<div id="gross"><img alt=""><p></p></div>
 
 <footer>
   <div class="wrap">
@@ -207,15 +179,6 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
     }
   };
 
-  // Bilder groß anzeigen
-  const gross = document.getElementById('gross');
-  document.querySelectorAll('.galerie figure').forEach(f => f.onclick = () => {
-    gross.querySelector('img').src = f.querySelector('img').src;
-    gross.querySelector('p').textContent = f.querySelector('figcaption').textContent;
-    gross.classList.add('an');
-  });
-  gross.onclick = () => gross.classList.remove('an');
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') gross.classList.remove('an'); });
 })();
 </script>
 </body>
