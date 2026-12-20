@@ -221,6 +221,8 @@ button.danger{border-color:#a03030;color:#ff9a9a}button.danger:hover:not(:disabl
 .dl.green{color:#6fe39a}.dl.warn{color:#ffb04a}.dl.red{color:#ff6a6a}
 .time-info{margin:6px 0 10px;padding:8px 12px;border:1px solid rgba(120,180,255,.3);border-left:4px solid #4ad8ff;border-radius:8px;background:rgba(20,50,90,.3);font-size:13px;line-height:1.5}
 button.fs-corner{position:absolute;top:14px;left:14px;font-size:14px;padding:6px 12px;z-index:5;opacity:.85}button.fs-corner:hover{opacity:1}
+button.quit-corner{position:absolute;top:14px;right:14px;font-size:14px;padding:6px 12px;z-index:5}
+.quit-screen h2{font-size:30px;margin:10px 0}.quit-screen p{color:#cfe0ff;font-size:16px;line-height:1.6;max-width:560px}
 .toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:200;background:rgba(10,40,25,.95);border:1px solid #5aff9a;color:#bfffd0;padding:12px 22px;border-radius:10px;font-size:15px;box-shadow:0 0 20px rgba(90,255,154,.35);animation:tiIn .25s both;pointer-events:none}.toast.out{animation:tiOut .45s forwards}
 .mk-filters{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.mk-filters button.sel{background:#2a5a8a;border-color:#6ab0ff;color:#fff}
 .mk-hc{background:linear-gradient(180deg,rgba(10,40,30,.5),rgba(10,25,40,.4));border:1px solid #1f5a4a}
@@ -636,7 +638,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.45.1';
+const GAME_VERSION = '0.47.0';
 const COPYRIGHT = '© 2026 Krzysztof Przybycin';
 
 const GOODS = {
@@ -1579,6 +1581,14 @@ function logoSVG(w = 760) {
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.47.0', t: 'Neue Flugvarianten', g: [
+    ['Neue Inhalte', ['Drei neue Landevarianten auf Planeten: Spiralabstieg, Sturzflug mit Abfangen und Tiefflug über das Gelände.', 'Drei neue Anflüge an Stationen: Korkenzieher, Sturzanflug von oben und Slalom.', 'Drei neue Sprungtunnel: Hexagon-Tunnel in Regenbogenfarben, Plasmaspirale und Sternenregen mit Blitzen.', 'Bei Starts fliegt das Schiff in den neuen Varianten immer vorwärts.']],
+  ] },
+  { v: '0.46.0', t: 'Spiel beenden & neuer Erdstart', g: [
+    ['Neue Inhalte', ['Knopf „⏻ Spiel beenden“ im Hauptmenü oben rechts.', '„💾 Speichern und beenden“ im Stationsmenü und im Pausemenü: speichert automatisch und beendet das Spiel.', 'Neue Startanimation von der Erde: senkrecht abheben, über der Plattform drehen und mit Nachbrenner über den Ozean in den Himmel – inklusive Durchbrechen der Schallmauer.', 'Neues Kapitel „⏻ Spiel beenden“ in der Spielanleitung.']],
+    ['Verbessert', ['Das Pausemenü ist aufgeräumter.']],
+    ['Fehler behoben', ['Beim Start von der Erde flog das Schiff teilweise rückwärts – jetzt fliegt es immer vorwärts.']],
+  ] },
   { v: '0.45.1', t: 'Vollbild-Knopf in der Ecke', g: [
     ['Verbessert', ['Der Vollbild-Knopf im Hauptmenü sitzt jetzt klein oben links in der Ecke.']],
   ] },
@@ -3583,6 +3593,9 @@ const Anim3D = (() => {
     else if (variant === 1) { const a = 1.25 * (1 - easeInOut(u)) * (side || 1); const R = lerp(340, 0, easeOut(u)); p = V(Math.sin(a) * R, (1 - u) * 45, lerp(hz + 20, IN, easeInOut(clamp((u - 0.6) / 0.4, 0, 1))) + Math.cos(a) * R); }
     else if (variant === 3) { const e = easeInOut(u); p = V(lerp(70, 0, e), lerp(35, 0, e), lerp(hz + 260, IN, e)); }
     else if (variant === 6) { const e = easeOut(u); p = V(0, lerp(-40, 0, e), lerp(hz + 300, IN, e)); }
+    else if (variant === 8) { const e = easeInOut(u), a = (1 - e) * 3.2 * (side || 1), R = 60 * (1 - e); p = V(Math.cos(a) * R, Math.sin(a) * R * 0.7, lerp(hz + 360, IN, e)); } // Korkenzieher
+    else if (variant === 9) { const e = easeInOut(u); p = V(0, lerp(220, 0, Math.min(1, e * 1.4)), lerp(hz + 200, IN, e)); } // Sturzanflug von oben
+    else if (variant === 10) { const e = easeInOut(u); p = V(Math.sin(e * Math.PI * 1.5) * 90 * (1 - e) * (side || 1), lerp(-25, 0, e), lerp(hz + 380, IN, e)); } // Slalom
     else { const e = easeOut(u); p = V(0, 0, lerp(hz + 320, IN, e)); p.y = 20 * clamp((p.z - hz) / 320, 0, 1); }
     // Einfädeln: vor dem Hangar mittig und waagerecht ausrichten
     const k = clamp((p.z - hz - 6) / 50, 0, 1); const kk = k * k * (3 - 2 * k); p.x *= kk; p.y *= kk;
@@ -3632,7 +3645,7 @@ const Anim3D = (() => {
   function earthHud(u, takeoff, h) {
     const name = (G && G.pilot ? G.pilot.name : 'Pilot').toUpperCase();
     if (!takeoff) { if (u < 0.42) return `🌊 KÜSTENANFLUG ÜBER DEN OZEAN · HÖHE ${fmt(Math.round(h * 12))} m · HEIMATHAFEN IN SICHT`; if (u < TDE) return `▼ ANFLUG HEIMATHAFEN · LANDEPLATTFORM 1 · HÖHE ${fmt(Math.round(h * 12))} m`; if (u < 0.88) return '✔ AUFGESETZT · VERRIEGELUNG AKTIV'; if (u < 0.97) return '⤓ PLATTFORM FÄHRT IN DEN HANGAR'; return `🏡 WILLKOMMEN ZU HAUSE, ${name}`; }
-    if (u > 0.97) return '🏡 HEIMATHANGAR · HANGARTORE ÖFFNEN'; if (u > 0.88) return '⤒ PLATTFORM FÄHRT HOCH'; if (u > TDE - 0.04) return '🔥 ZÜNDUNG · TRIEBWERKE AUF 100 %'; if (u > 0.42) return `▲ ABHEBEN · HÖHE ${fmt(Math.round(h * 12))} m`; return `🌊 STEIGFLUG ÜBER DEN OZEAN · HÖHE ${fmt(Math.round(h * 12))} m`;
+    if (u > 0.97) return '🏡 HEIMATHANGAR · HANGARTORE ÖFFNEN'; if (u > 0.88) return '⤒ PLATTFORM FÄHRT HOCH'; if (u > TDE - 0.04) return '🔥 ZÜNDUNG · TRIEBWERKE AUF 100 %'; if (u > 0.6) return `▲ ABHEBEN · SCHWEBEFLUG · HÖHE ${fmt(Math.round(h * 12))} m`; return `🚀 STEIGFLUG ÜBER DEN OZEAN · HÖHE ${fmt(Math.round(h * 12))} m · SCHUB 100 %`;
   }
   const TDE = 0.84;
   // Heimatbasis Erde in 3D: Kuppelhangar, Seitenhangars, Tower, Aufzugsplattform mit Hangartoren
@@ -3745,6 +3758,10 @@ const Anim3D = (() => {
       if (u < 0.42) { const k = u / 0.42, e = easeInOut(k); return { x: lerp(520, 0, e), z: lerp(-260, 40, e) + Math.sin(k * Math.PI) * 90, y: lerp(110, 46, e) }; }
       if (u < TD) { const k = (u - 0.42) / (TD - 0.42); return { x: 0, z: lerp(40, 0, easeOut(Math.min(1, k * 1.6))), y: lerp(46, y0, easeInOut(k)) }; }
       return { x: 0, y: y0, z: 0 }; }
+    function nvPos(u) { u = clamp(u, 0, 1); const yb = 1.9 * shipG.scale.y + 0.6, e = easeOut(u);
+      if (variant === 8) { const a = (1 - e) * 5, R = (1 - e) * 140; return { x: Math.cos(a) * R, z: Math.sin(a) * R, y: lerp(200, yb, e) }; } // Spiralabstieg
+      if (variant === 9) { const k = clamp(u / 0.7, 0, 1); return { x: lerp(-320, 0, easeOut(k)), z: lerp(-80, 0, easeOut(k)), y: u < 0.7 ? lerp(240, 26, easeIn(k)) : lerp(26, yb, easeInOut((u - 0.7) / 0.3)) }; } // Sturzflug mit Abfangen
+      return { x: lerp(260, 0, easeInOut(Math.min(1, u * 1.25))), z: Math.sin(Math.min(1, u * 1.25) * Math.PI) * 70, y: lerp(55, yb, easeInOut(u)) }; } // 10: Tiefflug über das Gelände
     function groundFrame(u) { // u: 0..1 Landung (1 = gelandet)
       let y = lerp(160, 1.9 * shipG.scale.y + 0.6, easeOut(u));
       let x = 0, z = 0;
@@ -3754,27 +3771,42 @@ const Anim3D = (() => {
       if (variant === 4) { x = Math.sin(u * 5) * (1 - u) * 50; z = Math.cos(u * 5) * (1 - u) * 50; }
       if (variant === 3) { x = (1 - easeOut(u)) * -110; }
       if (variant === 5) { z = (1 - easeOut(u)) * -160; x = (1 - easeOut(u)) * 40; }
-      shipG.position.set(x, y, z);
-      if (EARTH) { const uu = Math.min(u, 0.41), a = earthPath(uu), b = earthPath(uu + 0.01); const yaw = Math.atan2(b.x - a.x, b.z - a.z); const k = clamp(u / 0.42, 0, 1); shipG.rotation.set(0, yaw, 0); shipG.rotateY(Math.PI); shipG.rotateZ(u < 0.42 ? Math.sin(k * Math.PI) * 0.4 : 0); }
+      const NV = !EARTH && variant >= 8; if (NV) { const P = nvPos(u); x = P.x; y = P.y; z = P.z; }
+      const TOE = EARTH && takeoff && u < TD; let toFwd = null;
+      if (TOE) { // Neuer Erdstart: senkrecht abheben, drehen, dann mit Nachbrenner vorwärts über den Ozean steigen
+        const y0 = 1.9 * shipG.scale.y + 1.2, H = 42, DIR = V(1, 0, -0.55).normalize(), U1 = 0.6;
+        const a0 = earthPath(0.405), b0 = earthPath(0.415), yawPad = Math.atan2(b0.x - a0.x, b0.z - a0.z) + Math.PI, yawOut = Math.atan2(DIR.x, DIR.z) + Math.PI;
+        if (u >= U1) { const k = (TD - u) / (TD - U1); x = 0; z = 0; y = lerp(y0, H, easeInOut(k)) + Math.sin(k * 9) * 0.3;
+          shipG.position.set(x, y, z); shipG.rotation.set(0, lerp(yawPad, yawOut + (yawOut - yawPad > Math.PI ? -TAU : yawOut - yawPad < -Math.PI ? TAU : 0), easeInOut(clamp((k - 0.25) / 0.75, 0, 1))), 0); shipG.rotateX(-0.18 * clamp((k - 0.7) / 0.3, 0, 1)); }
+        else { const s2 = (U1 - u) / U1, d = 1100 * s2 * s2 + 60 * s2, hh = H + 420 * Math.pow(s2, 1.6);
+          x = DIR.x * d; z = DIR.z * d + Math.sin(s2 * 2.2) * 60; y = hh; const vel = V(DIR.x * (2200 * s2 + 60), 420 * 1.6 * Math.pow(Math.max(s2, 0.02), 0.6), DIR.z * (2200 * s2 + 60) + Math.cos(s2 * 2.2) * 132).normalize();
+          shipG.position.set(x, y, z); shipG.lookAt(shipG.position.clone().sub(vel)); shipG.rotateZ(Math.sin(s2 * 2.2) * 0.35); toFwd = vel;
+          if (s2 > 0.42 && !FX.boom2) { FX.boom2 = true; shockG.fire(shipG.position.clone(), LG * 7, 0.8); FX.shake = LG * 0.1; FX.boomT = 1.2; } }
+      } else shipG.position.set(x, y, z);
+      if (TOE) { }
+      else if (NV) { const uu = Math.min(u, 0.78), a = nvPos(uu), b = nvPos(takeoff ? uu - 0.012 : uu + 0.012); const dx = b.x - a.x, dz = b.z - a.z;
+        if (Math.hypot(dx, dz) > 0.01) { shipG.rotation.set(0, Math.atan2(dx, dz), 0); shipG.rotateY(Math.PI); shipG.rotateX((takeoff ? -1 : 1) * clamp((a.y - b.y) * 0.04, -0.5, 0.5)); shipG.rotateZ(variant === 8 ? 0.35 : variant === 10 ? Math.sin(uu * 8) * 0.3 : 0); } }
+      else if (EARTH) { const uu = Math.min(u, 0.41), a = earthPath(uu), b = earthPath(uu + 0.01); const yaw = Math.atan2(b.x - a.x, b.z - a.z); const k = clamp(u / 0.42, 0, 1); shipG.rotation.set(0, yaw, 0); shipG.rotateY(Math.PI); shipG.rotateZ(u < 0.42 ? Math.sin(k * Math.PI) * 0.4 : 0); }
       else shipG.rotation.set(variant === 2 ? (1 - u) * 0.5 : 0, variant === 1 ? (1 - u) * 1.2 : 0, 0);
-      shipG.setLegs(clamp((u - (EARTH ? 0.6 : 0.65)) / 0.25, 0, 1));
+      shipG.setLegs(TOE ? clamp((u - 0.7) / 0.14, 0, 1) : clamp((u - (EARTH ? 0.6 : 0.65)) / 0.25, 0, 1));
       const near = clamp((u - 0.6) / 0.4, 0, 1);
-      shipG.setThrust(u < TD + 0.01 ? 0.3 + near * 0.9 : 0.05);
+      shipG.setThrust(toFwd ? 1.6 : u < TD + 0.01 ? 0.3 + near * 0.9 : 0.05);
+      if (toFwd) { const sp = shipG.position; for (let i = 0; i < 2; i++) exG.emit(sp.clone().addScaledVector(toFwd, -LG * 0.6), toFwd.clone().multiplyScalar(-LG * 6), 2, LG * 0.35, 0.45, LG * 0.2, Math.random() < 0.5 ? '#9fdcff' : '#ffb060'); }
       if (surf.group.userData.update) surf.group.userData.update();
       surf.padLights.forEach((l, i) => l.material.opacity = (Math.sin(performance.now() / 150 + i) > 0) ? 1 : 0.2);
       cl.forEach(s => { s.material.opacity = 0.8 * clamp(1 - u * 1.6, 0, 1); });
       const dustAmt = clamp(1 - y / 25, 0, 1) * (u < 0.98 || takeoff ? 1 : 0.3);
       dust.forEach(d => { d.r = ((d.r || 0) + d.sp * 0.05) % 30; d.s.position.set(x + Math.cos(d.a) * d.r, 1.5 + d.r * 0.1, z + Math.sin(d.a) * d.r); d.s.material.opacity = dustAmt * (1 - d.r / 30) * 0.6; d.s.scale.setScalar(4 + d.r * 0.4); });
       { const sp = shipG.position, h = Math.max(0.5, sp.y);
-        lamp.visible = u < 0.97; lamp.position.copy(sp); lamp.scale.set(LG * 0.25 + h * 0.18, h, LG * 0.25 + h * 0.18); lamp.userData.m.material.opacity = 0.07 + Math.random() * 0.03;
+        lamp.visible = u < 0.97 && !toFwd; lamp.position.copy(sp); lamp.scale.set(LG * 0.25 + h * 0.18, h, LG * 0.25 + h * 0.18); lamp.userData.m.material.opacity = 0.07 + Math.random() * 0.03;
         padGlow.position.set(sp.x, 0.6, sp.z); padGlow.material.opacity = clamp(1 - h / 90, 0, 1) * 0.28; padGlow.scale.setScalar(LG * 2 + h * 0.4);
         padLight.position.set(sp.x, 3, sp.z); padLight.intensity = clamp(1 - h / 60, 0, 1) * 6 * (0.8 + Math.random() * 0.4);
-        if (u < TD + 0.015) exG.emit(sp.clone().add(V(0, -LG * 0.15, 0)), V(0, -LG * 5, 0), 2, LG * 0.3, 0.3, LG * 0.15, Math.random() < 0.5 ? '#bfe8ff' : '#ffd090');
+        if (u < TD + 0.015 && !toFwd) exG.emit(sp.clone().add(V(0, -LG * 0.15, 0)), V(0, -LG * 5, 0), 2, LG * 0.3, 0.3, LG * 0.15, Math.random() < 0.5 ? '#bfe8ff' : '#ffd090');
         if (h < 30 && u < TD + 0.015) { dustP.emit(V(sp.x, 0.8, sp.z), V(0, LG * 0.3, 0), 2, LG * 1.1, 1.6, LG * 1.6); FX.shake = Math.max(FX.shake, (1 - h / 30) * LG * 0.02); }
         if (!takeoff && u >= TD && !FX.touched) { FX.touched = true; shockG.fire(V(sp.x, 0.5, sp.z), LG * 5, 1.0); dustP.emit(V(sp.x, 0.8, sp.z), V(0, LG * 0.6, 0), 40, LG * 1.6, 2.2, LG * 4); FX.shake = LG * 0.12; }
         if (takeoff && u < TD - 0.04 && !FX.lifted) { FX.lifted = true; shockG.fire(V(sp.x, 0.5, sp.z), LG * 6, 0.9); dustP.emit(V(sp.x, 0.8, sp.z), V(0, LG * 0.8, 0), 50, LG * 1.6, 2.2, LG * 4); FX.shake = LG * 0.15; }
         ign.position.set(sp.x, Math.max(0.6, sp.y - LG * 0.3), sp.z); ign.material.opacity = takeoff ? clamp((u - 0.85) / 0.15, 0, 1) * (0.35 + Math.random() * 0.25) : 0; ign.scale.setScalar(LG * 2.2);
-        if (EARTH) FX.hud = earthHud(u, takeoff, h); else
+        if (EARTH) { FX.hud = earthHud(u, takeoff, h); if (FX.boomT > 0) { FX.boomT -= FX.dt; FX.hud = '💥 SCHALLMAUER DURCHBROCHEN · NACHBRENNER AKTIV'; } } else
         FX.hud = takeoff ? (u > 0.93 ? '🔥 ZÜNDUNG · TRIEBWERKE AUF 100 %' : `▲ ABHEBEN · HÖHE ${fmt(Math.round(h * 12))} m`) : u >= 0.97 ? `✔ AUFGESETZT · ${loc.name.toUpperCase()}` : `▼ LANDEANFLUG · HÖHE ${fmt(Math.round(h * 12))} m · LANDEBEINE ${u > 0.65 ? 'AUSGEFAHREN' : 'EINGEFAHREN'}`; }
       if (variant === 0) { const a = u * 1.6 + 0.4; camera.position.set(Math.cos(a) * 60, 18 + (1 - u) * 40, Math.sin(a) * 60); camera.lookAt(shipG.position); }
       else if (variant === 1) { camera.position.set(30, 6, 40); camera.lookAt(shipG.position.clone().add(V(0, 2, 0))); }
@@ -3915,12 +3947,14 @@ const Anim3D = (() => {
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 4);
       tube = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 1200, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, color: col(variant === 3 ? '#6a3cff' : c2), side: THREE.BackSide, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending })); tube.rotation.x = Math.PI / 2; tube.position.z = -560; sB.add(tube);
     }
+    if (variant === 8) for (let i = 0; i < 60; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(15, 0.6, 4, 6), glow(c2, 0.85)); r.position.z = -i * 18; sB.add(r); rings.push(r); } // Hexagon-Tunnel
+    const helix = []; if (variant === 9) for (let i = 0; i < 160; i++) { const sp = glowSprite(i % 3 ? c1 : '#ffffff', 5 + (i % 4), 0.9); sp.userData.i = i; sB.add(sp); helix.push(sp); } // Plasmaspirale
     const bolts = [];
     if (variant === 3) for (let i = 0; i < 7; i++) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(14 * 3), 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: col(i % 2 ? '#e8f4ff' : c1), transparent: true, opacity: 0, blending: THREE.AdditiveBlending })); sB.add(l); bolts.push(l); }
-    if (variant !== 1 && variant !== 3) {
-      const n = 900; const g = new THREE.BufferGeometry(); const p = new Float32Array(n * 6);
+    if (variant !== 1 && variant !== 3 && variant !== 9) {
+      const n = variant === 10 ? 1600 : 900; const g = new THREE.BufferGeometry(); const p = new Float32Array(n * 6);
       for (let i = 0; i < n; i++) { const a = Math.random() * TAU, r = 8 + Math.random() * 60, z = -Math.random() * 1100; p.set([Math.cos(a) * r, Math.sin(a) * r, z, Math.cos(a) * r, Math.sin(a) * r, z - 2], i * 6); }
-      g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const ls = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: col(variant === 2 ? '#ffffff' : variant === 4 ? c2 : c1), transparent: true, opacity: 0.9 })); sB.add(ls); streaks.push(ls);
+      g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const ls = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: col(variant === 2 || variant === 10 ? '#ffffff' : variant === 4 ? c2 : c1), transparent: true, opacity: 0.9 })); sB.add(ls); streaks.push(ls);
     }
     const clouds = []; for (let i = 0; i < (HY ? 26 : 16); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex(), color: col(HY ? [cg, '#5a7dff', '#ff9a5a', c2][i % 4] : (i % 2 ? c1 : c2)), transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false })); const a = Math.random() * TAU, r = 30 + Math.random() * 50, sz = 40 + Math.random() * 60; s.scale.set(sz, sz, 1); s.position.set(Math.cos(a) * r, Math.sin(a) * r, -i * 70); sB.add(s); clouds.push(s); }
     let vortex = null; const gals = [];
@@ -3998,8 +4032,10 @@ const Anim3D = (() => {
           else if (variant === 6) { camera.position.set(13, 1.5, z - 1); camera.lookAt(shipB.position); }
           else { camera.position.set(Math.sin(t * 13) * 0.3, 2.5 + Math.cos(t * 11) * 0.3, z + 14); camera.lookAt(0, 0, z - 40); }
           camera.fov = 65 + Math.sin(u * Math.PI) * 30; camera.updateProjectionMatrix();
-          rings.forEach((r, i) => { if (r.position.z > z + 20) r.position.z -= 60 * 18; r.rotation.z += 0.03; r.scale.setScalar(1 + Math.sin(t * 4 + i) * 0.1); if (variant === 5) r.material.color.setHSL(((i * 0.04) + t * 0.35) % 1, 1, 0.6); else r.material.color.set(i % 3 === 0 ? '#ffffff' : (i % 2 ? c1 : c2)); });
+          rings.forEach((r, i) => { if (r.position.z > z + 20) r.position.z -= 60 * 18; r.rotation.z += 0.03; r.scale.setScalar(1 + Math.sin(t * 4 + i) * 0.1); if (variant === 8) { r.rotation.z += 0.03 + u * 0.05; r.material.color.setHSL(((i * 0.03) + t * 0.5) % 1, 0.9, 0.6); } else if (variant === 5) r.material.color.setHSL(((i * 0.04) + t * 0.35) % 1, 1, 0.6); else r.material.color.set(i % 3 === 0 ? '#ffffff' : (i % 2 ? c1 : c2)); });
           if (variant === 4) streaks.forEach(ls => { ls.rotation.z += 0.04 + u * 0.08; });
+          if (variant === 9) helix.forEach(sp => { const i = sp.userData.i, zz = z - 20 - ((i * 7 + t * 260) % 1120) + 1120 * 0; const a = i * 0.45 + t * 4, r = 12 + Math.sin(i * 0.3 + t * 2) * 2; sp.position.set(Math.cos(a) * r * (i % 2 ? 1 : -1), Math.sin(a) * r, z + 20 - ((i * 7 + t * 260) % 1120)); });
+          if (variant === 10) { shipB.rotation.z = Math.sin(t * 2.2) * 0.8; FX.shake = Math.max(FX.shake, 0.4 + Math.random() * 0.3); }
           clouds.forEach((c, i) => { if (c.position.z > z + 30) c.position.z -= clouds.length * 70; c.material.rotation += 0.01; c.material.opacity = 0.18 + 0.12 * Math.sin(t * 3 + i); });
           if (vortex) { vortex.rotation.z += 0.012 + Math.sin(u * Math.PI) * 0.03; gals.forEach(gs => { gs.material.rotation += 0.004; }); }
           if (variant === 3) {
@@ -4013,7 +4049,7 @@ const Anim3D = (() => {
           }
           if (tube) { tube.material.map.offset.y -= 0.03 + u * 0.05; tube.rotation.y += 0.02; tube.position.z = z - 560; }
           streaks.forEach(ls => { const p = ls.geometry.attributes.position; const len = 4 + Math.sin(u * Math.PI) * 60; for (let i = 0; i < p.count; i += 2) { let zz = p.getZ(i); if (zz > z + 20) zz -= 1100; p.setZ(i, zz); p.setZ(i + 1, zz - len); } p.needsUpdate = true; });
-          let f = 0; if (u < 0.12) f = 1 - u / 0.12; if (u > 0.88) f = (u - 0.88) / 0.12; const fl = variant === 3 && Math.random() < 0.06 ? 0.35 : 0; setFade(f >= fl ? (u < 0.5 ? c2 : '#ffffff') : '#c8d8ff', Math.max(f, fl));
+          let f = 0; if (u < 0.12) f = 1 - u / 0.12; if (u > 0.88) f = (u - 0.88) / 0.12; const fl = (variant === 3 && Math.random() < 0.06) || (variant === 10 && Math.random() < 0.05) ? 0.35 : 0; setFade(f >= fl ? (u < 0.5 ? c2 : '#ffffff') : '#c8d8ff', Math.max(f, fl));
           return { scene: sB, camera };
         } else {
           const u = (t - TA - TB) / TC; camera.up.set(0, 1, 0); if (HY) gateC.userData.act(Math.max(0, 0.95 - u * 0.9), t); else { gateC.userData.disk.rotation.z -= 0.05; gateC.userData.core.material.opacity = 1 - u * 0.7; } strC.userData.set(u < 0.35 ? Math.pow(1 - u / 0.35, 2) * 200 : 0);
@@ -4623,7 +4659,8 @@ const Dock3D = (() => {
 
 // ===================== SPIELZUSTAND & WELT =====================
 let G = null;
-const ANIM_VARIANTS = 7;            // Spielstand (wird gespeichert)
+const ANIM_VARIANTS = 7; function animVariant() { const v = randi(0, ANIM_VARIANTS + 2); return v >= 7 ? v + 1 : v; } // 0–6 und 8–10 (7 = Galaxiesprung)
+           // Spielstand (wird gespeichert)
 const W = { missiles: [], pend: [], flash: 0, target: null, mouse: { x: 0, y: 0, left: false, right: false }, debris: [], rings: [], npcs: [], shots: [], parts: [], drops: [], msgs: [], t: 0, cam: { x: 0, y: 0 }, zoom: 1, grace: 0, spawnT: 10, fireCd: 0, bountySpawned: {}, hit: 0 };
 let mode = 'title';
 const keys = {};
@@ -5166,7 +5203,7 @@ async function tryLand(id) {
   const manual = Dock3D.manualOn(); const padN = randi(...Dock3D.padRange(L));
   await UI.towerComm(L, padN, manual);
   mode = 'anim'; const snd = sfx('land');
-  await Anim3D.play('land', { cine: { kick: L.home ? '🏡 Heimkehr' : L.type === 'planet' ? 'Landeanflug' : 'Andockmanöver', title: esc(L.name), sub: `${esc(SYSTEMS[L.sys].name)} · ${esc(GALAXIES[SYSTEMS[L.sys].gal].name)}${sysOwner(L.sys) ? ' · ' + FACTIONS[sysOwner(L.sys)].name : ''}`, at: 0.6 }, loc: L, partial: manual, shape: SHIPS[G.ship.type].shape, color: G.ship.color, paint: G.ship.paint, variant: randi(0, ANIM_VARIANTS - 1), caption: `<b>${esc(L.name)}</b><br>${L.type === 'planet' ? 'Landeanflug' : 'Andockmanöver'} … <small>(Leertaste: überspringen)</small>` });
+  await Anim3D.play('land', { cine: { kick: L.home ? '🏡 Heimkehr' : L.type === 'planet' ? 'Landeanflug' : 'Andockmanöver', title: esc(L.name), sub: `${esc(SYSTEMS[L.sys].name)} · ${esc(GALAXIES[SYSTEMS[L.sys].gal].name)}${sysOwner(L.sys) ? ' · ' + FACTIONS[sysOwner(L.sys)].name : ''}`, at: 0.6 }, loc: L, partial: manual, shape: SHIPS[G.ship.type].shape, color: G.ship.color, paint: G.ship.paint, variant: animVariant(), caption: `<b>${esc(L.name)}</b><br>${L.type === 'planet' ? 'Landeanflug' : 'Andockmanöver'} … <small>(Leertaste: überspringen)</small>` });
   if (snd) snd.stop(manual ? 0.4 : 1.2);
   if (manual) { const hum = sfx('hum'); Dock3D.clearLast(); await Dock3D.run('dock', { loc: L, shape: SHIPS[G.ship.type].shape, color: G.ship.color, paint: G.ship.paint, pad: padN, police: L.type === 'station' && !isAnarchy(L.sys) && L.look !== 'pirate', contraband: illegalAboard().length > 0 || smuggleAboard().length > 0 }); if (hum) hum.stop(0.8); sfx('ok'); }
   if (manual && Dock3D.last && Dock3D.last.police === 'scanned') await dockPoliceScan(L);
@@ -5195,7 +5232,7 @@ async function takeoff() {
   const manual = Dock3D.manualOn();
   if (manual) { const hum = sfx('hum'); Dock3D.clearLast(); await Dock3D.run('undock', { loc: L, shape: SHIPS[G.ship.type].shape, color: G.ship.color, paint: G.ship.paint }); if (hum) hum.stop(0.5); }
   const snd = sfx('takeoff');
-  await Anim3D.play('takeoff', { cine: { kick: L.home ? '🏡 Start vom Heimat-Raumhafen' : L.type === 'planet' ? 'Start' : 'Abdocken', title: esc(L.name), sub: `Kurs: ${esc(SYSTEMS[L.sys].name)} · Tag ${G.day}`, at: 0.4 }, loc: L, partial: manual, shape: SHIPS[G.ship.type].shape, color: G.ship.color, paint: G.ship.paint, variant: randi(0, ANIM_VARIANTS - 1), caption: `<b>${esc(L.name)}</b><br>${L.type === 'planet' ? 'Start' : 'Abdocken'} … <small>(Leertaste: überspringen)</small>` });
+  await Anim3D.play('takeoff', { cine: { kick: L.home ? '🏡 Start vom Heimat-Raumhafen' : L.type === 'planet' ? 'Start' : 'Abdocken', title: esc(L.name), sub: `Kurs: ${esc(SYSTEMS[L.sys].name)} · Tag ${G.day}`, at: 0.4 }, loc: L, partial: manual, shape: SHIPS[G.ship.type].shape, color: G.ship.color, paint: G.ship.paint, variant: animVariant(), caption: `<b>${esc(L.name)}</b><br>${L.type === 'planet' ? 'Start' : 'Abdocken'} … <small>(Leertaste: überspringen)</small>` });
   if (snd) snd.stop(1.5);
   const p = locPos(id); const a = Math.atan2(p.y, p.x) + rand(-0.6, 0.6);
   G.pos = { x: p.x + Math.cos(a) * (L.r + 190), y: p.y + Math.sin(a) * (L.r + 190) }; G.vel = { x: Math.cos(a) * 120, y: Math.sin(a) * 120 }; G.ang = a;
@@ -5209,7 +5246,7 @@ async function jump(g) {
   mode = 'anim'; const snd = sfx('warp', { hyper: !!g.hyper });
   const from = G.sys, to = g.to;
   const hyper = !!g.hyper; if (hyper) msg(`🌌 Galaxiesprung in den ${GALAXIES[SYSTEMS[to].gal].name}!`, '#ff9aff');
-  await Anim3D.play('warp', { cine: { kick: hyper ? '🌌 Galaxiesprung' : 'Sprung', title: esc(SYSTEMS[to].name), sub: `${esc(GALAXIES[SYSTEMS[to].gal].name)}${isAnarchy(to) ? ' · ☠ Anarchie' : sysOwner(to) ? ' · ' + FACTIONS[sysOwner(to)].name : ''}`, at: hyper ? 8.4 : 5.0 }, toName: SYSTEMS[to].name, hyper, galColor: GALAXIES[SYSTEMS[to].gal].color, shape: SHIPS[G.ship.type].shape, color: G.ship.color, paint: G.ship.paint, variant: hyper ? pick([1, 5]) : randi(0, ANIM_VARIANTS - 1), fromColor: SYSTEMS[from].star, toColor: SYSTEMS[to].star, toStar: SYSTEMS[to].star, caption: `${hyper ? '🌌 Galaxiesprung' : 'Sprung'} nach <b>${esc(SYSTEMS[to].name)}</b>${hyper ? ' (' + GALAXIES[SYSTEMS[to].gal].name + ')' : ''} … <small>(Leertaste: überspringen)</small>` });
+  await Anim3D.play('warp', { cine: { kick: hyper ? '🌌 Galaxiesprung' : 'Sprung', title: esc(SYSTEMS[to].name), sub: `${esc(GALAXIES[SYSTEMS[to].gal].name)}${isAnarchy(to) ? ' · ☠ Anarchie' : sysOwner(to) ? ' · ' + FACTIONS[sysOwner(to)].name : ''}`, at: hyper ? 8.4 : 5.0 }, toName: SYSTEMS[to].name, hyper, galColor: GALAXIES[SYSTEMS[to].gal].color, shape: SHIPS[G.ship.type].shape, color: G.ship.color, paint: G.ship.paint, variant: hyper ? pick([1, 5]) : animVariant(), fromColor: SYSTEMS[from].star, toColor: SYSTEMS[to].star, toStar: SYSTEMS[to].star, caption: `${hyper ? '🌌 Galaxiesprung' : 'Sprung'} nach <b>${esc(SYSTEMS[to].name)}</b>${hyper ? ' (' + GALAXIES[SYSTEMS[to].gal].name + ')' : ''} … <small>(Leertaste: überspringen)</small>` });
   if (snd) snd.stop(1.0);
   G.sysSeen = G.sysSeen || {}; const firstVisit = !G.sysSeen[to]; G.sysSeen[to] = true;
   G.sys = to; G.day++; jumpDayNote(); polUpdate(); G.stats.jumps++; for (const k in G.wantedSys) G.wantedSys[k] = Math.max(0, G.wantedSys[k] - 2); cleanMods();
@@ -7496,6 +7533,7 @@ const UI = (() => {
     m.appendChild(btn(musicOn ? '🎵 Musik: an' : '🎵 Musik: aus', e => { musicOn = !musicOn; audioInit(); audioApply(); e.target.innerHTML = musicOn ? '🎵 Musik: an' : '🎵 Musik: aus'; }, 'big'));
     { let pop = ''; try { pop = localStorage.getItem('ksa_pn_popup') || pnSeen; } catch (e) { } if (cmpVer(GAME_VERSION, pop) > 0) setTimeout(() => { if (mode === 'title') showUpdateNews(pop); }, 600); }
     d.appendChild(fsBtn('fs-corner'));
+    d.appendChild(btn('⏻ Spiel beenden', () => quitGame(false), 'quit-corner danger', false, 'Beendet das Spiel und schließt den Browser-Tab (falls der Browser das erlaubt).'));
     d.appendChild(m); d.appendChild(el('div', '', `<div id="title-copy"><b>${COPYRIGHT}</b> · ${GAME_NAME} v${GAME_VERSION} · Alle Rechte vorbehalten.</div>`)); root.appendChild(d);
   }
   // Eigene Bestätigung (Browser-confirm() ist in manchen Umgebungen gesperrt)
@@ -7639,6 +7677,17 @@ const UI = (() => {
   function fsBtn(cls) { const b = btn(fsLabel(), toggleFull, cls || '', false, FS_TIP); b.dataset.fs = '1'; return b; }
   if (!window._fsInit) { window._fsInit = true; const upd = () => { if (!fsApi()) window._fsExitT = performance.now(); document.querySelectorAll('[data-fs]').forEach(b => { b.innerHTML = fsLabel(); }); };
     document.addEventListener('fullscreenchange', upd); document.addEventListener('webkitfullscreenchange', upd); window.addEventListener('resize', () => setTimeout(upd, 100)); }
+  // ---------- Spiel beenden ----------
+  function quitGame(save) {
+    let ok = true; if (save) ok = saveGame('auto', true);
+    if (save && !ok) { toast('⚠ Speichern fehlgeschlagen – das Spiel wurde nicht beendet.'); return; }
+    closeAll(); mode = 'title';
+    try { window.close(); } catch (e) { }
+    // Browser erlauben das Schließen oft nur für Tabs, die per Skript geöffnet wurden – dann Abschlussbildschirm
+    setTimeout(() => { if (window.closed) return; closeAll(); const d = el('div', 'title-screen quit-screen');
+      d.innerHTML = `<div class="title-logo">${logoSVG(Math.min(480, window.innerWidth - 40))}</div><h2>👋 Spiel beendet</h2>${save ? '<p class="green">💾 Dein Spielstand wurde gespeichert (Autosave).</p>' : ''}<p>Dein Browser erlaubt dem Spiel nicht, sich selbst zu schließen.<br>Du kannst diesen Tab jetzt einfach schließen: <b>Strg + W</b> (Mac: <b>Cmd + W</b>) oder das <b>✕</b> am Tab.</p>`;
+      const m = el('div', 'menu'); m.appendChild(btn('↩ Zurück zum Hauptmenü', () => showTitle(), 'big primary')); d.appendChild(m); root.appendChild(d); }, 300);
+  }
   function toast(t) { const d = el('div', 'toast', t); document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 1800); setTimeout(() => d.remove(), 2300); }
   // Schnellspeichern: überschreibt den einen Autosave dieses Browsers
   function quickSave(after) {
@@ -8758,6 +8807,7 @@ const UI = (() => {
     r2.appendChild(btn('📖 Spielanleitung', () => showGuide(), 'primary', false, 'Öffnet die komplette Spielanleitung mit Stichwortsuche'));
     r2.appendChild(fsBtn());
     r2.appendChild(btn('⌨ Steuerung anpassen', () => showControls(() => { closeModal(); renderStation(); }), '', false, 'Hier kannst du die Tastenbelegung ändern'));
+    r2.appendChild(btn('💾 Speichern und beenden', () => quitGame(true), 'danger', false, 'Speichert automatisch (Autosave) und beendet das Spiel'));
     r2.appendChild(btn('🏠 Hauptmenü', () => askConfirm('🏠 Hauptmenü', 'Zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren (Autosave beim letzten Landen bleibt).', 'Zum Hauptmenü', showTitle), '', false, 'Zurück zum Startbildschirm – nicht gespeicherter Fortschritt geht verloren'));
     o.appendChild(r2);
     const vol = el('div', 'volrow'); const slider = (lbl, get, set) => { const w = el('label', 'vol', `${lbl} `); const i = document.createElement('input'); i.type = 'range'; i.min = 0; i.max = 1; i.step = 0.05; i.value = get(); i.oninput = () => { set(+i.value); audioApply(); }; i.onchange = () => sfx('laser'); w.appendChild(i); return w; };
@@ -8996,14 +9046,13 @@ const UI = (() => {
       { t: '⬇ Als Datei speichern', fx: () => { exportSave(); } },
       { t: '⬆ Datei laden', fx: () => importSave() },
       { hdr: '⚙ Weiteres' },
-      { t: '🗺 Galaxiekarte', fx: () => { closeModal(); mode = 'space'; openMap(); } },
-      { t: '📖 Spielanleitung', fx: () => showGuide() },
       { t: '⌨ Steuerung anpassen', fx: () => showControls(pauseMenu) },
       { t: fsLabel(), fx: () => { toggleFull(); setTimeout(pauseMenu, 400); }, title: FS_TIP },
       { t: soundOn ? '🔊 Ton: an' : '🔇 Ton: aus', fx: () => { soundOn = !soundOn; audioApply(); pauseMenu(); } },
       { t: musicOn ? '🎵 Musik: an' : '🎵 Musik: aus', fx: () => { musicOn = !musicOn; audioApply(); pauseMenu(); } },
       { t: Dock3D.manualOn() ? '🕹 Manuelles Andocken: an' : '🤖 Manuelles Andocken: aus', fx: () => { Dock3D.setManual(!Dock3D.manualOn()); pauseMenu(); } },
       { t: '🏠 Hauptmenü', fx: () => askConfirm('🏠 Hauptmenü', 'Zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren.', 'Zum Hauptmenü', showTitle, pauseMenu) },
+      { t: '💾 Speichern und beenden', cls: 'danger', fx: () => quitGame(true), title: 'Speichert automatisch (Autosave) und beendet das Spiel' },
     ] });
     const origClose = modalEl.onclick;
   }
@@ -9463,7 +9512,8 @@ const GUIDE = [
       <li><b>🛰 Stationen:</b> Suchscheinwerfer, Andockblitz, Startschub mit Kamerawackeln.</li>
       <li><b>🌀 Sprungtor:</b> Energieblitze laden das Tor, die Sterne ziehen sich zu Lichtstreifen, Überlichtflug durch einen Tunnel mit Nebelwolken, Austritt mit Schockwelle.</li>
       <li><b>🌌 Galaxiesprung:</b> eigener, längerer Film. Das Galaxie-Portal fährt sichtbar hoch (Lauflichter, Energiestrahlen, Ereignishorizont öffnet sich), dann Flug durch einen gewaltigen Galaxienwirbel. Am Ziel fährt das Portal wieder herunter.</li>
-      <li><b>🏡 Erde:</b> eigene Filme mit Küstenanflug und Hangar-Plattform (siehe Heimatbasis).</li>
+      <li><b>🏡 Erde:</b> eigene Filme mit Küstenanflug und Hangar-Plattform (siehe Heimatbasis). Beim Start hebt das Schiff senkrecht ab, dreht und jagt mit Nachbrenner über den Ozean – inklusive Schallmauer.</li>
+      <li><b>🎲 10 Flugvarianten:</b> Jede Landung, jeder Start und jeder Sprung wählt zufällig eine von 10 Varianten. Neu: <b>Spiralabstieg</b>, <b>Sturzflug mit Abfangen</b> und <b>Tiefflug</b> auf Planeten · <b>Korkenzieher</b>, <b>Sturzanflug von oben</b> und <b>Slalom</b> an Stationen · <b>Hexagon-Tunnel</b>, <b>Plasmaspirale</b> und <b>Sternenregen mit Blitzen</b> beim Sprung.</li>
       <li><b>Überspringen:</b> Leertaste, Enter, Esc oder Klick.</li>
     </ul>` },
   { t: '🛬 Landen, Andocken & Starten', k: 'landen andocken starten abdocken autopilot dock pad hangar bonus manuell', h: `
@@ -9908,6 +9958,7 @@ const GUIDE = [
     <p><b>Open Starways</b> (früher „Kris Space Adventure“) · © 2026 Krzysztof Przybycin. Die aktuelle Version steht im Hauptmenü, im Pausemenü und auf Stationen unter ⚙ Menü.</p>
     <p>Im Hauptmenü begrüßen dich ein blauer Abfangjäger und ein Zerstörer vor dem Planeten.</p><p>Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
   { t: '📅 Zeit, Tage & Fristen', k: 'tag tage zeit frist fristen deadline sprung sprünge puffer kalender datum', h: `<ul><li><b>Spielzeit:</b> Oben links und unten im Stationsmenü steht der aktuelle Tag (📅 Tag X).</li><li><b>Was kostet Zeit?</b> Jeder <b>Sprung durch ein Tor = 1 Tag</b>. Fliegen im System, Landen, Handeln und Kämpfen kosten <b>keine</b> Zeit.</li><li><b>Ausnahmen:</b> Untertauchen (3 Tage), Gemeinnützige Arbeit (2 Tage) und die Versicherung nach einem Abschuss (1 Tag).</li><li><b>Frist bei Aufträgen:</b> „⏳ noch 4 Tage“ heißt: Du musst das Ziel bis einschließlich Tag (heute + 4) erreichen, sonst scheitert der Auftrag.</li><li><b>Puffer:</b> Tage übrig minus Sprünge bis zum Ziel. Die Farbe zeigt es dir: <span class="dl green">✅ genug Zeit</span>, <span class="dl warn">⚠ knapp</span>, <span class="dl red">❌ nicht mehr zu schaffen</span>.</li><li>Fährst du mit der Maus über eine Frist, siehst du den genauen Tag und die nötigen Sprünge.</li><li><b>Karte:</b> Bei einer Route steht, an welchem Tag du frühestens ankommst.</li><li><b>Nach jedem Sprung</b> warnt dich das Spiel, wenn eine Frist knapp wird oder nicht mehr zu schaffen ist.</li><li>Auch Waren mit Frische (⏳ frisch) und Sonderangebote in der Werft richten sich nach den Tagen.</li></ul>` },
+  { t: '⏻ Spiel beenden', k: 'beenden schließen quit exit speichern und beenden tab browser', h: `<ul><li><b>Hauptmenü:</b> Knopf <b>⏻ Spiel beenden</b> oben rechts.</li><li><b>Im Spiel:</b> <b>💾 Speichern und beenden</b> im Pausemenü (Esc) und auf Stationen unter ⚙ Menü. Es wird automatisch gespeichert (Autosave), dann beendet sich das Spiel.</li><li>Viele Browser erlauben einer Seite nicht, ihren eigenen Tab zu schließen. Dann erscheint der Bildschirm <b>„Spiel beendet“</b> – schließ den Tab einfach mit <b>Strg + W</b> (Mac: <b>Cmd + W</b>) oder dem ✕ am Tab.</li></ul>` },
   { t: '⛶ Vollbild', k: 'vollbild fullscreen f11 bildschirm esc beenden', h: `<ul><li><b>Einschalten:</b> Knopf <b>⛶ Vollbild</b> im Hauptmenü (oben links in der Ecke), im Pausemenü (Esc) oder auf Stationen unter ⚙ Menü.</li><li><b>Beenden:</b> <b>Esc</b> drücken oder den Knopf <b>⛶ Vollbild beenden</b> klicken. Das Pausemenü öffnet sich dabei nicht.</li><li>Alternativ geht Vollbild über die Browser-Taste: <b>F11</b> (Windows/Linux) bzw. <b>Ctrl+Cmd+F</b> (Mac). So gestartetes Vollbild beendest du mit derselben Taste.</li></ul>` },
   { t: '💾 Speichern & Laden', k: 'speichern laden autosave datei export import spielstand', h: `<ul><li>Bei jeder Landung auf einem Planeten oder einer Station wird automatisch gespeichert (Autosave). Unten im Stationsmenü steht dann „💾 Automatisch gespeichert“.</li><li><b>💾 Autosave erzwingen</b> überschreibt sofort deinen Spielstand (es gibt genau einen Autosave pro Browser). Ein kurzer Hinweis bestätigt das. Über <b>🗂 Speicherplätze 1–3</b> kannst du zusätzlich feste Plätze nutzen. Mit <b>🗑 Löschen</b> (beim Speichern und Laden) entfernst du einen Platz wieder – nach einer Sicherheitsabfrage.</li><li>Fährst du mit der Maus über einen Knopf, erscheint ein kurzer Hinweis, was er macht.</li><li>Die Knöpfe sind in drei Gruppen geordnet: <b>⚡ Autosave</b>, <b>🗂 Speicherplätze im Browser</b> und <b>📁 Datei auf deinem Rechner</b>.</li><li>„Als Datei speichern“ legt den Spielstand auf deinem Rechner ab – „Datei laden“ holt ihn zurück.</li></ul>` },
 ];

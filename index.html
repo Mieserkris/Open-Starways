@@ -162,7 +162,13 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
   function freischalten(datei) {
     sperre.classList.add('weg');
     inhalt.hidden = false;
-    document.querySelectorAll('.spiel-start').forEach(b => b.onclick = () => { location.href = 'spiel/' + datei + '.html'; });
+    document.querySelectorAll('.spiel-start').forEach(b => b.onclick = () => {
+      const ziel = 'spiel/' + datei + '.html';
+      // Eigenes Fenster/Tab, damit "Spiel beenden" im Spiel es wieder schließen darf.
+      let w = null;
+      try { w = window.open(ziel, '_blank'); } catch (e) {}
+      if (!w) location.href = ziel;   // Pop-up-Blocker: normal öffnen
+    });
   }
 
   // Schon in dieser Sitzung freigeschaltet?
