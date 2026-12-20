@@ -81,6 +81,10 @@ small{opacity:.8}
 .modal-text{flex:1;line-height:1.5}
 .modal-choices{display:flex;flex-direction:column;margin-top:12px}
 .modal-choices button{text-align:left}
+.mc-hdr{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.06em;margin:10px 0 3px;border-bottom:1px solid rgba(120,180,255,.25);padding-bottom:2px}
+.mc-hdr:first-child{margin-top:0}
+.save-grp{margin:8px 0;padding:6px 10px;border:1px solid rgba(120,180,255,.2);border-radius:8px;background:rgba(20,40,70,.25)}
+.save-grp-h{font-size:12px;opacity:.75;margin-bottom:4px}
 .slots .slot{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1a3a5a;padding:6px 0}
 .help li{margin:4px 0}
 .station{position:absolute;inset:0;display:flex;flex-direction:column;background:#050b16}
@@ -212,6 +216,9 @@ button.danger{border-color:#a03030;color:#ff9a9a}button.danger:hover:not(:disabl
 .mw-grid{display:flex;flex-direction:column;gap:6px}.mw-card{display:grid;grid-template-columns:44px 64px 1fr 190px;gap:10px;align-items:center;background:rgba(30,10,10,.5);border:1px solid #6a2a2a;border-radius:8px;padding:6px 10px}
 .mw-card img{width:60px;height:60px;border-radius:6px;border:2px solid #aa3a3a;filter:sepia(.35)}.mw-rank{font:900 24px sans-serif;color:#ff6a5a;text-align:center}.mw-pay{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.mw-pay b{font-size:18px}
 .mw-card.done{opacity:.55}.mw-card.done img{filter:grayscale(1)}
+.foot-save{color:#7aff9a;font-size:12px;opacity:.8;margin-left:auto;margin-right:12px;white-space:nowrap}
+.btn-tip{position:fixed;z-index:300;max-width:300px;background:rgba(8,20,40,.97);border:1px solid #4aa8ff;color:#d8ecff;padding:6px 10px;border-radius:7px;font-size:13px;line-height:1.35;box-shadow:0 0 12px rgba(74,168,255,.35);pointer-events:none;animation:tiIn .12s both}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:200;background:rgba(10,40,25,.95);border:1px solid #5aff9a;color:#bfffd0;padding:12px 22px;border-radius:10px;font-size:15px;box-shadow:0 0 20px rgba(90,255,154,.35);animation:tiIn .25s both;pointer-events:none}.toast.out{animation:tiOut .45s forwards}
 .mk-filters{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.mk-filters button.sel{background:#2a5a8a;border-color:#6ab0ff;color:#fff}
 .mk-hc{background:linear-gradient(180deg,rgba(10,40,30,.5),rgba(10,25,40,.4));border:1px solid #1f5a4a}
 .mk-hc-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed #1f4a40}.mk-hc-row:last-child{border:0}.mk-hc-t{flex:1}
@@ -626,7 +633,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.38.0';
+const GAME_VERSION = '0.41.2';
 const COPYRIGHT = '© 2026 Krzysztof Przybycin';
 
 const GOODS = {
@@ -1542,6 +1549,20 @@ function logoSVG(w = 760) {
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.41.2', t: 'Speicherplätze löschen & Speichern-Gruppen', g: [
+    ['Neue Inhalte', ['Die Speicherplätze 1–3 lassen sich jetzt löschen – beim Speichern und beim Laden, mit Sicherheitsabfrage.']],
+    ['Verbessert', ['Der Speicherknopf heißt jetzt „💾 Autosave erzwingen“.', 'Alle Speichern- und Laden-Knöpfe sind übersichtlich in Gruppen geordnet: Autosave, Speicherplätze im Browser und Datei.', 'Im Stationsmenü erklärt ein Hinweis beim Darüberfahren mit der Maus, was jeder Knopf macht.']],
+  ] },
+  { v: '0.41.0', t: 'Karte verschieben & Schnellspeichern', g: [
+    ['Neue Inhalte', ['Die Karte lässt sich mit gedrückter linker Maustaste verschieben – ideal, wenn du hineingezoomt hast.', '„💾 Speichern (Browser)“ speichert jetzt mit einem Klick und überschreibt deinen Spielstand. Ein kurzer Hinweis bestätigt das.', 'Die drei festen Speicherplätze erreichst du weiterhin über „🗂 Speicherplätze 1–3“.']],
+  ] },
+  { v: '0.40.0', t: 'Zerstörbare Gürtel-Asteroiden', g: [
+    ['Neue Inhalte', ['Alle Asteroiden lassen sich jetzt anvisieren und zerstören – auch die kleinen Brocken im Rostgürtel und in den Gürteln von Sol. Wenige Treffer reichen, und sie geben etwas Erz.']],
+  ] },
+  { v: '0.39.0', t: 'Mehr Aussehen & Asteroiden', g: [
+    ['Neue Inhalte', ['8 neue Hauttöne für deinen Piloten, darunter exotische wie Türkis, Rosé, Silbergrau und Gold.', '5 neue Cyber-Implantate: Leuchtende Leiterbahnen, Stirn-Chip, Leuchtaugen, Chrom-Halbmaske und Ohr-Antenne.', '5 neue Brillen und Visiere: Runde Nickelbrille, Eckige Hornbrille, Rotes Kampfvisier, Spiegelbrille und Zielokular.', 'Asteroiden sind jetzt fest: Wer im Rostgürtel oder in den Gürteln von Sol einen Brocken rammt, prallt ab und nimmt leichten Schaden.']],
+    ['Verbessert', ['Auch Personen in Bars, Funksprüchen und Aufträgen tragen jetzt die neuen Implantate und Brillen.', 'Bei jeder Landung auf einem Planeten oder einer Station wird automatisch gespeichert – unten im Stationsmenü siehst du jetzt „💾 Automatisch gespeichert“.']],
+  ] },
   { v: '0.38.0', t: 'Kollisionen', g: [
     ['Neue Inhalte', ['Kollisionen: Raumschiffe, Raumstationen und Sprungtore sind jetzt fest. Wer dagegen fliegt, prallt ab und nimmt leichten Schaden – je schneller, desto mehr. Planeten sind ausgenommen.', 'Auch das andere Schiff nimmt beim Zusammenstoß leichten Schaden. Ein Rempler zählt nicht als Angriff.', 'Nach einem Update zeigt das Spiel beim Start automatisch, was seit deinem letzten Besuch neu ist – einmal pro Update.']],
     ['Verbessert', ['Galaxie-Portale lassen sich jetzt aus etwas größerer Entfernung benutzen, und nach einem Galaxiesprung erscheinst du mit mehr Abstand zum Portal.']],
@@ -1973,6 +1994,8 @@ function drawHyperGate2D(ctx, x, y, t, color, charge) {
 // ===================== PORTRÄTS (v2: realistischer, viele Optionen) =====================
 // Alte Spielstände: fehlende Felder bekommen Standardwerte, das alte Feld "extra" wird übersetzt.
 LOOK.skin.push('#ffe4d2', '#d9a47e', '#8a5634', '#5c3a22', '#3a2414', '#c9d6e8');
+// Erweiterung (v0.39): nur anhängen, damit alte Spielstände ihre Hautfarbe behalten
+LOOK.skin.push('#f2c9a8', '#b5754a', '#7d4a2b', '#2e1a10', '#8ad0d8', '#d98a8a', '#a8b0b8', '#e8d27a');
 LOOK.hairColor.push('#7a7a7a', '#f2e4b8', '#7a2e1a', '#23263a', '#e07a3a');
 LOOK.eyes.push('#2a2420', '#3ac0c0', '#c03030', '#8aa0b8');
 LOOK.outfit.push('#1f2a38', '#3a2a1a', '#5a1a24', '#2a3a2a', '#e8e4dc');
@@ -1989,8 +2012,8 @@ LOOK.expr = ['Neutral', 'Entschlossen', 'Lächeln', 'Grinsen'];
 LOOK.makeup = ['Kein', 'Lidschatten', 'Eyeliner', 'Lippenstift', 'Kriegsbemalung'];
 LOOK.scars = ['Keine', 'Wange', 'Augenbraue', 'Kinn', 'Quer übers Gesicht'];
 LOOK.tattoos = ['Keins', 'Wangen-Linien', 'Stirn-Symbol', 'Hals-Tattoo', 'Tribal'];
-LOOK.cyber = ['Keine', 'Cyber-Auge', 'Schläfen-Implantat', 'Kiefer-Prothese', 'Neuro-Port'];
-LOOK.glasses = ['Keine', 'Fliegerbrille (Stirn)', 'HUD-Visier', 'Monokel-HUD', 'Sonnenbrille', 'Augenklappe'];
+LOOK.cyber = ['Keine', 'Cyber-Auge', 'Schläfen-Implantat', 'Kiefer-Prothese', 'Neuro-Port', 'Leuchtende Leiterbahnen', 'Stirn-Chip', 'Leuchtaugen', 'Chrom-Halbmaske', 'Ohr-Antenne'];
+LOOK.glasses = ['Keine', 'Fliegerbrille (Stirn)', 'HUD-Visier', 'Monokel-HUD', 'Sonnenbrille', 'Augenklappe', 'Runde Nickelbrille', 'Eckige Hornbrille', 'Rotes Kampfvisier', 'Spiegelbrille', 'Zielokular'];
 LOOK.hats = ['Keine', 'Polizeimütze', 'Barett', 'Bandana', 'Kapuze', 'Pilotenhelm', 'Hut', 'Strickmütze'];
 LOOK.hairAcc = ['Kein', 'Haarspange', 'Stirnband', 'LED-Haarband'];
 // Frisuren und Make-up je Geschlecht (Index in LOOK.hairStyles / LOOK.makeup)
@@ -2222,12 +2245,22 @@ function drawPortrait(ctx, p, x, y, s) {
   if (L.cyber === 2) { ctx.fillStyle = '#4a5260'; ctx.beginPath(); ctx.roundRect(100 + hw - 12, 70, 10, 18, 3); ctx.fill(); ctx.fillStyle = '#4ad8ff'; ctx.shadowColor = '#4ad8ff'; ctx.shadowBlur = 6; ctx.fillRect(100 + hw - 9, 74, 4, 2); ctx.fillRect(100 + hw - 9, 80, 4, 2); ctx.shadowBlur = 0; }
   if (L.cyber === 3) { ctx.fillStyle = '#7a828c'; ctx.beginPath(); ctx.moveTo(100 + jw - 14, 118); ctx.lineTo(100 + jw + 2, jy - 6); ctx.lineTo(100 + chw + 2, cy - 4); ctx.lineTo(100 + 4, cy - 2); ctx.lineTo(100 + 6, 132); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#3a3f46'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#3a3f46'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(108 + i * 7, 128 + i * 2, 1.2, 0, TAU); ctx.fill(); } }
   if (L.cyber === 4) { ctx.fillStyle = '#3a4048'; ctx.beginPath(); ctx.arc(100 - hw + 4, 104, 5, 0, TAU); ctx.fill(); ctx.fillStyle = '#5aff9a'; ctx.beginPath(); ctx.arc(100 - hw + 4, 104, 2, 0, TAU); ctx.fill(); ctx.strokeStyle = '#3a4048'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(100 - hw + 4, 109); ctx.quadraticCurveTo(100 - hw - 2, 130, 100 - hw - 10, 160); ctx.stroke(); }
+  if (L.cyber === 5) { ctx.strokeStyle = '#4ad8ff'; ctx.shadowColor = '#4ad8ff'; ctx.shadowBlur = 5; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(100 + hw - 4, 100); ctx.lineTo(122, 106); ctx.lineTo(122, 118); ctx.lineTo(112, 124); ctx.moveTo(100 + hw - 6, 110); ctx.lineTo(128, 114); ctx.moveTo(122, 106); ctx.lineTo(130, 102); ctx.stroke(); ctx.fillStyle = '#bff4ff'; for (const [a, b] of [[112, 124], [130, 102], [128, 114]]) { ctx.beginPath(); ctx.arc(a, b, 1.6, 0, TAU); ctx.fill(); } ctx.shadowBlur = 0; }
+  if (L.cyber === 6) { ctx.fillStyle = '#3a4048'; ctx.beginPath(); ctx.roundRect(92, 60, 16, 9, 2); ctx.fill(); ctx.fillStyle = '#ffb04a'; ctx.shadowColor = '#ffb04a'; ctx.shadowBlur = 6; ctx.fillRect(95, 63, 3, 3); ctx.fillRect(102, 63, 3, 3); ctx.shadowBlur = 0; ctx.strokeStyle = '#8a9099'; ctx.lineWidth = 1; ctx.strokeRect(92, 60, 16, 9); }
+  if (L.cyber === 7) { ctx.shadowColor = '#ff3a3a'; ctx.shadowBlur = 10; ctx.fillStyle = 'rgba(255,70,60,0.9)'; for (const ex of [84, 116]) { ctx.beginPath(); ctx.arc(ex, 90, 3.6, 0, TAU); ctx.fill(); } ctx.shadowBlur = 0; }
+  if (L.cyber === 8) { ctx.save(); ctx.beginPath(); ctx.rect(100, 0, 100, 200); ctx.clip(); const mg = ctx.createLinearGradient(100, 0, 100 + hw, 0); mg.addColorStop(0, '#9aa4b0'); mg.addColorStop(1, '#5a636e'); ctx.fillStyle = mg; ctx.globalAlpha = 0.92; ctx.beginPath(); ctx.ellipse(100, 98, hw, 50, 0, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#3a4048'; ctx.lineWidth = 1; for (const yy of [76, 104, 124]) { ctx.beginPath(); ctx.moveTo(100, yy); ctx.lineTo(100 + hw - 4, yy + 2); ctx.stroke(); } ctx.fillStyle = '#4ad8ff'; ctx.shadowColor = '#4ad8ff'; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(116, 90, 4.5, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; ctx.restore(); }
+  if (L.cyber === 9) { ctx.strokeStyle = '#5a636e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(100 - hw - 2, 92); ctx.lineTo(100 - hw - 14, 40); ctx.stroke(); ctx.fillStyle = '#3a4048'; ctx.beginPath(); ctx.arc(100 - hw - 1, 96, 6, 0, TAU); ctx.fill(); ctx.fillStyle = '#5aff9a'; ctx.shadowColor = '#5aff9a'; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(100 - hw - 14, 40, 3, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; }
   // ---------- Brillen ----------
   if (L.glasses === 1) { for (const ex of [84, 116]) { ctx.fillStyle = 'rgba(120,200,255,0.5)'; ctx.strokeStyle = '#5a4630'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(ex, 50, 11, 8, 0, 0, TAU); ctx.fill(); ctx.stroke(); } ctx.strokeStyle = '#3a2e20'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(100 - hw - 2, 54); ctx.lineTo(73, 50); ctx.moveTo(95, 50); ctx.lineTo(105, 50); ctx.moveTo(127, 50); ctx.lineTo(100 + hw + 2, 54); ctx.stroke(); }
   if (L.glasses === 2) { const g = ctx.createLinearGradient(0, 82, 0, 98); g.addColorStop(0, 'rgba(74,216,255,0.55)'); g.addColorStop(1, 'rgba(74,120,255,0.35)'); ctx.fillStyle = g; ctx.strokeStyle = '#2a3440'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(66, 81, 68, 17, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(72, 85, 20, 2); ctx.fillStyle = '#4ad8ff'; ctx.font = 'bold 5px monospace'; ctx.fillText('◤ 72%', 112, 95); }
   if (L.glasses === 3) { ctx.strokeStyle = '#c0a050'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(84, 90, 11, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(255,80,80,0.25)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,90,90,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(78, 90); ctx.lineTo(90, 90); ctx.moveTo(84, 84); ctx.lineTo(84, 96); ctx.stroke(); ctx.strokeStyle = '#c0a050'; ctx.beginPath(); ctx.moveTo(73, 92); ctx.quadraticCurveTo(66, 120, 72, 150); ctx.stroke(); }
   if (L.glasses === 4) { ctx.fillStyle = '#0e1116'; ctx.strokeStyle = '#30343a'; ctx.lineWidth = 2; for (const ex of [84, 116]) { ctx.beginPath(); ctx.roundRect(ex - 12, 83, 24, 15, 5); ctx.fill(); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(96, 88); ctx.lineTo(104, 88); ctx.moveTo(72, 88); ctx.lineTo(100 - hw - 1, 86); ctx.moveTo(128, 88); ctx.lineTo(100 + hw + 1, 86); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(75, 86, 8, 2); ctx.fillRect(107, 86, 8, 2); }
   if (L.glasses === 5) { ctx.strokeStyle = '#111'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(100 - hw, 74); ctx.lineTo(100 + hw, 98); ctx.stroke(); ctx.fillStyle = '#121212'; ctx.beginPath(); ctx.ellipse(84, 90, 11, 9, 0.15, 0, TAU); ctx.fill(); ctx.strokeStyle = '#3a3a3a'; ctx.lineWidth = 1; ctx.stroke(); }
+  if (L.glasses === 6) { ctx.strokeStyle = '#b8a070'; ctx.lineWidth = 1.6; ctx.fillStyle = 'rgba(200,230,255,0.18)'; for (const ex of [84, 116]) { ctx.beginPath(); ctx.arc(ex, 90, 10, 0, TAU); ctx.fill(); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(94, 89); ctx.quadraticCurveTo(100, 85, 106, 89); ctx.moveTo(74, 89); ctx.lineTo(100 - hw - 1, 87); ctx.moveTo(126, 89); ctx.lineTo(100 + hw + 1, 87); ctx.stroke(); }
+  if (L.glasses === 7) { ctx.strokeStyle = '#2a1c12'; ctx.lineWidth = 3.2; ctx.fillStyle = 'rgba(200,230,255,0.15)'; for (const ex of [84, 116]) { ctx.beginPath(); ctx.roundRect(ex - 12, 82, 24, 16, 2); ctx.fill(); ctx.stroke(); } ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(96, 87); ctx.lineTo(104, 87); ctx.moveTo(72, 86); ctx.lineTo(100 - hw - 1, 85); ctx.moveTo(128, 86); ctx.lineTo(100 + hw + 1, 85); ctx.stroke(); }
+  if (L.glasses === 8) { const g = ctx.createLinearGradient(0, 80, 0, 100); g.addColorStop(0, 'rgba(255,60,60,0.75)'); g.addColorStop(1, 'rgba(140,0,0,0.6)'); ctx.fillStyle = g; ctx.strokeStyle = '#1a1c20'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(100 - hw - 2, 86); ctx.lineTo(100 + hw + 2, 86); ctx.lineTo(100 + hw - 4, 98); ctx.lineTo(104, 100); ctx.lineTo(100, 96); ctx.lineTo(96, 100); ctx.lineTo(100 - hw + 4, 98); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,200,200,0.7)'; ctx.fillRect(70, 89, 14, 1.6); }
+  if (L.glasses === 9) { for (const ex of [84, 116]) { const g = ctx.createLinearGradient(ex - 12, 82, ex + 12, 98); g.addColorStop(0, '#ffd27a'); g.addColorStop(0.5, '#c07aff'); g.addColorStop(1, '#4ad8ff'); ctx.fillStyle = g; ctx.strokeStyle = '#c0c4cc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(ex, 90, 12, 8.5, 0, 0, TAU); ctx.fill(); ctx.stroke(); } ctx.strokeStyle = '#c0c4cc'; ctx.beginPath(); ctx.moveTo(96, 89); ctx.lineTo(104, 89); ctx.moveTo(72, 89); ctx.lineTo(100 - hw - 1, 87); ctx.moveTo(128, 89); ctx.lineTo(100 + hw + 1, 87); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(77, 86, 6, 1.5); ctx.fillRect(109, 86, 6, 1.5); }
+  if (L.glasses === 10) { ctx.fillStyle = '#2a2e34'; ctx.beginPath(); ctx.roundRect(106, 82, 22, 16, 4); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(116, 90, 7, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ff4a4a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(116, 90, 5, 0, TAU); ctx.moveTo(111, 90); ctx.lineTo(121, 90); ctx.moveTo(116, 85); ctx.lineTo(116, 95); ctx.stroke(); ctx.strokeStyle = '#2a2e34'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(128, 88); ctx.lineTo(100 + hw + 1, 84); ctx.stroke(); ctx.fillStyle = '#ff4a4a'; ctx.beginPath(); ctx.arc(126, 84, 1.5, 0, TAU); ctx.fill(); }
   // ---------- Haarschmuck ----------
   if (L.hairAcc === 1) { ctx.fillStyle = ac; ctx.beginPath(); ctx.roundRect(100 + hw * 0.45, 52, 16, 5, 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(100 + hw * 0.45 + 2, 53, 5, 1.5); }
   if (L.hairAcc === 2) { ctx.strokeStyle = ac; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(100, 64, hw + 2, 26, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); }
@@ -2258,8 +2291,8 @@ function randomPerson(r) {
   const gender = r() < 0.5 ? 'm' : 'w'; const f = gender === 'w'; const ri = n => Math.floor(r() * n); const ch = p => r() < p;
   const fHair = [0, 3, 4, 5, 6, 7, 9, 12, 14, 15, 8], mHair = [0, 1, 2, 6, 8, 9, 10, 11, 12, 13, 3, 5];
   const look = { skin: r() < 0.1 ? 6 + ri(2) : [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12][ri(11)], hairStyle: (f ? fHair : mHair)[ri((f ? fHair : mHair).length)], hairColor: ri(r() < 0.2 ? LOOK.hairColor.length : 4), eyes: ri(LOOK.eyes.length), outfit: ri(LOOK.outfit.length), beard: f ? 0 : (ch(0.5) ? ri(LOOK.beards.length) : 0), extra: 0,
-    face: ri(5), age: ri(4), brows: ri(5), eyeShape: ri(4), nose: ri(4), lips: ri(3), expr: ri(4), makeup: f && ch(0.5) ? 1 + ri(3) : (ch(0.05) ? 4 : 0), scar: ch(0.2) ? 1 + ri(4) : 0, tattoo: ch(0.15) ? 1 + ri(4) : 0, cyber: ch(0.15) ? 1 + ri(4) : 0,
-    glasses: ch(0.25) ? 1 + ri(4) : 0, earring: ch(0.3) ? 1 + ri(3) : 0, freckles: ch(0.2) ? 1 + ri(2) : 0, outfitStyle: ri(LOOK.outfitStyles.length), accent: ri(LOOK.accent.length), badge: ch(0.4) ? 1 + ri(4) : 0, bg: ri(5) };
+    face: ri(5), age: ri(4), brows: ri(5), eyeShape: ri(4), nose: ri(4), lips: ri(3), expr: ri(4), makeup: f && ch(0.5) ? 1 + ri(3) : (ch(0.05) ? 4 : 0), scar: ch(0.2) ? 1 + ri(4) : 0, tattoo: ch(0.15) ? 1 + ri(4) : 0, cyber: ch(0.15) ? 1 + ri(9) : 0,
+    glasses: ch(0.25) ? [1, 2, 3, 4, 6, 7, 8, 9, 10][ri(9)] : 0, earring: ch(0.3) ? 1 + ri(3) : 0, freckles: ch(0.2) ? 1 + ri(2) : 0, outfitStyle: ri(LOOK.outfitStyles.length), accent: ri(LOOK.accent.length), badge: ch(0.4) ? 1 + ri(4) : 0, bg: ri(5) };
   return { gender, name: spick(r, f ? NAMES_F : NAMES_M) + ' ' + spick(r, SURNAMES), look };
 }
 
@@ -2276,7 +2309,7 @@ function rolePerson(role, r, opt = {}) {
     case 'patrol': tame(); Object.assign(L, { outfitStyle: pk([1, 3]), accent: pk([0, 1]), badge: 2, bg: 3, hat: ch(0.5) ? 2 : 0, earring: ch(0.4) ? 3 : 0, expr: 1 }); if (opt.color) L.outfitHex = shade(opt.color, -0.35); break;
     case 'pirate': case 'smuggler': case 'bounty': case 'boss': {
       const hard = role !== 'smuggler'; Object.assign(L, { outfitStyle: pk([2, 3, 4, 2]), outfit: pk([1, 3, 6, 9, 10]), accent: pk([3, 6, 0]), bg: hard ? pk([5, 5, 2, 4]) : pk([4, 1, 5]), badge: hard && ch(0.45) ? 3 : 0, expr: pk([3, 1, 1, 0]), makeup: ch(0.15) ? 4 : (f && ch(0.4) ? 2 : 0) });
-      L.cyber = ch(hard ? 0.7 : 0.35) ? 1 + ri(4) : 0; L.scar = ch(hard ? 0.65 : 0.3) ? 1 + ri(4) : 0; L.tattoo = ch(0.55) ? 1 + ri(4) : 0; L.glasses = ch(0.18) ? 5 : ch(0.2) ? pk([2, 4]) : 0; if (L.cyber === 1 && L.glasses === 5) L.glasses = 0;
+      L.cyber = ch(hard ? 0.7 : 0.35) ? 1 + ri(9) : 0; L.scar = ch(hard ? 0.65 : 0.3) ? 1 + ri(4) : 0; L.tattoo = ch(0.55) ? 1 + ri(4) : 0; L.glasses = ch(0.18) ? 5 : ch(0.2) ? pk([2, 4]) : 0; if (L.cyber === 1 && L.glasses === 5) L.glasses = 0;
       L.hat = ch(0.3) ? 3 : ch(0.15) ? 4 : 0; L.earring = ch(0.5) ? 1 + ri(2) : 0; if (role === 'boss' || role === 'bounty') { L.age = pk([2, 3, 2]); if (!L.cyber) L.cyber = 1 + ri(4); if (!L.scar) L.scar = 1 + ri(4); }
       if (!f && ch(0.6)) L.beard = pk([1, 2, 5, 7, 4]); break; }
     case 'merc': case 'hunter': tame(); Object.assign(L, { outfitStyle: pk([3, 2, 3]), outfit: pk([3, 6, 9, 11]), accent: pk([3, 1, 6]), bg: pk([1, 4, 5]), expr: 1, scar: ch(0.6) ? 1 + ri(4) : 0, cyber: ch(0.45) ? 1 + ri(4) : 0, glasses: ch(0.3) ? pk([2, 4, 5]) : 0, hat: ch(0.25) ? 2 : 0, badge: role === 'hunter' && ch(0.5) ? 3 : 0 }); if (!f && ch(0.5)) L.beard = pk([1, 7, 5]); break;
@@ -4647,6 +4680,7 @@ function locsIn(sys) { return Object.keys(LOCS).filter(k => LOCS[k].sys === sys)
 // ---------- Sterne / Asteroiden ----------
 const STARS = [0, 1, 2].map(l => { const r = mulberry32(99 + l); return Array.from({ length: 220 }, () => ({ x: r() * 2000, y: r() * 2000, s: r() * 1.5 + 0.3 + l * 0.4, a: 0.3 + r() * 0.7 })); });
 const ASTEROIDS = (() => { const r = mulberry32(7); return Array.from({ length: 380 }, () => { const a = r() * TAU, d = (1900 + r() * 600) * sysF('rost'); const n = 6 + Math.floor(r() * 4), sz = 6 + r() * 26; return { x: Math.cos(a) * d, y: Math.sin(a) * d, sz, pts: Array.from({ length: n }, (_, i) => [Math.cos(i / n * TAU) * sz * (0.7 + r() * 0.5), Math.sin(i / n * TAU) * sz * (0.7 + r() * 0.5)]), c: shade('#6a5a4a', (r() - 0.5) * 0.2), rot: r() * TAU, rs: (r() - 0.5) * 0.4 }; }); })();
+ASTEROIDS.forEach((a, i) => a.key = 'r' + i);
 
 // ---------- NPCs ----------
 const NPC_DEF = {
@@ -4694,7 +4728,7 @@ function populateSystem() {
   if (own) for (let i = 0; i < randi(1, 2); i++) { const a = Math.random() * TAU, d = rand(900, 3200) * sysF(G.sys); spawnNPC('patrol', Math.cos(a) * d, Math.sin(a) * d, { fac: own }); }
   const foes = FAC_KEYS.filter(f => f !== own && (own ? atWar(own, f) : Math.random() < 0.35));
   if (foes.length && Math.random() < 0.6) { const f = pick(foes); const a = Math.random() * TAU, d = rand(1500, 3200) * sysF(G.sys); const cnt = randi(1, 3); for (let i = 0; i < cnt; i++) spawnNPC('patrol', Math.cos(a) * d + rand(-150, 150), Math.sin(a) * d + rand(-150, 150), { fac: f }); if (own) for (let i = 0; i < cnt; i++) spawnNPC('patrol', Math.cos(a) * d * 0.6 + rand(-200, 200), Math.sin(a) * d * 0.6 + rand(-200, 200), { fac: own }); if (own) msg(`⚔ Krieg! Schiffe von ${FACTIONS[f].name} kämpfen hier gegen ${FACTIONS[own].name}.`, '#ff9a4a'); }
-  W.spawnT = rand(12, 25); W.grace = 8; W.bountySpawned = {}; W.pods = []; W.collGrace = 1.5; scanReset(); spawnAsteroids();
+  W.spawnT = rand(12, 25); W.grace = 8; W.bountySpawned = {}; W.pods = []; W.collGrace = 1.5; W.bgState = {}; scanReset(); spawnAsteroids();
 }
 function spawnAway(kind, dmin = 1300, dmax = 1800, extra) { const a = Math.random() * TAU, d = rand(dmin, dmax); return spawnNPC(kind, G.pos.x + Math.cos(a) * d, G.pos.y + Math.sin(a) * d, extra); }
 function spawnManager(dt) {
@@ -4869,7 +4903,7 @@ function fireBeam(ox, oy, a, w, st, dt) {
   const seg = { px: ox, py: oy, x: ox + dx * len, y: oy + dy * len };
   for (const n of W.npcs) { if (n.dead) continue; const t = (n.x - ox) * dx + (n.y - oy) * dy; if (t < 0 || t > len) continue; if (segDist(seg, n.x, n.y) < npcRadius(n)) { len = t; hitN = n; seg.x = ox + dx * len; seg.y = oy + dy * len; } }
   for (const m of W.missiles) { const t = (m.x - ox) * dx + (m.y - oy) * dy; if (t > 0 && t < len && segDist(seg, m.x, m.y) < 12) { m.life = 0; explodeSmall(m.x, m.y); addXP(2); } }
-  const ah = beamAst(ox, oy, dx, dy, len); if (ah) { len = ah.t; hitN = null; mineDamage(ah.a, (w.mine ? w.dps * w.mine * MINE.laserEff : w.dps * MINE.beamEff) * mineMul() * dt, ox + dx * len, oy + dy * len); }
+  const ah = beamAst(ox, oy, dx, dy, len); if (ah) { len = ah.t; hitN = null; mineDamage(ah.a, (w.mine ? w.dps * w.mine * MINE.laserEff : w.dps * (ah.a.bg ? 0.5 : MINE.beamEff)) * mineMul() * dt, ox + dx * len, oy + dy * len); }
   W.beams.push({ x1: ox, y1: oy, x2: ox + dx * len, y2: oy + dy * len, c: w.color, hit: !!hitN || !!ah, mine: !!w.mine });
   if (hitN) { damageNPC(hitN, w.dps * st.dmgMul * dt, true); if (Math.random() < 0.5) W.parts.push({ x: ox + dx * len, y: oy + dy * len, vx: rand(-120, 120), vy: rand(-120, 120), life: 0.25, max: 0.25, color: w.color, size: 3 }); }
 }
@@ -5182,7 +5216,7 @@ function renderSpace(dt) {
   for (const id of locsIn(G.sys)) { if (LOCS[id].parent) continue; ctx.beginPath(); ctx.arc(0, 0, LOCS[id].orbit, 0, TAU); ctx.stroke(); }
   for (const d of (DECOR[G.sys] || [])) if (d.id && !d.parent) { ctx.beginPath(); ctx.arc(0, 0, d.orbit, 0, TAU); ctx.stroke(); }
   if (G.sys === 'sol') drawSolBelts(ctx, z);
-  if (G.sys === 'rost') for (const a of ASTEROIDS) { ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(a.rot + W.t * a.rs); ctx.fillStyle = a.c; ctx.beginPath(); a.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.fill(); ctx.restore(); }
+  if (G.sys === 'rost') for (const a of ASTEROIDS) { if (W.bgState && W.bgState[a.key]) continue; ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(a.rot + W.t * a.rs); ctx.fillStyle = a.c; ctx.beginPath(); a.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.fill(); ctx.restore(); }
   if (G.sys === 'tortuga') { for (let i = 0; i < 12; i++) { const r = mulberry32(i + 3); const x = (r() - 0.5) * 8000, y = (r() - 0.5) * 8000; const g = ctx.createRadialGradient(x, y, 0, x, y, 1200); g.addColorStop(0, 'rgba(160,60,220,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x - 1200, y - 1200, 2400, 2400); } }
   for (const d of (DECOR[G.sys] || [])) { const p = decorPos(d); if (d.id) { drawBody(ctx, d.id, d.look, d.r, p, z, d.name); continue; } const sp = planetSprite('decor' + G.sys + d.orbit, 'gas', d.r, [d.c1, d.c2, '#ffffff']); ctx.drawImage(sp, p.x - sp.width / 2, p.y - sp.height / 2); if (d.name) { ctx.fillStyle = '#e8e0c8'; ctx.font = `${15 / Math.min(1, z)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText(d.name, p.x, p.y + d.r + 34); ctx.textAlign = 'left'; } }
   for (const id of locsIn(G.sys)) {
@@ -5783,7 +5817,7 @@ function chipOff(a, hx, hy, qty, burst) {
   W.drops.push({ x: a.x + Math.cos(ang) * a.r * 0.9, y: a.y + Math.sin(ang) * a.r * 0.9, vx: Math.cos(ang) * sp + a.vx, vy: Math.sin(ang) * sp + a.vy, good, qty, life: MINE.life, mined: true, sys: G.sys, rot: Math.random() * TAU, vr: rand(-3, 3), pts: Array.from({ length: n }, (_, k) => { const q = k / n * TAU; const rr = r * (0.6 + Math.random() * 0.5); return [Math.cos(q) * rr, Math.sin(q) * rr]; }) });
 }
 function breakRock(a) {
-  a.dead = true; sfx('boom'); W.shake = Math.max(W.shake || 0, 0.25);
+  a.dead = true; if (a.bg && W.bgState) W.bgState[a.bg] = 'dead'; sfx('boom'); W.shake = Math.max(W.shake || 0, 0.25);
   const n = 2 + Math.round(a.r / 15) + (a.rich ? 1 : 0); for (let i = 0; i < n; i++) chipOff(a, a.x + rand(-1, 1), a.y + rand(-1, 1), 1, true);
   if (a.rich) { for (let i = 0; i < 2; i++) { const d = W.drops[W.drops.length - 1 - i]; if (d) d.good = 'kristall'; } }
   for (let i = 0; i < 26; i++) W.parts.push({ x: a.x + rand(-a.r, a.r) * 0.5, y: a.y + rand(-a.r, a.r) * 0.5, vx: rand(-160, 160), vy: rand(-160, 160), life: rand(0.4, 1), max: 1, color: pick(['#a08a70', '#7a6a58', '#ffcf8a', a.rich ? '#8affff' : '#c0a080']), size: rand(2, 5) });
@@ -5797,7 +5831,7 @@ function breakRock(a) {
 // Treffer durch Projektile (gibt true zurück, wenn ein Asteroid getroffen wurde)
 function mineShotHit(s) {
   if (!W.asts || !W.asts.length) return false;
-  for (const a of W.asts) { if (a.dead) continue; if (segDist(s, a.x, a.y) < a.r * 0.9) { s.life = 0; mineDamage(a, (s.dmg || 10) * MINE.weaponEff * mineMul() * (s.splash ? 1.5 : 1), s.x, s.y); if (s.splash) explodeSmall(s.x, s.y); return true; } }
+  for (const a of W.asts) { if (a.dead) continue; if (segDist(s, a.x, a.y) < a.r * 0.9) { s.life = 0; mineDamage(a, (s.dmg || 10) * (a.bg ? 0.5 : MINE.weaponEff) * mineMul() * (s.splash ? 1.5 : 1), s.x, s.y); if (s.splash) explodeSmall(s.x, s.y); return true; } }
   return false;
 }
 // Strahl: nächster Asteroid entlang des Strahls
@@ -5806,18 +5840,32 @@ function beamAst(ox, oy, dx, dy, len) {
   for (const a of W.asts) { if (a.dead) continue; const t = (a.x - ox) * dx + (a.y - oy) * dy; if (t < 0 || t > len + a.r) continue; const px = ox + dx * t, py = oy + dy * t; const off = Math.hypot(a.x - px, a.y - py); if (off > a.r * 0.9) continue; const tt = t - Math.sqrt(Math.max(0, a.r * a.r * 0.8 - off * off)); if (tt < len && (!best || tt < best.t)) best = { a, t: Math.max(0, tt) }; }
   return best;
 }
+// Hintergrund-Asteroiden (Rostgürtel, Gürtel von Sol): in Spielernähe werden sie zu echten Brocken – anvisierbar, beschießbar, zerstörbar
+function bgRocksNear(R) {
+  const out = [];
+  if (G.sys === 'rost') for (const a of ASTEROIDS) { if (Math.abs(a.x - G.pos.x) < R && Math.abs(a.y - G.pos.y) < R) out.push({ key: a.key, x: a.x, y: a.y, r: a.sz, c: a.c, pts: a.pts, rot: a.rot }); }
+  if (G.sys === 'sol' && typeof solBeltRocks === 'function') { const near = SOL_BELTS.some(B => { const d = Math.hypot(G.pos.x, G.pos.y); return d > B.r0 - R && d < B.r1 + R; }); if (near) for (const k of solBeltRocks()) { const an = k.a + G.clock * k.sp, x = Math.cos(an) * k.d, y = Math.sin(an) * k.d; if (Math.abs(x - G.pos.x) < R && Math.abs(y - G.pos.y) < R) { const s = k.s * 1.6; out.push({ key: k.key, x, y, r: s, c: k.c, rot: k.rot, pts: [[s, 0], [s * 0.3, s * 0.8], [-s * 0.7, s * 0.5], [-s * 0.8, -s * 0.4], [s * 0.2, -s * 0.9]] }); } } }
+  return out;
+}
+function syncBgRocks(dt) {
+  W.bgState = W.bgState || {}; W.bgSyncT = (W.bgSyncT || 0) - dt; if (W.bgSyncT > 0) return; W.bgSyncT = 0.25;
+  for (const b of bgRocksNear(1100)) { if (W.bgState[b.key]) continue; W.bgState[b.key] = 'live'; const hp = Math.max(8, Math.round(b.r * b.r * 0.08));
+    W.asts.push({ ast: true, bg: b.key, sz: 0, name: 'Asteroid', x: b.x, y: b.y, r: b.r, pts: b.pts, a: b.rot, va: 0.2, vx: 0, vy: 0, hp, max: hp, chip: 0, rich: Math.random() < 0.08, c: b.c, cracks: [] }); }
+  W.asts = W.asts.filter(a => { if (!a.bg) return true; if (a.dead) { W.bgState[a.bg] = 'dead'; return false; }
+    if (a.hp === a.max && Math.hypot(a.x - G.pos.x, a.y - G.pos.y) > 1700 && W.target !== a) { delete W.bgState[a.bg]; return false; } return true; });
+}
 function updateMining(dt) {
-  if (!W.asts) return; const F = fieldOf(G.sys);
+  if (!W.asts) return; const F = fieldOf(G.sys); syncBgRocks(dt);
   for (const a of W.asts) {
     if (a.dead) continue; a.x += a.vx * dt; a.y += a.vy * dt; a.a += a.va * dt; a.hitT = Math.max(0, (a.hitT || 0) - dt);
-    if (F) { const dx = a.x - F.x, dy = a.y - F.y, d = Math.hypot(dx, dy); if (d > F.r) { a.vx -= dx / d * 6 * dt; a.vy -= dy / d * 6 * dt; } }
+    if (F && !a.bg) { const dx = a.x - F.x, dy = a.y - F.y, d = Math.hypot(dx, dy); if (d > F.r) { a.vx -= dx / d * 6 * dt; a.vy -= dy / d * 6 * dt; } }
     // Spieler prallt ab
     const pd = Math.hypot(G.pos.x - a.x, G.pos.y - a.y), mind = a.r * 0.85 + 14;
     if (pd < mind) { const nx = (G.pos.x - a.x) / (pd || 1), ny = (G.pos.y - a.y) / (pd || 1); G.pos.x = a.x + nx * mind; G.pos.y = a.y + ny * mind; const vn = G.vel.x * nx + G.vel.y * ny; if (vn < 0) { G.vel.x -= vn * nx * 1.6; G.vel.y -= vn * ny * 1.6; if (vn < -180 && (!W.astHitT || W.t - W.astHitT > 0.8)) { W.astHitT = W.t; damagePlayer(Math.round(-vn / 40), null); msg('💥 Gegen einen Asteroiden geprallt!', '#ffb04a'); } } }
   }
   W.asts = W.asts.filter(a => !a.dead);
   // Nachschub: zerstörte Brocken treiben langsam wieder ins Feld
-  if (F && W.asts.length < F.n) { W.astRespawn = (W.astRespawn || 0) + dt; if (W.astRespawn > 25) { W.astRespawn = 0; const a = makeRock(F, Math.random, Math.random() < 0.15 ? 2 : Math.random() < 0.3 ? 1 : 0); const ang = Math.random() * TAU; a.x = F.x + Math.cos(ang) * F.r * 1.3; a.y = F.y + Math.sin(ang) * F.r * 1.3; if (Math.hypot(a.x - G.pos.x, a.y - G.pos.y) > 900) W.asts.push(a); } }
+  if (F && W.asts.filter(a => !a.bg).length < F.n) { W.astRespawn = (W.astRespawn || 0) + dt; if (W.astRespawn > 25) { W.astRespawn = 0; const a = makeRock(F, Math.random, Math.random() < 0.15 ? 2 : Math.random() < 0.3 ? 1 : 0); const ang = Math.random() * TAU; a.x = F.x + Math.cos(ang) * F.r * 1.3; a.y = F.y + Math.sin(ang) * F.r * 1.3; if (Math.hypot(a.x - G.pos.x, a.y - G.pos.y) > 900) W.asts.push(a); } }
   // Abgesplitterte Brocken treiben aus und werden langsamer
   for (const d of W.drops) if (d.vx != null) { d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= 1 - 1.2 * dt; d.vy *= 1 - 1.2 * dt; d.rot = (d.rot || 0) + (d.vr || 0) * dt; }
 }
@@ -6108,7 +6156,7 @@ let SOL_BELT_ROCKS = null;
 function solBeltRocks() {
   if (SOL_BELT_ROCKS) return SOL_BELT_ROCKS; const R = seeded('solbelts'); SOL_BELT_ROCKS = [];
   for (const B of SOL_BELTS) for (let i = 0; i < B.n; i++) { const a = R() * TAU, d = B.r0 + (B.r1 - B.r0) * (0.5 + (R() + R() + R() - 1.5) * 0.6); SOL_BELT_ROCKS.push({ a, d, s: 2 + R() * (B.id === 'belt' ? 9 : 7), c: B.c[Math.floor(R() * 3)], rot: R() * TAU, sp: 0.0016 * Math.pow(2600 / d, 1.5) }); }
-  return SOL_BELT_ROCKS;
+  SOL_BELT_ROCKS.forEach((k, i) => k.key = 's' + i); return SOL_BELT_ROCKS;
 }
 function drawSolBelts(ctx, z) {
   // Bänder als Schleier
@@ -6118,7 +6166,7 @@ function drawSolBelts(ctx, z) {
   ctx.lineWidth = 1;
   // Einzelne Brocken nur in Kameranähe
   const view = Math.max(cv.width, cv.height) / z * 0.75; const cx = W.cam.x, cy = W.cam.y;
-  for (const k of solBeltRocks()) { const a = k.a + G.clock * k.sp; const x = Math.cos(a) * k.d, y = Math.sin(a) * k.d; if (Math.abs(x - cx) > view || Math.abs(y - cy) > view) continue;
+  for (const k of solBeltRocks()) { const a = k.a + G.clock * k.sp; const x = Math.cos(a) * k.d, y = Math.sin(a) * k.d; if (Math.abs(x - cx) > view || Math.abs(y - cy) > view || (W.bgState && W.bgState[k.key])) continue;
     ctx.save(); ctx.translate(x, y); ctx.rotate(k.rot + W.t * 0.2); ctx.fillStyle = k.c; ctx.beginPath(); ctx.moveTo(k.s, 0); ctx.lineTo(k.s * 0.3, k.s * 0.8); ctx.lineTo(-k.s * 0.7, k.s * 0.5); ctx.lineTo(-k.s * 0.8, -k.s * 0.4); ctx.lineTo(k.s * 0.2, -k.s * 0.9); ctx.closePath(); ctx.fill(); ctx.restore(); }
 }
 function drawBody(ctx, id, look, r, p, z, name) {
@@ -6853,7 +6901,7 @@ function dock(id) {
   for (const m of [...G.missions]) if (m.to === id && !m.done) { if (m.type === 'smuggle' && !G.missions.includes(m)) continue; if (m.type === 'escort') continue; if (m.type === 'rescue' && !m.picked) { notes.push(`🆘 „${m.title}“: Die Schiffbrüchigen sind noch nicht geborgen.`); continue; }
     if (m.type === 'mine') { const have = G.ship.cargo[m.good] || 0; if (m.mined < m.qty || have < m.qty) { notes.push(`⛏ Bergbau-Auftrag „${m.title}“: ${m.mined < m.qty ? `noch ${m.qty - m.mined} t abbauen (${m.mined}/${m.qty})` : `nur ${have}/${m.qty} t an Bord`}.`); continue; } G.ship.cargo[m.good] = have - m.qty; if (G.ship.cargo[m.good] <= 0) delete G.ship.cargo[m.good]; } notes.push(`✅ Mission erfüllt: ${m.title} (+${fmt(m.reward)} Cr)`); finishMission(m); if (m.polNote) notes.push('🏛 ' + m.polNote); }
   if (G.nav && G.nav.loc === id) G.nav = null;
-  saveGame('auto', true);
+  W.autoSaved = saveGame('auto', true) ? id : null;
   UI.openStation(id, notes);
   // Ereignis?
   let ev = null; if (G.lastEventDay[id] !== G.day && Math.random() < 0.45) { G.lastEventDay[id] = G.day; ev = pickEvent(id); }
@@ -7313,7 +7361,7 @@ const UI = (() => {
     const txt = el('div', 'modal-text'); if (typeof text === 'string') txt.innerHTML = text; else if (text) txt.appendChild(text); row.appendChild(txt); box.appendChild(row);
     if (comm && typeof text === 'string') typeText(txt);
     const ch = el('div', 'modal-choices');
-    for (const c of (choices || [])) { const b = btn(c.t, () => c.fx(), c.cls || '', !!c.disabled, c.disabled || ''); if (c.disabled) b.innerHTML += `<small> – ${esc(c.disabled)}</small>`; ch.appendChild(b); }
+    for (const c of (choices || [])) { if (c.hdr) { ch.appendChild(el('div', 'mc-hdr', c.hdr)); continue; } const b = btn(c.t, () => c.fx(), c.cls || '', !!c.disabled, c.disabled || ''); if (c.disabled) b.innerHTML += `<small> – ${esc(c.disabled)}</small>`; ch.appendChild(b); }
     box.appendChild(ch); modalEl.appendChild(box);
   }
   // ---------- Funkfenster: animiertes Portrait ----------
@@ -7484,9 +7532,24 @@ const UI = (() => {
       const i = slotInfo(s); const row = el('div', 'slot');
       row.innerHTML = `<b>${s === 'auto' ? 'Autosave' : 'Platz ' + s}</b> ${i ? `– ${esc(i.name)}, Tag ${i.day}, ${fmt(i.credits)} Cr, ${esc(i.sys)} <small>(${i.saved})</small>` : '<i>leer</i>'}`;
       if (i) row.appendChild(btn('Laden', () => { closeModal(); loadGame(s); }));
+      if (i && s !== 'auto') row.appendChild(btn('🗑 Löschen', () => askConfirm('🗑 Speicherplatz löschen', `Spielstand auf <b>Platz ${s}</b> (${esc(i.name)}, Tag ${i.day}) wirklich löschen? Das kann nicht rückgängig gemacht werden.`, '🗑 Endgültig löschen', () => { try { localStorage.removeItem(SAVE_KEY + s); } catch (e) { } sfx('click'); toast(`🗑 Platz ${s} gelöscht.`); showLoad(); }, showLoad), 'small danger'));
       list.appendChild(row);
     }
     modal({ title: 'Spiel laden', text: list, choices: [{ t: '📁 Aus Datei laden', fx: () => { closeModal(); importSave(); } }, { t: 'Abbrechen', fx: closeModal }] });
+  }
+  // Schneller Maus-Hinweis für Knöpfe mit Beschreibung (ersetzt den langsamen Browser-Tooltip)
+  if (!window._tipInit) { window._tipInit = true; let tip = null, cur = null;
+    const hide = () => { if (tip) tip.remove(); tip = null; if (cur && cur.dataset.tip) { cur.title = cur.dataset.tip; } cur = null; };
+    document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('button[title]'); if (!b || b === cur) { if (!b) hide(); return; } hide(); cur = b; b.dataset.tip = b.title; b.title = '';
+      tip = document.createElement('div'); tip.className = 'btn-tip'; tip.textContent = b.dataset.tip; document.body.appendChild(tip);
+      const r = b.getBoundingClientRect(), tr = tip.getBoundingClientRect(); let x = r.left + r.width / 2 - tr.width / 2, y = r.bottom + 8; if (y + tr.height > innerHeight - 4) y = r.top - tr.height - 8; x = Math.max(6, Math.min(innerWidth - tr.width - 6, x)); tip.style.left = x + 'px'; tip.style.top = y + 'px'; });
+    document.addEventListener('mousedown', hide, true); }
+  function toast(t) { const d = el('div', 'toast', t); document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 1800); setTimeout(() => d.remove(), 2300); }
+  // Schnellspeichern: überschreibt den einen Autosave dieses Browsers
+  function quickSave(after) {
+    let had = false; try { had = !!localStorage.getItem(SAVE_KEY + 'auto'); } catch (e) { }
+    if (saveGame('auto', true)) { sfx('ok'); toast(had ? '💾 Spielstand gespeichert – der bisherige wurde überschrieben.' : '💾 Spielstand gespeichert.'); if (stationId) { W.autoSaved = stationId; renderStation(); } }
+    if (after) after();
   }
   function showSave() {
     const list = el('div', 'slots');
@@ -7494,6 +7557,7 @@ const UI = (() => {
       const i = slotInfo(s); const row = el('div', 'slot');
       row.innerHTML = `<b>Platz ${s}</b> ${i ? `– ${esc(i.name)}, Tag ${i.day}, ${fmt(i.credits)} Cr <small>(${i.saved})</small>` : '<i>leer</i>'}`;
       row.appendChild(btn('Speichern', () => { saveGame(s); closeModal(); if (stationId) renderStation(); }));
+      if (i) row.appendChild(btn('🗑 Löschen', () => askConfirm('🗑 Speicherplatz löschen', `Spielstand auf <b>Platz ${s}</b> (${esc(i.name)}, Tag ${i.day}) wirklich löschen? Das kann nicht rückgängig gemacht werden.`, '🗑 Endgültig löschen', () => { try { localStorage.removeItem(SAVE_KEY + s); } catch (e) { } sfx('click'); toast(`🗑 Platz ${s} gelöscht.`); showSave(); }, showSave), 'small danger'));
       list.appendChild(row);
     }
     modal({ title: 'Spiel speichern', text: list, choices: [{ t: '💾 Als Datei auf den Rechner speichern', fx: () => { exportSave(); closeModal(); } }, { t: 'Abbrechen', fx: closeModal }] });
@@ -7640,7 +7704,8 @@ const UI = (() => {
     if (tabIntroK) { const k = tabIntroK; tabIntroK = null; if (k === tab) tabIntro(k, body, L); }
     const st = shipStats(); const foot = $('#stfoot'); foot.innerHTML = '';
     foot.appendChild(el('div', 'foot-info', `<span class="gold">💰 ${fmt(G.credits)} Cr</span> · ❤ Hülle ${Math.round(100 * G.ship.hull / st.hull)}% · 📦 ${cargoUsed()}/${st.cargo} t · 🧳 ${paxUsed()}/${st.pax} · 📅 Tag ${G.day}${G.wanted > 0 ? ` · <span class="red">🚨 Fahndung ${Math.round(G.wanted)}</span>` : ''}`));
-    foot.appendChild(btn('🚀 Starten', () => takeoff(), 'big primary'));
+    if (W.autoSaved === stationId) foot.appendChild(el('div', 'foot-save', '💾 Automatisch gespeichert'));
+    foot.appendChild(btn('🚀 Starten', () => takeoff(), 'big primary', false, 'Abheben und zurück ins All fliegen'));
   }
   // ---------- Themen-Animationen beim Öffnen eines Reiters ----------
   function tabIntro(k, body, L) {
@@ -8582,23 +8647,21 @@ const UI = (() => {
   }
   function tabLog(body) { const s = section(body, 'Logbuch'); if (!G.log.length) s.appendChild(el('p', 'muted', 'Noch keine Einträge.')); G.log.forEach(l => s.appendChild(el('p', '', esc(l)))); }
   function tabSystem(body) {
-    const g = section(body, '📖 Spielanleitung'); g.appendChild(el('p', 'muted', 'Alles über Steuerung, Menüs, Handel, Kampf, Fahndung und mehr – mit Stichwortsuche.')); g.appendChild(btn('📖 Spielanleitung öffnen', () => showGuide(), 'primary'));
+    const g = section(body, '📖 Spielanleitung'); g.appendChild(el('p', 'muted', 'Alles über Steuerung, Menüs, Handel, Kampf, Fahndung und mehr – mit Stichwortsuche.')); g.appendChild(btn('📖 Spielanleitung öffnen', () => showGuide(), 'primary', false, 'Öffnet die komplette Spielanleitung mit Stichwortsuche'));
     const s = section(body, 'Speichern & Laden');
-    s.appendChild(el('p', 'muted', 'Beim Landen wird automatisch gespeichert (Autosave). Du kannst zusätzlich auf 3 Plätzen im Browser speichern oder den Spielstand als Datei auf deinem Rechner ablegen und später wieder laden.'));
-    const r = el('div', 'btnrow');
-    r.appendChild(btn('💾 Speichern (Browser)', showSave, 'primary'));
-    r.appendChild(btn('📂 Laden (Browser)', showLoad));
-    r.appendChild(btn('⬇ Als Datei speichern', exportSave));
-    r.appendChild(btn('⬆ Datei laden', importSave));
-    s.appendChild(r);
+    s.appendChild(el('p', 'muted', 'Beim Landen wird automatisch gespeichert (Autosave – ein Spielstand pro Browser). „💾 Autosave erzwingen“ überschreibt ihn sofort. Du kannst zusätzlich auf 3 Plätzen im Browser speichern oder den Spielstand als Datei auf deinem Rechner ablegen und später wieder laden.'));
+    const grp = (h, bs) => { const w = el('div', 'save-grp'); w.appendChild(el('div', 'save-grp-h', h)); const r = el('div', 'btnrow'); bs.forEach(b => r.appendChild(b)); w.appendChild(r); s.appendChild(w); };
+    grp('⚡ Autosave', [btn('💾 Autosave erzwingen', () => quickSave(), 'primary', false, 'Überschreibt sofort deinen Spielstand (Autosave) in diesem Browser')]);
+    grp('🗂 Speicherplätze im Browser', [btn('🗂 Speicherplätze 1–3', showSave, '', false, 'Zusätzlich auf einem von 3 festen Plätzen speichern'), btn('📂 Laden (Browser)', showLoad, '', false, 'Lädt einen Spielstand aus diesem Browser (Autosave oder Platz 1–3)')]);
+    grp('📁 Datei auf deinem Rechner', [btn('⬇ Als Datei speichern', exportSave, '', false, 'Lädt deinen Spielstand als Datei auf deinen Rechner herunter – z. B. als Sicherung oder für einen anderen Browser'), btn('⬆ Datei laden', importSave, '', false, 'Lädt einen Spielstand aus einer Datei auf deinem Rechner')]);
     const o = section(body, 'Optionen'); const r2 = el('div', 'btnrow');
-    r2.appendChild(btn(soundOn ? '🔊 Ton: an' : '🔇 Ton: aus', () => { soundOn = !soundOn; audioApply(); renderStation(); }));
-    r2.appendChild(btn(musicOn ? '🎵 Musik: an' : '🎵 Musik: aus', () => { musicOn = !musicOn; audioApply(); renderStation(); }));
-    r2.appendChild(btn(Dock3D.manualOn() ? '🕹 Manuelles Andocken: an' : '🤖 Manuelles Andocken: aus', () => { Dock3D.setManual(!Dock3D.manualOn()); renderStation(); }));
-    { const on = localStorage.getItem('ksa_tabanim') !== 'off'; r2.appendChild(btn(on ? '🎬 Reiter-Animationen: an' : '🎬 Reiter-Animationen: aus', () => { localStorage.setItem('ksa_tabanim', on ? 'off' : 'on'); renderStation(); })); }
-    r2.appendChild(btn('📖 Spielanleitung', () => showGuide(), 'primary'));
-    r2.appendChild(btn('⌨ Steuerung anpassen', () => showControls(() => { closeModal(); renderStation(); })));
-    r2.appendChild(btn('🏠 Hauptmenü', () => askConfirm('🏠 Hauptmenü', 'Zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren (Autosave beim letzten Landen bleibt).', 'Zum Hauptmenü', showTitle)));
+    r2.appendChild(btn(soundOn ? '🔊 Ton: an' : '🔇 Ton: aus', () => { soundOn = !soundOn; audioApply(); renderStation(); }, '', false, 'Schaltet alle Soundeffekte an oder aus'));
+    r2.appendChild(btn(musicOn ? '🎵 Musik: an' : '🎵 Musik: aus', () => { musicOn = !musicOn; audioApply(); renderStation(); }, '', false, 'Schaltet die Hintergrundmusik an oder aus'));
+    r2.appendChild(btn(Dock3D.manualOn() ? '🕹 Manuelles Andocken: an' : '🤖 Manuelles Andocken: aus', () => { Dock3D.setManual(!Dock3D.manualOn()); renderStation(); }, '', false, 'An: Du steuerst das Andocken an Stationen selbst. Aus: Das Schiff dockt automatisch an'));
+    { const on = localStorage.getItem('ksa_tabanim') !== 'off'; r2.appendChild(btn(on ? '🎬 Reiter-Animationen: an' : '🎬 Reiter-Animationen: aus', () => { localStorage.setItem('ksa_tabanim', on ? 'off' : 'on'); renderStation(); }, '', false, 'Schaltet die kurzen Animationen beim Öffnen eines Reiters an oder aus')); }
+    r2.appendChild(btn('📖 Spielanleitung', () => showGuide(), 'primary', false, 'Öffnet die komplette Spielanleitung mit Stichwortsuche'));
+    r2.appendChild(btn('⌨ Steuerung anpassen', () => showControls(() => { closeModal(); renderStation(); }), '', false, 'Hier kannst du die Tastenbelegung ändern'));
+    r2.appendChild(btn('🏠 Hauptmenü', () => askConfirm('🏠 Hauptmenü', 'Zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren (Autosave beim letzten Landen bleibt).', 'Zum Hauptmenü', showTitle), '', false, 'Zurück zum Startbildschirm – nicht gespeicherter Fortschritt geht verloren'));
     o.appendChild(r2);
     const vol = el('div', 'volrow'); const slider = (lbl, get, set) => { const w = el('label', 'vol', `${lbl} `); const i = document.createElement('input'); i.type = 'range'; i.min = 0; i.max = 1; i.step = 0.05; i.value = get(); i.oninput = () => { set(+i.value); audioApply(); }; i.onchange = () => sfx('laser'); w.appendChild(i); return w; };
     vol.appendChild(slider('🎵 Musik-Lautstärke', () => volMusic, v => volMusic = v)); vol.appendChild(slider('💥 Effekt-Lautstärke', () => volSfx, v => volSfx = v)); o.appendChild(vol);
@@ -8829,9 +8892,13 @@ const UI = (() => {
     mode = 'dialog'; const back = () => { closeModal(); mode = 'space'; };
     modal({ title: `Pause <small class="ver">v${GAME_VERSION}</small>`, choices: [
       { t: '▶ Weiter', fx: back, cls: 'primary' },
-      { t: '💾 Speichern (Browser)', fx: showSaveFromPause },
+      { hdr: '💾 Speichern & Laden' },
+      { t: '💾 Autosave erzwingen', fx: () => quickSave(pauseMenu) },
+      { t: '🗂 Speicherplätze 1–3', fx: showSaveFromPause },
+      { t: '📂 Laden (Browser)', fx: () => showLoad() },
       { t: '⬇ Als Datei speichern', fx: () => { exportSave(); } },
-      { t: '📂 Laden', fx: () => showLoad() },
+      { t: '⬆ Datei laden', fx: () => importSave() },
+      { hdr: '⚙ Weiteres' },
       { t: '🗺 Galaxiekarte', fx: () => { closeModal(); mode = 'space'; openMap(); } },
       { t: '📖 Spielanleitung', fx: () => showGuide() },
       { t: '⌨ Steuerung anpassen', fx: () => showControls(pauseMenu) },
@@ -8854,7 +8921,7 @@ const UI = (() => {
   }
 
   // ---------- Galaxiekarte & Systemansicht ----------
-  let mapEl, mapCv, mapCtx, mapView = 'galaxy', mapHits = [], sysTf = null;
+  let mapEl, mapCv, mapCtx, mapView = 'galaxy', mapHits = [], sysTf = null, mapDrag = null;
   let mapBack = null, mapTab = 'sys', mapLegend = false;
   function openMap(view, sys, back) {
     mapBack = back || null;
@@ -8870,7 +8937,14 @@ const UI = (() => {
     mapCv.addEventListener('wheel', mapWheel, { passive: false });
     mapCv.addEventListener('mouseleave', () => { mapEdgeHov = false; });
     mapCv.addEventListener('mousemove', e => { const r = mapCv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; mapEdgeHov = mapAtEdge(x, y); mapCv.style.cursor = mapHits.some(h => Math.hypot(h.x - x, h.y - y) < h.r) || (mapEdgeHov && (G.nav || G.waypoint)) ? 'pointer' : 'default'; });
+    // Karte mit gedrückter linker Maustaste verschieben
+    mapCv.addEventListener('mousedown', e => { if (e.button !== 0) return; mapDrag = { x: e.clientX, y: e.clientY, moved: false }; });
+    if (!window._mapDragInit) { window._mapDragInit = true;
+      window.addEventListener('mousemove', e => { const drag = mapDrag; if (!drag || !mapOpen) return; if (!(e.buttons & 1)) { mapDrag = null; return; } const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 6) return; drag.moved = true; drag.x = e.clientX; drag.y = e.clientY; mapCv.style.cursor = 'grabbing'; mapPanBy(dx, dy); });
+      window.addEventListener('mouseup', () => { if (mapDrag && mapDrag.moved && mapEl) { mapEl._dragEnd = performance.now(); if (mapCv) mapCv.style.cursor = ''; } mapDrag = null; }); }
     mapCv.addEventListener('click', e => {
+      if (mapEl._dragEnd && performance.now() - mapEl._dragEnd < 250) return; // war ein Verschieben, kein Klick
       const r = mapCv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top;
       const h = mapHits.find(h => Math.hypot(h.x - x, h.y - y) < h.r);
       if (!h && mapAtEdge(x, y)) { mapClearRoute(); return; } // Klick auf den Kartenrand: Route & Wegpunkt löschen
@@ -8898,6 +8972,10 @@ const UI = (() => {
     c.save(); const pu = 0.5 + 0.5 * Math.sin(performance.now() / 250); c.strokeStyle = `rgba(255,215,0,${0.25 + 0.25 * pu})`; c.lineWidth = E; c.setLineDash([]); c.strokeRect(E / 2, E / 2, w - E, h - E);
     c.fillStyle = '#ffe680'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.fillText('✖ Klick auf den gelben Rand: Route & Wegpunkt löschen', w / 2, h - E - 10); c.restore(); }
   function mapClearRoute() { if (!G.nav && !G.waypoint) return; G.nav = null; G.waypoint = null; mapClrT = performance.now(); sfx('click'); msg('🗑 Route und Wegpunkt gelöscht.', '#ffd700'); renderMapSide(); }
+  function mapPanBy(dx, dy) {
+    if (mapView === 'galaxy') { const sc = mapGScale(); mapGC = { x: clamp(mapGC.x - dx / sc, -200, 1100), y: clamp(mapGC.y - dy / sc, -200, 1000) }; }
+    else if (mapView === 'system') { const lim = Math.max(mapCv.width, mapCv.height) * mapSZ; mapSC = { x: clamp(mapSC.x + dx, -lim, lim), y: clamp(mapSC.y + dy, -lim, lim) }; }
+  }
   function mapResetZoom() { mapGZ = 1; mapGC = { x: 460, y: 420 }; mapSZ = 1; mapSC = { x: 0, y: 0 }; }
   function mapGScale() { const w = mapCv.width, h = mapCv.height; return Math.min(w / 900, h / 760) * mapGZ; }
   function mapPt(k) { const S = SYSTEMS[k]; const w = mapCv.width, h = mapCv.height; const sc = mapGScale(); return { x: (S.gx - mapGC.x) * sc + w / 2, y: (S.gy - mapGC.y) * sc + h / 2 }; }
@@ -9205,10 +9283,10 @@ const GUIDE = [
     <ul>
       <li>Links siehst du dein <b>Porträt</b> mit Namensschild und deinem ersten Schiff. Jede Änderung wird sofort angezeigt.</li>
       <li>Rechts gibt es <b>7 Bereiche</b>, die du über die Reiter oder „Weiter ›“ durchgehst:
-        <ul><li><b>🪪 Identität:</b> Name (mit Namensvorschlag), Geschlecht, Alter, Hautton, Gesichtsausdruck.</li>
+        <ul><li><b>🪪 Identität:</b> Name (mit Namensvorschlag), Geschlecht, Alter, Hautton (22 Töne, auch exotische wie Türkis, Rosé, Silbergrau oder Gold), Gesichtsausdruck.</li>
         <li><b>🙂 Gesicht:</b> Gesichtsform, Augenform und -farbe, Augenbrauen, Nase, Lippen, Sommersprossen.</li>
         <li><b>💇 Haare & Bart:</b> 16 Frisuren, 14 Haarfarben, 8 Bartstile (mit Vorschaubildern).</li>
-        <li><b>✨ Details:</b> Make-up, Narben, Tattoos, Cyber-Implantate, Brillen und Visiere, Ohrschmuck oder Funk-Headset.</li>
+        <li><b>✨ Details:</b> Make-up, Narben, Tattoos, Cyber-Implantate (z. B. Cyber-Auge, Leuchtende Leiterbahnen, Stirn-Chip, Leuchtaugen, Chrom-Halbmaske, Ohr-Antenne), Brillen und Visiere (z. B. Nickelbrille, Hornbrille, Kampfvisier, Spiegelbrille, Zielokular), Ohrschmuck oder Funk-Headset. Mit „Keine“ entfernst du ein Teil wieder.</li>
         <li><b>🧥 Kleidung & Uniform:</b> 8 Kleidungsstile (z. B. Pilotenoverall, Uniform, Lederjacke, Laborkittel), Kopfbedeckung, Haupt- und Akzentfarbe, Abzeichen, Porträt-Hintergrund und Schiffsfarbe.</li>
         <li><b>📊 Fähigkeiten</b> und <b>🧭 Herkunft</b> wie gewohnt.</li></ul></li>
       <li><b>🎲 Zufall:</b> alles, nur das Gesicht oder nur das Outfit neu würfeln.</li>
@@ -9338,6 +9416,7 @@ const GUIDE = [
       <li><b>🖱 Mausrad:</b> Drei Ebenen – <b>🌠 Universum</b> (alle Galaxien) → <b>🌌 Galaxie</b> → <b>🪐 System</b>. Hineinzoomen öffnet die Galaxie bzw. das System unter der Maus, ganz herauszoomen führt eine Ebene zurück.</li>
       <li><b>🌠 Universum:</b> Alle Galaxien mit ihren Systemen als Punkte, das Galaxie-Portal als bunte Linie, deine Position („DU“) und deine Route mit Ziel 🏁. Klick auf eine Galaxie öffnet sie.</li>
       <li><b>🟡 Gelbe Routenlinie:</b> Die geplottete Route wird auf <b>jeder Karte</b> als laufende gelbe Linie mit Pfeilen gezeigt: im Universum (auch durchs Galaxie-Portal), in der Galaxie von System zu System bis zum Portal, und im System von deiner Position (bzw. vom Eintrittstor) bis zum nächsten Tor oder zum Ziel. Ist nur ein Wegpunkt gesetzt, führt die gelbe Linie zum Wegpunkt. Die Route bleibt bestehen, bis du ankommst oder sie löschst.</li>
+      <li><b>✋ Verschieben:</b> Linke Maustaste gedrückt halten und ziehen verschiebt die Karte – besonders praktisch, wenn du hineingezoomt hast.</li>
       <li><b>🔍 Suche:</b> Systeme, Planeten, Monde, Stationen, Asteroidenfelder und Galaxien. Schon ein Teil des Namens reicht („kep“, „sat“), die Liste filtert beim Tippen. Auch Begriffe wie „werft“, „bar“ oder „mond“ funktionieren.</li>
       <li>Mit <b>↑ ↓</b> wählen, <b>Enter</b> oder Klick zeigt den Treffer: Die Karte springt hin und ein türkiser Ring markiert ihn. <b>Esc</b> leert das Suchfeld.</li>
       <li><b>Route:</b> Klick auf einen Ort (oder „🧭 Route“) – ein gelber Pfeil führt dich hin, auch über mehrere Sprungtore.</li>
@@ -9635,6 +9714,7 @@ const GUIDE = [
   { t: '⛏ Bergbau & Asteroidenfelder', k: 'bergbau asteroid asteroiden feld erz kristall abbau bergbaulaser laser bohren schürfen bergbauschiff mine', h: `
     <ul>
       <li><b>Asteroidenfelder</b> gibt es in Rostgürtel, Grenzland, Kepler's Reach, Helion, Glacis, Schattennebel, Vela Ferne und Draconis. Sie sind im All als <b>⛏ Feld</b> markiert, auf der Minimap und auf der Systemkarte.</li>
+      <li><b>☄ Gürtel-Asteroiden:</b> Auch die vielen kleinen Brocken im Rostgürtel und in den Gürteln von Sol (Asteroiden- und Kuipergürtel) sind fest. Du kannst sie per Mausklick anvisieren und mit jeder Waffe zerschießen (schon wenige Treffer reichen). Sie geben ein wenig Erz.</li>
       <li><b>So geht es:</b> Ins Feld fliegen, einen Asteroiden <b>anvisieren</b> (nur per <b>Mausklick</b> – Tab erfasst nur Schiffe) und schießen. Das Zielfenster zeigt Größe, Entfernung und wie viel Gestein noch übrig ist. Mit jedem Treffer <b>bröckeln Stücke ab</b> (1 t Erz pro Brocken), die der Traktorstrahl einsammelt. Ist der Asteroid ganz kaputt, <b>zerbricht er</b> in viele Brocken – alle einsammeln!</li>
       <li><b>💎 Edelkristalle:</b> Asteroiden mit hellblauen Adern sind <b>kristallreich</b>. Sie geben teilweise Edelkristalle (viel mehr wert als Erz). Draconis, Vela und Glacis sind besonders reich.</li>
       <li><b>Bergbaulaser</b> (Primärwaffe, in Bergbau-Werften): Bergbaulaser, Schwerer Bergbaulaser, Tiefenbohr-Laser. Sie bauen <b>etwa 30-mal schneller</b> ab als normale Waffen, sind im Kampf aber schwach. Mit normalen Waffen geht es nur sehr langsam – für echten Bergbau brauchst du einen Bergbaulaser.</li>
@@ -9720,7 +9800,7 @@ const GUIDE = [
   { t: 'ℹ Version & Änderungen', k: 'version update änderungen neu changelog copyright', h: `
     <p><b>Open Starways</b> (früher „Kris Space Adventure“) · © 2026 Krzysztof Przybycin. Die aktuelle Version steht im Hauptmenü, im Pausemenü und auf Stationen unter ⚙ Menü.</p>
     <p>Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
-  { t: '💾 Speichern & Laden', k: 'speichern laden autosave datei export import spielstand', h: `<ul><li>Beim Landen wird automatisch gespeichert (Autosave).</li><li>Zusätzlich 3 Speicherplätze im Browser (Menü oder Esc).</li><li>„Als Datei speichern“ legt den Spielstand auf deinem Rechner ab – „Datei laden“ holt ihn zurück.</li></ul>` },
+  { t: '💾 Speichern & Laden', k: 'speichern laden autosave datei export import spielstand', h: `<ul><li>Bei jeder Landung auf einem Planeten oder einer Station wird automatisch gespeichert (Autosave). Unten im Stationsmenü steht dann „💾 Automatisch gespeichert“.</li><li><b>💾 Autosave erzwingen</b> überschreibt sofort deinen Spielstand (es gibt genau einen Autosave pro Browser). Ein kurzer Hinweis bestätigt das. Über <b>🗂 Speicherplätze 1–3</b> kannst du zusätzlich feste Plätze nutzen. Mit <b>🗑 Löschen</b> (beim Speichern und Laden) entfernst du einen Platz wieder – nach einer Sicherheitsabfrage.</li><li>Fährst du mit der Maus über einen Knopf, erscheint ein kurzer Hinweis, was er macht.</li><li>Die Knöpfe sind in drei Gruppen geordnet: <b>⚡ Autosave</b>, <b>🗂 Speicherplätze im Browser</b> und <b>📁 Datei auf deinem Rechner</b>.</li><li>„Als Datei speichern“ legt den Spielstand auf deinem Rechner ab – „Datei laden“ holt ihn zurück.</li></ul>` },
 ];
 // ---------- Schiffs-Chronik: alle Schiffe mit Bild und Werten (ohne Preis und Fundort) ----------
 (function () {
