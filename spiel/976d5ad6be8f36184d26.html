@@ -626,7 +626,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.37.0';
+const GAME_VERSION = '0.38.0';
 const COPYRIGHT = '© 2026 Krzysztof Przybycin';
 
 const GOODS = {
@@ -1542,6 +1542,10 @@ function logoSVG(w = 760) {
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.38.0', t: 'Kollisionen', g: [
+    ['Neue Inhalte', ['Kollisionen: Raumschiffe, Raumstationen und Sprungtore sind jetzt fest. Wer dagegen fliegt, prallt ab und nimmt leichten Schaden – je schneller, desto mehr. Planeten sind ausgenommen.', 'Auch das andere Schiff nimmt beim Zusammenstoß leichten Schaden. Ein Rempler zählt nicht als Angriff.', 'Nach einem Update zeigt das Spiel beim Start automatisch, was seit deinem letzten Besuch neu ist – einmal pro Update.']],
+    ['Verbessert', ['Galaxie-Portale lassen sich jetzt aus etwas größerer Entfernung benutzen, und nach einem Galaxiesprung erscheinst du mit mehr Abstand zum Portal.']],
+  ] },
   { v: '0.37.0', t: 'Großes Auftrags-Update', g: [
     ['Neue Inhalte', ['Neue Auftragsart Eskorte: Begleite einen Konvoi sicher zu seinem Ziel und wehre mehrere Piratenwellen ab.', 'Neue Auftragsart Rettung: Birg Schiffbrüchige aus Rettungskapseln und bring sie in Sicherheit – manchmal lauern Plünderer.', 'Neue Auftragsart Eilkurier: kleines Paket, extrem knappe Frist, hoher Eilzuschlag.', 'Auftragsketten: Zufriedene Auftraggeber (4–5 ★) bieten Folgeaufträge an – bis zu 5 Stufen, jede Stufe zahlt 25 % mehr.', 'Most Wanted: Jede Woche fünf gefährliche Verbrecher mit Steckbrief und Kopfgeldern bis über 60.000 Cr. Sie wechseln täglich ihren Aufenthaltsort.', 'Berufsränge: Kopfgeldjäger, Spediteur und Personenbeförderer – je sechs Ränge, jeder Rang bringt 3 % mehr Lohn bei passenden Aufträgen.', 'Verhandeln: Vor der Annahme kannst du einmal pro Auftrag mehr Lohn fordern oder 30 % Vorschuss verlangen. Charisma, Ruf und Berufsrang erhöhen die Chance.']],
     ['Verbessert', ['Aufträge lassen sich nach Belohnung, Entfernung oder Frist sortieren.', 'Neuer Schalter „Nur was in mein Schiff passt“ blendet Aufträge aus, für die Laderaum, Passagierplätze oder Kampfkraft nicht reichen.', 'Die Filter im Auftragsbrett zählen jetzt auch die neuen Auftragsarten mit.']],
@@ -1675,7 +1679,7 @@ const PATCHNOTES = [
 ];
 function patchnotesHTML(opts = {}) {
   const seen = opts.seen || ''; const isNew = v => seen && cmpVer(v, seen) > 0;
-  return PATCHNOTES.map((p, i) => `<details class="pn"${i === 0 || isNew(p.v) ? ' open' : ''}><summary><b>v${p.v}</b> – ${p.t}${isNew(p.v) ? ' <span class="pn-new">NEU</span>' : ''}${i === 0 ? ' <span class="pn-cur">aktuell</span>' : ''}</summary>${p.g.map(([h, list]) => `<div class="pn-h">${h}</div><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}</details>`).join('');
+  return PATCHNOTES.filter(p => !opts.since || cmpVer(p.v, opts.since) > 0).map((p, i) => `<details class="pn"${i === 0 || isNew(p.v) ? ' open' : ''}><summary><b>v${p.v}</b> – ${p.t}${isNew(p.v) ? ' <span class="pn-new">NEU</span>' : ''}${i === 0 ? ' <span class="pn-cur">aktuell</span>' : ''}</summary>${p.g.map(([h, list]) => `<div class="pn-h">${h}</div><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}</details>`).join('');
 }
 function cmpVer(a, b) { const pa = String(a).split(' ')[0].split('.').map(Number), pb = String(b).split(' ')[0].split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; } return 0; }
 
@@ -4690,7 +4694,7 @@ function populateSystem() {
   if (own) for (let i = 0; i < randi(1, 2); i++) { const a = Math.random() * TAU, d = rand(900, 3200) * sysF(G.sys); spawnNPC('patrol', Math.cos(a) * d, Math.sin(a) * d, { fac: own }); }
   const foes = FAC_KEYS.filter(f => f !== own && (own ? atWar(own, f) : Math.random() < 0.35));
   if (foes.length && Math.random() < 0.6) { const f = pick(foes); const a = Math.random() * TAU, d = rand(1500, 3200) * sysF(G.sys); const cnt = randi(1, 3); for (let i = 0; i < cnt; i++) spawnNPC('patrol', Math.cos(a) * d + rand(-150, 150), Math.sin(a) * d + rand(-150, 150), { fac: f }); if (own) for (let i = 0; i < cnt; i++) spawnNPC('patrol', Math.cos(a) * d * 0.6 + rand(-200, 200), Math.sin(a) * d * 0.6 + rand(-200, 200), { fac: own }); if (own) msg(`⚔ Krieg! Schiffe von ${FACTIONS[f].name} kämpfen hier gegen ${FACTIONS[own].name}.`, '#ff9a4a'); }
-  W.spawnT = rand(12, 25); W.grace = 8; W.bountySpawned = {}; W.pods = []; scanReset(); spawnAsteroids();
+  W.spawnT = rand(12, 25); W.grace = 8; W.bountySpawned = {}; W.pods = []; W.collGrace = 1.5; scanReset(); spawnAsteroids();
 }
 function spawnAway(kind, dmin = 1300, dmax = 1800, extra) { const a = Math.random() * TAU, d = rand(dmin, dmax); return spawnNPC(kind, G.pos.x + Math.cos(a) * d, G.pos.y + Math.sin(a) * d, extra); }
 function spawnManager(dt) {
@@ -5049,7 +5053,7 @@ function updateShots(dt) {
 // ---------- Interaktion ----------
 function nearestInteract() {
   for (const id of locsIn(G.sys)) { const p = locPos(id); if (Math.hypot(p.x - G.pos.x, p.y - G.pos.y) < LOCS[id].r + 160) return { kind: 'loc', id }; }
-  for (const g of gatesOf(G.sys)) if (Math.hypot(g.x - G.pos.x, g.y - G.pos.y) < (g.hyper ? 220 : 140)) return { kind: 'gate', g };
+  for (const g of gatesOf(G.sys)) if (Math.hypot(g.x - G.pos.x, g.y - G.pos.y) < (g.hyper ? 330 : 140)) return { kind: 'gate', g };
   let best = null, bd = 550; for (const n of W.npcs) { const d = Math.hypot(n.x - G.pos.x, n.y - G.pos.y); if (d < bd && !n.dead) { bd = d; best = n; } }
   if (best) return { kind: 'npc', n: best };
   return null;
@@ -5114,7 +5118,7 @@ async function jump(g) {
   G.sysSeen = G.sysSeen || {}; const firstVisit = !G.sysSeen[to]; G.sysSeen[to] = true;
   G.sys = to; G.day++; polUpdate(); G.stats.jumps++; for (const k in G.wantedSys) G.wantedSys[k] = Math.max(0, G.wantedSys[k] - 2); cleanMods();
   const back = gatesOf(to).find(x => x.to === from); const a = Math.atan2(back.y, back.x);
-  G.pos = { x: back.x - Math.cos(a) * 200, y: back.y - Math.sin(a) * 200 }; G.vel = { x: -Math.cos(a) * 150, y: -Math.sin(a) * 150 }; G.ang = a + Math.PI;
+  const off = back.hyper ? 360 : 200; G.pos = { x: back.x - Math.cos(a) * off, y: back.y - Math.sin(a) * off }; G.vel = { x: -Math.cos(a) * 150, y: -Math.sin(a) * 150 }; G.ang = a + Math.PI;
   populateSystem(); checkDeadlines(); mode = 'space';
   addXP(firstVisit ? 40 : 3, firstVisit ? `Neues System entdeckt: ${SYSTEMS[to].name}` : null);
   msg(`Willkommen in ${SYSTEMS[to].name} – ${['Gesetzlos', 'Unsicher', 'Sicher', 'Sehr sicher'][sysSec(to)]}`, '#9ad8ff');
@@ -5143,7 +5147,7 @@ function updateSpace(dt) {
   updatePlayer(dt); updateWaypoint();
   spawnManager(dt); updateScan(dt);
   for (const n of W.npcs) if (!n.dead) updateNPC(n, dt);
-  updateShots(dt); updateMining(dt); updateMissiles(dt); updatePlayerMissiles(dt); updatePending(dt); updateWrecks(dt); updateJobs(dt);
+  updateShots(dt); updateMining(dt); updateMissiles(dt); updatePlayerMissiles(dt); updatePending(dt); updateWrecks(dt); updateJobs(dt); updateCollisions(dt);
   W.npcs = W.npcs.filter(n => !n.dead && Math.hypot(n.x, n.y) < 7000 * sysF(G.sys));
   for (const p of W.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.smoke) p.size += dt * 8; if (p.fire || p.streak) { p.vx *= 1 - 1.5 * dt; p.vy *= 1 - 1.5 * dt; } }
   W.flash = Math.max(0, W.flash - dt * 2.5);
@@ -6530,6 +6534,46 @@ function drawPods(ctx) {
   }
 }
 
+// ===================== KOLLISIONEN =====================
+// Schiffe, Stationen und Sprungtore sind fest: Man prallt ab und nimmt leichten Schaden. Planeten sind ausgenommen.
+function playerHitR() { return 10 + 18 * (typeof shipSizeFactor === 'function' ? shipSizeFactor(G.ship.type) : 0.6); }
+function stationHitR(L) { return L.r * 0.72; }
+function collideBump(nx, ny, relV, what, ang) {
+  if (relV < 110 || (W.bumpT && W.t - W.bumpT < 0.7)) return; W.bumpT = W.t;
+  const dmg = Math.max(1, Math.round((relV - 80) / 45)); damagePlayer(dmg, null, false, ang); W.shake = Math.max(W.shake || 0, Math.min(0.5, relV / 900));
+  for (let i = 0; i < 8; i++) W.parts.push({ x: G.pos.x - nx * 14, y: G.pos.y - ny * 14, vx: rand(-90, 90) - nx * 60, vy: rand(-90, 90) - ny * 60, life: 0.4, max: 0.4, color: '#ffd27a', size: 2 });
+  if (!W.bumpMsgT || W.t - W.bumpMsgT > 3) { W.bumpMsgT = W.t; msg(`💥 Zusammenstoß mit ${what}! (−${dmg} Hülle/Schild)`, '#ffb04a'); }
+}
+// Spieler gegen festen Kreis/Ring: hinausschieben, Geschwindigkeit an der Normalen spiegeln (gedämpft)
+function pushOut(cx, cy, minD, what, inner) {
+  const dx = G.pos.x - cx, dy = G.pos.y - cy, d = Math.hypot(dx, dy) || 0.01;
+  let nx = dx / d, ny = dy / d, target;
+  if (inner == null) { if (d >= minD) return; target = minD; }
+  else { const R = inner[0], hw = inner[1] + minD; if (Math.abs(d - R) >= hw) return; if (d < R) { target = R - hw; nx = -nx; ny = -ny; } else target = R + hw; }
+  const ux = dx / d, uy = dy / d; G.pos.x = cx + ux * target; G.pos.y = cy + uy * target;
+  const vn = G.vel.x * nx + G.vel.y * ny; if (vn < 0) { G.vel.x -= vn * nx * 1.5; G.vel.y -= vn * ny * 1.5; collideBump(nx, ny, -vn, what, Math.atan2(-ny, -nx)); }
+}
+function updateCollisions(dt) {
+  if (mode !== 'space' || G.ship.hull <= 0) return;
+  if (W.collGrace > 0) { W.collGrace -= dt; return; }
+  const pr = playerHitR();
+  // Stationen (keine Planeten)
+  for (const id of locsIn(G.sys)) { const L = LOCS[id]; if (L.type === 'planet') continue; const p = locPos(id); pushOut(p.x, p.y, stationHitR(L) + pr, 'der Station ' + L.name); }
+  // Sprungtore: fest (Sprung per Leertaste aus kurzer Entfernung)
+  for (const g of gatesOf(G.sys)) pushOut(g.x, g.y, (g.hyper ? 245 : 82) + pr, g.hyper ? 'dem Galaxie-Portal' : 'dem Sprungtor');
+  // Schiffe
+  for (const n of W.npcs) {
+    if (n.dead || n.ast) continue; const nr = npcRadius(n), minD = nr + pr; const dx = G.pos.x - n.x, dy = G.pos.y - n.y, d = Math.hypot(dx, dy);
+    if (d >= minD || d === 0) continue;
+    const nx = dx / d, ny = dy / d, over = minD - d; const heavy = n.kind === 'boss' ? 0.05 : n.cruiser ? 0.3 : 0.5;
+    G.pos.x += nx * over * (1 - heavy); G.pos.y += ny * over * (1 - heavy); n.x -= nx * over * heavy; n.y -= ny * over * heavy;
+    const rvx = G.vel.x - (n.vx || 0), rvy = G.vel.y - (n.vy || 0), vn = rvx * nx + rvy * ny;
+    if (vn < 0) { const j = -vn * 1.4; G.vel.x += nx * j * (1 - heavy); G.vel.y += ny * j * (1 - heavy); n.vx = (n.vx || 0) - nx * j * heavy; n.vy = (n.vy || 0) - ny * j * heavy;
+      if (-vn >= 110 && (!n.bumpT || W.t - n.bumpT > 0.7)) { n.bumpT = W.t; const nd = Math.max(1, Math.round((-vn - 80) / 45)); const sd = Math.min(n.shield, nd); n.shield -= sd; n.hull = Math.max(1, n.hull - (nd - sd)); shieldFlash(n.x, n.y, nr + 8, sd > 0); }
+      collideBump(nx, ny, -vn, n.name || 'einem Schiff', Math.atan2(-ny, -nx)); }
+  }
+}
+
 // ===================== HANDEL =====================
 const _hopC = {}; function hopsC(a, b) { const k = a + '>' + b; if (_hopC[k] == null) _hopC[k] = hops(a, b); return _hopC[k]; }
 function econMul(good, econ) { const G0 = GOODS[good]; return (ECON[econ].m[good] != null ? ECON[econ].m[good] : G0.em && G0.em[econ] != null ? G0.em[econ] : 1); }
@@ -7316,12 +7360,14 @@ const UI = (() => {
     const anySave = ['auto', 1, 2, 3].some(s => slotInfo(s));
     m.appendChild(btn('📂 Spiel laden', () => showLoad(), 'big', !anySave && false));
     m.appendChild(btn('📁 Spielstand-Datei öffnen', () => importSave(), 'big'));
-    { const pnSeen = localStorage.getItem('ksa_pn_seen') || ''; const pnNew = !pnSeen || cmpVer(GAME_VERSION, pnSeen) > 0;
+    let pnSeen = ''; try { pnSeen = localStorage.getItem('ksa_pn_seen') || ''; if (!pnSeen) { localStorage.setItem('ksa_pn_seen', GAME_VERSION); localStorage.setItem('ksa_pn_popup', GAME_VERSION); pnSeen = GAME_VERSION; } } catch (e) { }
+    { const pnNew = cmpVer(GAME_VERSION, pnSeen) > 0;
       m.appendChild(btn(`📝 Patchnotes${pnNew ? ' <span class="pn-new">NEU</span>' : ''}`, () => showPatchnotes(), 'big')); }
     m.appendChild(btn('📖 Spielanleitung', () => showGuide(), 'big'));
     m.appendChild(btn('⌨ Steuerung anpassen', () => showControls(), 'big'));
     m.appendChild(btn(soundOn ? '🔊 Ton: an' : '🔇 Ton: aus', e => { soundOn = !soundOn; audioInit(); audioApply(); e.target.innerHTML = soundOn ? '🔊 Ton: an' : '🔇 Ton: aus'; }, 'big'));
     m.appendChild(btn(musicOn ? '🎵 Musik: an' : '🎵 Musik: aus', e => { musicOn = !musicOn; audioInit(); audioApply(); e.target.innerHTML = musicOn ? '🎵 Musik: an' : '🎵 Musik: aus'; }, 'big'));
+    { let pop = ''; try { pop = localStorage.getItem('ksa_pn_popup') || pnSeen; } catch (e) { } if (cmpVer(GAME_VERSION, pop) > 0) setTimeout(() => { if (mode === 'title') showUpdateNews(pop); }, 600); }
     d.appendChild(m); d.appendChild(el('div', '', `<div id="title-copy"><b>${COPYRIGHT}</b> · ${GAME_NAME} v${GAME_VERSION} · Alle Rechte vorbehalten.</div>`)); root.appendChild(d);
   }
   // Eigene Bestätigung (Browser-confirm() ist in manchen Umgebungen gesperrt)
@@ -7397,6 +7443,14 @@ const UI = (() => {
     const wrap = el('div', 'pn-wrap', `<p class="muted">Alle Änderungen von <b>Open Starways</b>, neueste Version oben. Klicke auf eine Version, um sie auf- oder zuzuklappen.</p>${patchnotesHTML({ seen })}`);
     try { localStorage.setItem('ksa_pn_seen', GAME_VERSION); } catch (e) { }
     modal({ title: `📝 Patchnotes <small class="ver">aktuell v${GAME_VERSION}</small>`, wide: true, text: wrap, choices: [{ t: back ? 'Zurück' : 'Schließen', cls: 'primary', fx: () => { closeModal(); if (back) back(); else if (mode === 'title') showTitle(); } }] });
+  }
+  // Beim Start nach einem Update: einmalig zeigen, was seit dem letzten Besuch neu ist
+  function showUpdateNews(since) {
+    try { localStorage.setItem('ksa_pn_popup', GAME_VERSION); } catch (e) { }
+    const n = PATCHNOTES.filter(p => cmpVer(p.v, since) > 0).length;
+    const wrap = el('div', 'pn-wrap', `<p class="lead">Seit deinem letzten Besuch (v${esc(since)}) ${n === 1 ? 'gab es ein Update' : `gab es ${n} Updates`}. Deine Spielstände funktionieren weiterhin.</p>${patchnotesHTML({ since, seen: since })}`);
+    wrap.querySelectorAll('details').forEach(d => d.open = true); sfx('level');
+    modal({ title: `✨ Neu in Version ${GAME_VERSION}`, wide: true, text: wrap, choices: [{ t: '🚀 Los geht\'s', cls: 'primary', fx: () => { try { localStorage.setItem('ksa_pn_seen', GAME_VERSION); } catch (e) { } closeModal(); showTitle(); } }, { t: '📝 Alle Patchnotes', fx: () => { closeModal(); showPatchnotes(); } }] });
   }
   function showHelpOld() {
     modal({ title: 'Steuerung & Hilfe', wide: true, text: `
@@ -9206,7 +9260,7 @@ const GUIDE = [
       <li>Klicke ein Schiff an oder drücke <b>R</b> (nächster Feind) bzw. <b>Tab</b> (nächstes Schiff): Das Ziel wird rot eingerahmt, ein Infofenster zeigt Schild und Hülle.</li>
       <li>Dein Schiff dreht sich automatisch zum Ziel und zielt vor (Fadenkreuz vor dem Gegner).</li>
       <li>Mit <b>A/D</b> übernimmst du jederzeit selbst die Richtung.</li>
-      <li>Erst wird der <b>Schild</b> (blau) abgebaut, dann die <b>Hülle</b> (rot). Schilde laden sich von selbst wieder auf. Solange dein Schild hält, blinkt er bei jedem Treffer genau dort auf, wo du getroffen wurdest – so siehst du, woher geschossen wird.</li>
+      <li><b>💥 Kollisionen:</b> Raumschiffe, Raumstationen und Sprungtore sind fest. Fliegst du dagegen, prallst du ab und nimmst leichten Schaden (je schneller, desto mehr). Planeten kannst du überfliegen. Ein Rempler gegen Polizei oder Händler zählt nicht als Angriff.</li><li>Erst wird der <b>Schild</b> (blau) abgebaut, dann die <b>Hülle</b> (rot). Schilde laden sich von selbst wieder auf. Solange dein Schild hält, blinkt er bei jedem Treffer genau dort auf, wo du getroffen wurdest – so siehst du, woher geschossen wird.</li>
       <li>Triffst du versehentlich die <b>Polizei</b> im Gefecht gegen Piraten, wird das toleriert.</li>
       <li>Zerstörte Schiffe verlieren oft Fracht – der <b>Traktorstrahl</b> holt sie an Bord.</li>
       <li><b>☠ Frachter zum Abwerfen zwingen:</b> Funke einen Frachter an (V) und wähle „Fracht abwerfen lassen“. Die Erfolgschance steht im Knopf. Sie steigt mit Charisma, Kampf und Waffen – vor allem aber, wenn der Frachter <b>beschädigt</b> ist (Schild + Hülle). Fast zerstört = fast sicher. Polizei in der Nähe senkt die Chance. Klappt es nicht, flieht er und ruft die Polizei – dann beschießen und erneut anfunken. Achtung: Das ist Erpressung (Fahndung und Ruf bei der Händlergilde sinken).</li>
@@ -9665,7 +9719,7 @@ const GUIDE = [
     </ul>` },
   { t: 'ℹ Version & Änderungen', k: 'version update änderungen neu changelog copyright', h: `
     <p><b>Open Starways</b> (früher „Kris Space Adventure“) · © 2026 Krzysztof Przybycin. Die aktuelle Version steht im Hauptmenü, im Pausemenü und auf Stationen unter ⚙ Menü.</p>
-    <p>Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p>` },
+    <p>Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
   { t: '💾 Speichern & Laden', k: 'speichern laden autosave datei export import spielstand', h: `<ul><li>Beim Landen wird automatisch gespeichert (Autosave).</li><li>Zusätzlich 3 Speicherplätze im Browser (Menü oder Esc).</li><li>„Als Datei speichern“ legt den Spielstand auf deinem Rechner ab – „Datei laden“ holt ihn zurück.</li></ul>` },
 ];
 // ---------- Schiffs-Chronik: alle Schiffe mit Bild und Werten (ohne Preis und Fundort) ----------
