@@ -220,6 +220,7 @@ button.danger{border-color:#a03030;color:#ff9a9a}button.danger:hover:not(:disabl
 .btn-tip{position:fixed;z-index:300;max-width:300px;background:rgba(8,20,40,.97);border:1px solid #4aa8ff;color:#d8ecff;padding:6px 10px;border-radius:7px;font-size:13px;line-height:1.35;box-shadow:0 0 12px rgba(74,168,255,.35);pointer-events:none;animation:tiIn .12s both}
 .dl.green{color:#6fe39a}.dl.warn{color:#ffb04a}.dl.red{color:#ff6a6a}
 .time-info{margin:6px 0 10px;padding:8px 12px;border:1px solid rgba(120,180,255,.3);border-left:4px solid #4ad8ff;border-radius:8px;background:rgba(20,50,90,.3);font-size:13px;line-height:1.5}
+button.fs-corner{position:absolute;top:14px;left:14px;font-size:14px;padding:6px 12px;z-index:5;opacity:.85}button.fs-corner:hover{opacity:1}
 .toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:200;background:rgba(10,40,25,.95);border:1px solid #5aff9a;color:#bfffd0;padding:12px 22px;border-radius:10px;font-size:15px;box-shadow:0 0 20px rgba(90,255,154,.35);animation:tiIn .25s both;pointer-events:none}.toast.out{animation:tiOut .45s forwards}
 .mk-filters{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.mk-filters button.sel{background:#2a5a8a;border-color:#6ab0ff;color:#fff}
 .mk-hc{background:linear-gradient(180deg,rgba(10,40,30,.5),rgba(10,25,40,.4));border:1px solid #1f5a4a}
@@ -635,7 +636,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.44.2';
+const GAME_VERSION = '0.45.1';
 const COPYRIGHT = '© 2026 Krzysztof Przybycin';
 
 const GOODS = {
@@ -1578,6 +1579,12 @@ function logoSVG(w = 760) {
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.45.1', t: 'Vollbild-Knopf in der Ecke', g: [
+    ['Verbessert', ['Der Vollbild-Knopf im Hauptmenü sitzt jetzt klein oben links in der Ecke.']],
+  ] },
+  { v: '0.45.0', t: 'Vollbild-Modus', g: [
+    ['Neue Inhalte', ['Neuer Knopf „⛶ Vollbild“ im Hauptmenü (oben links in der Ecke), im Pausemenü und im Stationsmenü. Beenden mit Esc oder „⛶ Vollbild beenden“.', 'Neues Kapitel „⛶ Vollbild“ in der Spielanleitung.']],
+  ] },
   { v: '0.44.2', t: 'Rettungsaufträge klarer', g: [
     ['Fehler behoben', ['Rettungsaufträge zeigen jetzt klar getrennt, wo du die Schiffbrüchigen birgst und wo du sie abgeben musst. Vorher stand beim Ziel teils das falsche System.', 'Rettungsaufträge: Wird der Auftrag nach der Bergung erneut aktiviert, führt die Route jetzt zum richtigen Abgabeort.', 'Die Frist bei Rettungsaufträgen rechnet jetzt Bergung und Rückflug zusammen.']],
   ] },
@@ -7433,7 +7440,7 @@ const UI = (() => {
     const txt = el('div', 'modal-text'); if (typeof text === 'string') txt.innerHTML = text; else if (text) txt.appendChild(text); row.appendChild(txt); box.appendChild(row);
     if (comm && typeof text === 'string') typeText(txt);
     const ch = el('div', 'modal-choices');
-    for (const c of (choices || [])) { if (c.hdr) { ch.appendChild(el('div', 'mc-hdr', c.hdr)); continue; } const b = btn(c.t, () => c.fx(), c.cls || '', !!c.disabled, c.disabled || ''); if (c.disabled) b.innerHTML += `<small> – ${esc(c.disabled)}</small>`; ch.appendChild(b); }
+    for (const c of (choices || [])) { if (c.hdr) { ch.appendChild(el('div', 'mc-hdr', c.hdr)); continue; } const b = btn(c.t, () => c.fx(), c.cls || '', !!c.disabled, c.disabled || c.title || ''); if (c.disabled) b.innerHTML += `<small> – ${esc(c.disabled)}</small>`; ch.appendChild(b); }
     box.appendChild(ch); modalEl.appendChild(box);
   }
   // ---------- Funkfenster: animiertes Portrait ----------
@@ -7488,6 +7495,7 @@ const UI = (() => {
     m.appendChild(btn(soundOn ? '🔊 Ton: an' : '🔇 Ton: aus', e => { soundOn = !soundOn; audioInit(); audioApply(); e.target.innerHTML = soundOn ? '🔊 Ton: an' : '🔇 Ton: aus'; }, 'big'));
     m.appendChild(btn(musicOn ? '🎵 Musik: an' : '🎵 Musik: aus', e => { musicOn = !musicOn; audioInit(); audioApply(); e.target.innerHTML = musicOn ? '🎵 Musik: an' : '🎵 Musik: aus'; }, 'big'));
     { let pop = ''; try { pop = localStorage.getItem('ksa_pn_popup') || pnSeen; } catch (e) { } if (cmpVer(GAME_VERSION, pop) > 0) setTimeout(() => { if (mode === 'title') showUpdateNews(pop); }, 600); }
+    d.appendChild(fsBtn('fs-corner'));
     d.appendChild(m); d.appendChild(el('div', '', `<div id="title-copy"><b>${COPYRIGHT}</b> · ${GAME_NAME} v${GAME_VERSION} · Alle Rechte vorbehalten.</div>`)); root.appendChild(d);
   }
   // Eigene Bestätigung (Browser-confirm() ist in manchen Umgebungen gesperrt)
@@ -7616,6 +7624,21 @@ const UI = (() => {
       tip = document.createElement('div'); tip.className = 'btn-tip'; tip.textContent = b.dataset.tip; document.body.appendChild(tip);
       const r = b.getBoundingClientRect(), tr = tip.getBoundingClientRect(); let x = r.left + r.width / 2 - tr.width / 2, y = r.bottom + 8; if (y + tr.height > innerHeight - 4) y = r.top - tr.height - 8; x = Math.max(6, Math.min(innerWidth - tr.width - 6, x)); tip.style.left = x + 'px'; tip.style.top = y + 'px'; });
     document.addEventListener('mousedown', hide, true); }
+  // ---------- Vollbild ----------
+  const FS_TIP = 'Vollbild an/aus. Beenden: Esc drücken oder diesen Knopf erneut klicken. (Hast du das Vollbild mit F11 gestartet, beendest du es mit F11.)';
+  function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function fsApi() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function fsLabel() { return fsOn() ? '⛶ Vollbild beenden' : '⛶ Vollbild'; }
+  function toggleFull() {
+    const d = document.documentElement;
+    try {
+      if (fsApi()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+      else { const p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (p && p.then) p.then(() => toast('⛶ Vollbild aktiv – mit <b>Esc</b> oder dem Knopf „Vollbild beenden“ kommst du wieder heraus.')).catch(() => toast('⚠ Vollbild ist hier nicht erlaubt. Tipp: Drücke F11 (Mac: Ctrl+Cmd+F).')); }
+    } catch (e) { toast('⚠ Vollbild ist hier nicht erlaubt. Tipp: Drücke F11 (Mac: Ctrl+Cmd+F).'); }
+  }
+  function fsBtn(cls) { const b = btn(fsLabel(), toggleFull, cls || '', false, FS_TIP); b.dataset.fs = '1'; return b; }
+  if (!window._fsInit) { window._fsInit = true; const upd = () => { if (!fsApi()) window._fsExitT = performance.now(); document.querySelectorAll('[data-fs]').forEach(b => { b.innerHTML = fsLabel(); }); };
+    document.addEventListener('fullscreenchange', upd); document.addEventListener('webkitfullscreenchange', upd); window.addEventListener('resize', () => setTimeout(upd, 100)); }
   function toast(t) { const d = el('div', 'toast', t); document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 1800); setTimeout(() => d.remove(), 2300); }
   // Schnellspeichern: überschreibt den einen Autosave dieses Browsers
   function quickSave(after) {
@@ -8733,6 +8756,7 @@ const UI = (() => {
     r2.appendChild(btn(Dock3D.manualOn() ? '🕹 Manuelles Andocken: an' : '🤖 Manuelles Andocken: aus', () => { Dock3D.setManual(!Dock3D.manualOn()); renderStation(); }, '', false, 'An: Du steuerst das Andocken an Stationen selbst. Aus: Das Schiff dockt automatisch an'));
     { const on = localStorage.getItem('ksa_tabanim') !== 'off'; r2.appendChild(btn(on ? '🎬 Reiter-Animationen: an' : '🎬 Reiter-Animationen: aus', () => { localStorage.setItem('ksa_tabanim', on ? 'off' : 'on'); renderStation(); }, '', false, 'Schaltet die kurzen Animationen beim Öffnen eines Reiters an oder aus')); }
     r2.appendChild(btn('📖 Spielanleitung', () => showGuide(), 'primary', false, 'Öffnet die komplette Spielanleitung mit Stichwortsuche'));
+    r2.appendChild(fsBtn());
     r2.appendChild(btn('⌨ Steuerung anpassen', () => showControls(() => { closeModal(); renderStation(); }), '', false, 'Hier kannst du die Tastenbelegung ändern'));
     r2.appendChild(btn('🏠 Hauptmenü', () => askConfirm('🏠 Hauptmenü', 'Zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren (Autosave beim letzten Landen bleibt).', 'Zum Hauptmenü', showTitle), '', false, 'Zurück zum Startbildschirm – nicht gespeicherter Fortschritt geht verloren'));
     o.appendChild(r2);
@@ -8975,6 +8999,7 @@ const UI = (() => {
       { t: '🗺 Galaxiekarte', fx: () => { closeModal(); mode = 'space'; openMap(); } },
       { t: '📖 Spielanleitung', fx: () => showGuide() },
       { t: '⌨ Steuerung anpassen', fx: () => showControls(pauseMenu) },
+      { t: fsLabel(), fx: () => { toggleFull(); setTimeout(pauseMenu, 400); }, title: FS_TIP },
       { t: soundOn ? '🔊 Ton: an' : '🔇 Ton: aus', fx: () => { soundOn = !soundOn; audioApply(); pauseMenu(); } },
       { t: musicOn ? '🎵 Musik: an' : '🎵 Musik: aus', fx: () => { musicOn = !musicOn; audioApply(); pauseMenu(); } },
       { t: Dock3D.manualOn() ? '🕹 Manuelles Andocken: an' : '🤖 Manuelles Andocken: aus', fx: () => { Dock3D.setManual(!Dock3D.manualOn()); pauseMenu(); } },
@@ -9883,6 +9908,7 @@ const GUIDE = [
     <p><b>Open Starways</b> (früher „Kris Space Adventure“) · © 2026 Krzysztof Przybycin. Die aktuelle Version steht im Hauptmenü, im Pausemenü und auf Stationen unter ⚙ Menü.</p>
     <p>Im Hauptmenü begrüßen dich ein blauer Abfangjäger und ein Zerstörer vor dem Planeten.</p><p>Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
   { t: '📅 Zeit, Tage & Fristen', k: 'tag tage zeit frist fristen deadline sprung sprünge puffer kalender datum', h: `<ul><li><b>Spielzeit:</b> Oben links und unten im Stationsmenü steht der aktuelle Tag (📅 Tag X).</li><li><b>Was kostet Zeit?</b> Jeder <b>Sprung durch ein Tor = 1 Tag</b>. Fliegen im System, Landen, Handeln und Kämpfen kosten <b>keine</b> Zeit.</li><li><b>Ausnahmen:</b> Untertauchen (3 Tage), Gemeinnützige Arbeit (2 Tage) und die Versicherung nach einem Abschuss (1 Tag).</li><li><b>Frist bei Aufträgen:</b> „⏳ noch 4 Tage“ heißt: Du musst das Ziel bis einschließlich Tag (heute + 4) erreichen, sonst scheitert der Auftrag.</li><li><b>Puffer:</b> Tage übrig minus Sprünge bis zum Ziel. Die Farbe zeigt es dir: <span class="dl green">✅ genug Zeit</span>, <span class="dl warn">⚠ knapp</span>, <span class="dl red">❌ nicht mehr zu schaffen</span>.</li><li>Fährst du mit der Maus über eine Frist, siehst du den genauen Tag und die nötigen Sprünge.</li><li><b>Karte:</b> Bei einer Route steht, an welchem Tag du frühestens ankommst.</li><li><b>Nach jedem Sprung</b> warnt dich das Spiel, wenn eine Frist knapp wird oder nicht mehr zu schaffen ist.</li><li>Auch Waren mit Frische (⏳ frisch) und Sonderangebote in der Werft richten sich nach den Tagen.</li></ul>` },
+  { t: '⛶ Vollbild', k: 'vollbild fullscreen f11 bildschirm esc beenden', h: `<ul><li><b>Einschalten:</b> Knopf <b>⛶ Vollbild</b> im Hauptmenü (oben links in der Ecke), im Pausemenü (Esc) oder auf Stationen unter ⚙ Menü.</li><li><b>Beenden:</b> <b>Esc</b> drücken oder den Knopf <b>⛶ Vollbild beenden</b> klicken. Das Pausemenü öffnet sich dabei nicht.</li><li>Alternativ geht Vollbild über die Browser-Taste: <b>F11</b> (Windows/Linux) bzw. <b>Ctrl+Cmd+F</b> (Mac). So gestartetes Vollbild beendest du mit derselben Taste.</li></ul>` },
   { t: '💾 Speichern & Laden', k: 'speichern laden autosave datei export import spielstand', h: `<ul><li>Bei jeder Landung auf einem Planeten oder einer Station wird automatisch gespeichert (Autosave). Unten im Stationsmenü steht dann „💾 Automatisch gespeichert“.</li><li><b>💾 Autosave erzwingen</b> überschreibt sofort deinen Spielstand (es gibt genau einen Autosave pro Browser). Ein kurzer Hinweis bestätigt das. Über <b>🗂 Speicherplätze 1–3</b> kannst du zusätzlich feste Plätze nutzen. Mit <b>🗑 Löschen</b> (beim Speichern und Laden) entfernst du einen Platz wieder – nach einer Sicherheitsabfrage.</li><li>Fährst du mit der Maus über einen Knopf, erscheint ein kurzer Hinweis, was er macht.</li><li>Die Knöpfe sind in drei Gruppen geordnet: <b>⚡ Autosave</b>, <b>🗂 Speicherplätze im Browser</b> und <b>📁 Datei auf deinem Rechner</b>.</li><li>„Als Datei speichern“ legt den Spielstand auf deinem Rechner ab – „Datei laden“ holt ihn zurück.</li></ul>` },
 ];
 // ---------- Schiffs-Chronik: alle Schiffe mit Bild und Werten (ohne Preis und Fundort) ----------
@@ -9947,7 +9973,7 @@ window.addEventListener('load', () => {
     if (isKey(e.code, 'help') && mode === 'space' && !UI.modalOpen()) callPolice();
     if (isKey(e.code, 'tractor') && mode === 'space' && !UI.modalOpen() && !e.repeat) { G.tractorOff = !G.tractorOff; msg(G.tractorOff ? `🧲 Traktorstrahl AUS – nichts wird eingesammelt. [${kn1('tractor')}] schaltet ihn wieder an.` : '🧲 Traktorstrahl AN', G.tractorOff ? '#ffb04a' : '#7affb8'); sfx('click'); }
     if (isKey(e.code, 'hail')) { let best = W.target && !W.target.dead && !W.target.ast && Math.hypot(W.target.x - G.pos.x, W.target.y - G.pos.y) < 3000 ? W.target : null, bd = 1500; if (!best) for (const n of W.npcs) { if (n.dead) continue; const d = Math.hypot(n.x - G.pos.x, n.y - G.pos.y); if (d < bd) { bd = d; best = n; } } if (best) hail(best); else msg(`Kein Schiff in Funkreichweite. Tipp: Ziel anklicken und ${kn('hail')} drücken.`, '#ffb04a'); }
-    if (e.code === 'Escape') UI.pauseMenu();
+    if (e.code === 'Escape' && !(window._fsExitT && performance.now() - window._fsExitT < 400)) UI.pauseMenu();
     if (isKey(e.code, 'target')) targetNearest(true);
     if (isKey(e.code, 'targetNext')) { e.preventDefault(); targetCycle(); }
     if (isKey(e.code, 'untarget')) { W.target = null; msg('Zielerfassung gelöst.'); }
