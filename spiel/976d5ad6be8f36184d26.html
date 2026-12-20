@@ -638,7 +638,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.47.0';
+const GAME_VERSION = '0.49.0';
 const COPYRIGHT = '© 2026 Krzysztof Przybycin';
 
 const GOODS = {
@@ -1581,6 +1581,14 @@ function logoSVG(w = 760) {
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.49.0', t: 'Größeres Radar & Polizei-Anfahrt', g: [
+    ['Neue Inhalte', ['Kleiner Knopf ＋/－ am Radar: vergrößert oder verkleinert das Radar. Die Einstellung wird gemerkt.']],
+    ['Verbessert', ['Ruft ein Schiff die Polizei (z. B. ein Frachter, den du ausrauben willst), braucht sie jetzt ein paar Sekunden für die Anfahrt – außer eine Streife ist ohnehin ganz in der Nähe, dann greift diese sofort ein.']],
+  ] },
+  { v: '0.48.0', t: 'Galaktische Nebel & neue Kollisionen', g: [
+    ['Neue Inhalte', ['Galaktische Nebel: In manchen Systemen bilden sich zufällig leuchtende Nebelwolken. Darin verliert die Polizei deine Spur – ideal, um Verfolger abzuhängen. Auch Frachtscans brechen dort ab.', 'Nebel und darin versteckte Schiffe werden auf der Minikarte entsprechend angezeigt.', 'Neues Kapitel „🌫 Galaktische Nebel“ in der Spielanleitung.']],
+    ['Verbessert', ['Asteroiden nach Größe: Ganz kleine durchfliegst du, kleine zerschellen an deinem Schild, ab mittelgroß prallst du ab.', 'Alle anderen Schiffe (Polizei, Händler, Piraten …) prallen jetzt genauso an Asteroiden, Stationen und aneinander ab wie du.']],
+  ] },
   { v: '0.47.0', t: 'Neue Flugvarianten', g: [
     ['Neue Inhalte', ['Drei neue Landevarianten auf Planeten: Spiralabstieg, Sturzflug mit Abfangen und Tiefflug über das Gelände.', 'Drei neue Anflüge an Stationen: Korkenzieher, Sturzanflug von oben und Slalom.', 'Drei neue Sprungtunnel: Hexagon-Tunnel in Regenbogenfarben, Plasmaspirale und Sternenregen mit Blitzen.', 'Bei Starts fliegt das Schiff in den neuen Varianten immer vorwärts.']],
   ] },
@@ -4745,6 +4753,11 @@ function jumpDayNote() {
     else if (di.buf === 0) msg(`⚠ „${m.title}“: Frist sehr knapp – noch ${di.left} Tag(e), genau ${di.need} Sprünge bis zum Ziel.`, '#ffb04a');
     else if (di.left === 0) msg(`⚠ „${m.title}“: Heute ist der letzte Tag der Frist!`, '#ffb04a'); }
 }
+// Radar (Minikarte): Größe umschaltbar, wird im Browser gemerkt
+function miniBig() { try { return localStorage.getItem('ksa_radar') === 'big'; } catch (e) { return false; } }
+function miniR() { return miniBig() ? Math.round(Math.max(95, Math.min(180, (cv ? cv.height : 800) * 0.27))) : 95; }
+function miniBtn() { const mr = miniR(), mx = cv.width - mr - 18, my = cv.height - mr - 18; return { x: mx - mr - 6, y: my - mr - 6, s: 24 }; }
+function toggleMini() { try { localStorage.setItem('ksa_radar', miniBig() ? 'small' : 'big'); } catch (e) { } sfx('click'); }
 function logEvent(t) { G.log.unshift(`Tag ${G.day}: ${t}`); if (G.log.length > 60) G.log.pop(); }
 function msg(text, color = '#cfe8ff') { W.msgs.push({ text, color, t: 0 }); if (W.msgs.length > 6) W.msgs.shift(); }
 
@@ -4827,7 +4840,7 @@ function populateSystem() {
   if (own) for (let i = 0; i < randi(1, 2); i++) { const a = Math.random() * TAU, d = rand(900, 3200) * sysF(G.sys); spawnNPC('patrol', Math.cos(a) * d, Math.sin(a) * d, { fac: own }); }
   const foes = FAC_KEYS.filter(f => f !== own && (own ? atWar(own, f) : Math.random() < 0.35));
   if (foes.length && Math.random() < 0.6) { const f = pick(foes); const a = Math.random() * TAU, d = rand(1500, 3200) * sysF(G.sys); const cnt = randi(1, 3); for (let i = 0; i < cnt; i++) spawnNPC('patrol', Math.cos(a) * d + rand(-150, 150), Math.sin(a) * d + rand(-150, 150), { fac: f }); if (own) for (let i = 0; i < cnt; i++) spawnNPC('patrol', Math.cos(a) * d * 0.6 + rand(-200, 200), Math.sin(a) * d * 0.6 + rand(-200, 200), { fac: own }); if (own) msg(`⚔ Krieg! Schiffe von ${FACTIONS[f].name} kämpfen hier gegen ${FACTIONS[own].name}.`, '#ff9a4a'); }
-  W.spawnT = rand(12, 25); W.grace = 8; W.bountySpawned = {}; W.pods = []; W.collGrace = 1.5; W.bgState = {}; scanReset(); spawnAsteroids();
+  W.spawnT = rand(12, 25); W.grace = 8; W.bountySpawned = {}; W.pods = []; W.collGrace = 1.5; W.bgState = {}; scanReset(); spawnAsteroids(); genNebulae();
 }
 function spawnAway(kind, dmin = 1300, dmax = 1800, extra) { const a = Math.random() * TAU, d = rand(dmin, dmax); return spawnNPC(kind, G.pos.x + Math.cos(a) * d, G.pos.y + Math.sin(a) * d, extra); }
 function spawnManager(dt) {
@@ -4887,7 +4900,7 @@ function updateNPC(n, dt) {
     if (!tgt && n.guard && W.npcs.includes(n.guard)) n.wander = { x: n.guard.x, y: n.guard.y };
   } else if (n.kind === 'police' || n.kind === 'patrol') {
     let best = 1600; for (const o of W.npcs) if (!o.dead && npcFoe(n, o)) { const d = Math.hypot(o.x - n.x, o.y - n.y); if (d < best) { best = d; tgt = o; } }
-    if (hostileToPlayer(n) && pd < 1600 && pd < best) tgt = PLAYER;
+    if (hostileToPlayer(n) && pd < 1600 && pd < best && !nebHide(n, pd)) tgt = PLAYER;
     if (n.kind === 'police' && n.assist) { const at = policeAssistTarget(n); if (at) tgt = at; else if (n.assist && W.t < n.assist && pd > 400) { n.wander = { x: G.pos.x, y: G.pos.y }; } }
   }
   // Wer angegriffen wird, schlägt zurück
@@ -5280,7 +5293,7 @@ function updateSpace(dt) {
   updatePlayer(dt); updateWaypoint();
   spawnManager(dt); updateScan(dt);
   for (const n of W.npcs) if (!n.dead) updateNPC(n, dt);
-  updateShots(dt); updateMining(dt); updateMissiles(dt); updatePlayerMissiles(dt); updatePending(dt); updateWrecks(dt); updateJobs(dt); updateCollisions(dt);
+  updateShots(dt); updateMining(dt); updateNebula(dt); updateMissiles(dt); updatePlayerMissiles(dt); updatePending(dt); updateWrecks(dt); updateJobs(dt); updateCollisions(dt);
   W.npcs = W.npcs.filter(n => !n.dead && Math.hypot(n.x, n.y) < 7000 * sysF(G.sys));
   for (const p of W.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.smoke) p.size += dt * 8; if (p.fire || p.streak) { p.vx *= 1 - 1.5 * dt; p.vy *= 1 - 1.5 * dt; } }
   W.flash = Math.max(0, W.flash - dt * 2.5);
@@ -5366,6 +5379,7 @@ function renderSpace(dt) {
   if (mode !== 'dead') {
     drawShipP(ctx, SHIPS[G.ship.type].shape, G.ship.color, G.pos.x, G.pos.y, G.ang, 1.15, W.thrust || 0, G.ship.paint); drawShieldArcs(ctx);
     drawPlayerTurrets(ctx);
+    drawNebulae(ctx, z);
     if (W.hit > 0) { ctx.strokeStyle = `rgba(100,200,255,${W.hit * 3})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(G.pos.x, G.pos.y, 28, 0, TAU); ctx.stroke(); }
   }
   for (const p of W.parts) if (p.smoke) { ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, TAU); ctx.fill(); }
@@ -5478,7 +5492,7 @@ function drawHUD() {
     const h = 10 + lines.length * 17; ctx.fillStyle = 'rgba(5,15,30,0.7)'; ctx.fillRect(12, H - 118 - h, 340, h); ctx.strokeStyle = '#2a5a8a'; ctx.strokeRect(12, H - 118 - h, 340, h);
     ctx.font = '12px sans-serif'; lines.forEach((t, i) => { ctx.fillStyle = i === 1 && !(G.ship.ammo[sid] > 0) ? '#ff8a6a' : '#cfe8ff'; ctx.fillText(t.length > 58 ? t.slice(0, 57) + '…' : t, 20, H - 118 - h + 19 + i * 17); }); }
   // Minimap
-  const mr = 95, mx = Wd - mr - 18, my = H - mr - 18, sc = mr / (5200 * sysF(G.sys));
+  const mr = miniR(), mx = Wd - mr - 18, my = H - mr - 18, sc = mr / (5200 * sysF(G.sys));
   ctx.fillStyle = 'rgba(5,15,30,0.75)'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill(); ctx.strokeStyle = '#2a5a8a'; ctx.stroke();
   ctx.fillStyle = SYSTEMS[G.sys].star; ctx.beginPath(); ctx.arc(mx, my, 4, 0, TAU); ctx.fill();
   if (G.sys === 'sol') { for (const B of SOL_BELTS) { ctx.strokeStyle = B.id === 'belt' ? 'rgba(200,170,120,0.35)' : 'rgba(160,210,255,0.3)'; ctx.lineWidth = Math.max(2, (B.r1 - B.r0) * sc); ctx.beginPath(); ctx.arc(mx, my, (B.r0 + B.r1) / 2 * sc, 0, TAU); ctx.stroke(); } ctx.lineWidth = 1;
@@ -5486,7 +5500,8 @@ function drawHUD() {
   for (const id of locsIn(G.sys)) { const p = locPos(id); ctx.fillStyle = LOCS[id].type === 'planet' ? '#6ac06a' : '#c0c0ff'; ctx.beginPath(); ctx.arc(mx + p.x * sc, my + p.y * sc, LOCS[id].type === 'planet' ? 4 : 3, 0, TAU); ctx.fill(); }
   { const F = fieldOf(G.sys); if (F) { ctx.fillStyle = 'rgba(255,207,138,0.25)'; ctx.beginPath(); ctx.arc(mx + F.x * sc, my + F.y * sc, Math.max(5, F.r * sc), 0, TAU); ctx.fill(); ctx.fillStyle = '#ffcf8a'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⛏', mx + F.x * sc, my + F.y * sc + 3); ctx.textAlign = 'left'; } }
   for (const g of gatesOf(G.sys)) { ctx.strokeStyle = SYSTEMS[g.to].star; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx + g.x * sc, my + g.y * sc, 4, 0, TAU); ctx.stroke(); }
-  for (const n of W.npcs) { const x = mx + n.x * sc, y = my + n.y * sc;
+  drawNebulaeMini(ctx, mx, my, sc);
+  for (const n of W.npcs) { if (nebHidesNpc(n)) continue; const x = mx + n.x * sc, y = my + n.y * sc;
     if (n.kind === 'police') { ctx.fillStyle = hostileToPlayer(n) ? '#ff4a4a' : '#4a7aff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 4); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }
     if (n.kind === 'boss') { ctx.fillStyle = '#ff2020'; ctx.beginPath(); ctx.arc(x, y, 6 + Math.sin(W.t * 6) * 2, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('☠', x, y + 3); ctx.textAlign = 'left'; continue; }
     if (n.kind === 'patrol') { ctx.fillStyle = hostileToPlayer(n) ? '#ff4a4a' : n.color; ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 4, y + 3); ctx.lineTo(x - 4, y + 3); ctx.closePath(); ctx.fill(); continue; }
@@ -5507,6 +5522,8 @@ function drawHUD() {
     ctx.fillStyle = '#50ffa0'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('DU', x, y - 12); ctx.textAlign = 'left';
   }
   ctx.fillStyle = 'rgba(200,220,255,0.6)'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Klick / N: Systemkarte', mx, my - mr - 4); ctx.textAlign = 'left';
+  { const B = miniBtn(); const hov = Math.abs(W.mouse.x - B.x - B.s / 2) < B.s / 2 && Math.abs(W.mouse.y - B.y - B.s / 2) < B.s / 2; ctx.fillStyle = hov ? 'rgba(60,120,200,0.9)' : 'rgba(20,40,70,0.85)'; ctx.strokeStyle = '#6ab0ff'; ctx.lineWidth = 1.5; ctx.fillRect(B.x, B.y, B.s, B.s); ctx.strokeRect(B.x, B.y, B.s, B.s); ctx.fillStyle = '#dff0ff'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(miniBig() ? '－' : '＋', B.x + B.s / 2, B.y + B.s / 2 + 5);
+    if (hov) { const t = miniBig() ? 'Radar verkleinern' : 'Radar vergrößern'; ctx.font = '12px sans-serif'; const tw = ctx.measureText(t).width; ctx.fillStyle = 'rgba(8,20,40,0.95)'; ctx.fillRect(B.x - tw - 16, B.y, tw + 12, 22); ctx.fillStyle = '#d8ecff'; ctx.fillText(t, B.x - tw / 2 - 10, B.y + 15); } ctx.textAlign = 'left'; }
   // Wegpunkt am Bildschirmrand
   if (wpp) { const sp = worldToScreen(wpp.x, wpp.y); const m = 40;
     if (!(sp.x > m && sp.x < Wd - m && sp.y > m && sp.y < H - m)) { const cx = Wd / 2, cy = H / 2, a = Math.atan2(sp.y - cy, sp.x - cx); const k = Math.min((Wd / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (H / 2 - m) / Math.abs(Math.sin(a) || 1e-6));
@@ -5763,6 +5780,7 @@ function updateScan(dt) {
   const n = S.n;
   if (n.dead || !W.npcs.includes(n) || hostileToPlayer(n)) { W.scan = null; return; }
   S.t += dt; const d = Math.hypot(n.x - G.pos.x, n.y - G.pos.y);
+  if (d > NEB.hideD && nebulaAt(G.pos.x, G.pos.y)) { scanSay(n, 'Störung … Ziel im Nebel verloren. Kontrolle abgebrochen.', '#9ab'); msg('🌫 Im Nebel abgetaucht – die Polizeikontrolle ist abgebrochen.', '#7affd8'); scanEnd(); return; }
   if (S.phase === 'approach') {
     if (d < SCAN.range) { S.phase = 'scan'; S.prog = 0; S.away = 0; sfx('lock'); scanSay(n, 'Scan startet. Bitte Kurs halten und nicht beschleunigen.', '#7ad8ff'); }
     else if (d > 1500 && S.t > 3) { S.away += dt; warnFlee(S, n); }
@@ -5920,8 +5938,9 @@ function chipOff(a, hx, hy, qty, burst) {
   const n = 5 + Math.floor(Math.random() * 3); const r = good === 'kristall' ? 6 : 5 + Math.random() * 3;
   W.drops.push({ x: a.x + Math.cos(ang) * a.r * 0.9, y: a.y + Math.sin(ang) * a.r * 0.9, vx: Math.cos(ang) * sp + a.vx, vy: Math.sin(ang) * sp + a.vy, good, qty, life: MINE.life, mined: true, sys: G.sys, rot: Math.random() * TAU, vr: rand(-3, 3), pts: Array.from({ length: n }, (_, k) => { const q = k / n * TAU; const rr = r * (0.6 + Math.random() * 0.5); return [Math.cos(q) * rr, Math.sin(q) * rr]; }) });
 }
-function breakRock(a) {
-  a.dead = true; if (a.bg && W.bgState) W.bgState[a.bg] = 'dead'; sfx('boom'); W.shake = Math.max(W.shake || 0, 0.25);
+const AST_COLL = { tiny: 14, small: 30, cost: 0.5 }; // Radius-Grenzen: < tiny keine Kollision, < small zerschellt am Schild
+function breakRock(a, quiet) {
+  a.dead = true; if (a.bg && W.bgState) W.bgState[a.bg] = 'dead'; if (!quiet) { sfx('boom'); W.shake = Math.max(W.shake || 0, 0.25); }
   const n = 2 + Math.round(a.r / 15) + (a.rich ? 1 : 0); for (let i = 0; i < n; i++) chipOff(a, a.x + rand(-1, 1), a.y + rand(-1, 1), 1, true);
   if (a.rich) { for (let i = 0; i < 2; i++) { const d = W.drops[W.drops.length - 1 - i]; if (d) d.good = 'kristall'; } }
   for (let i = 0; i < 26; i++) W.parts.push({ x: a.x + rand(-a.r, a.r) * 0.5, y: a.y + rand(-a.r, a.r) * 0.5, vx: rand(-160, 160), vy: rand(-160, 160), life: rand(0.4, 1), max: 1, color: pick(['#a08a70', '#7a6a58', '#ffcf8a', a.rich ? '#8affff' : '#c0a080']), size: rand(2, 5) });
@@ -5963,9 +5982,17 @@ function updateMining(dt) {
   for (const a of W.asts) {
     if (a.dead) continue; a.x += a.vx * dt; a.y += a.vy * dt; a.a += a.va * dt; a.hitT = Math.max(0, (a.hitT || 0) - dt);
     if (F && !a.bg) { const dx = a.x - F.x, dy = a.y - F.y, d = Math.hypot(dx, dy); if (d > F.r) { a.vx -= dx / d * 6 * dt; a.vy -= dy / d * 6 * dt; } }
-    // Spieler prallt ab
+    // Kollisionen: winzig = keine, klein = zerschellt am Schild, ab mittelgroß = Abprall (gilt für dich und alle Schiffe)
+    if (a.r < AST_COLL.tiny) continue;
     const pd = Math.hypot(G.pos.x - a.x, G.pos.y - a.y), mind = a.r * 0.85 + 14;
-    if (pd < mind) { const nx = (G.pos.x - a.x) / (pd || 1), ny = (G.pos.y - a.y) / (pd || 1); G.pos.x = a.x + nx * mind; G.pos.y = a.y + ny * mind; const vn = G.vel.x * nx + G.vel.y * ny; if (vn < 0) { G.vel.x -= vn * nx * 1.6; G.vel.y -= vn * ny * 1.6; if (vn < -180 && (!W.astHitT || W.t - W.astHitT > 0.8)) { W.astHitT = W.t; damagePlayer(Math.round(-vn / 40), null); msg('💥 Gegen einen Asteroiden geprallt!', '#ffb04a'); } } }
+    if (pd < mind && mode === 'space') { const nx = (G.pos.x - a.x) / (pd || 1), ny = (G.pos.y - a.y) / (pd || 1);
+      if (a.r < AST_COLL.small && G.ship.shield >= a.r * AST_COLL.cost) { damagePlayer(Math.round(a.r * AST_COLL.cost), null, true, Math.atan2(-ny, -nx)); breakRock(a); if (!W.astShT || W.t - W.astShT > 2) { W.astShT = W.t; msg('🛡 Ein Asteroid ist an deinem Schild zerschellt!', '#7ad8ff'); } continue; }
+      G.pos.x = a.x + nx * mind; G.pos.y = a.y + ny * mind; const vn = G.vel.x * nx + G.vel.y * ny; if (vn < 0) { G.vel.x -= vn * nx * 1.6; G.vel.y -= vn * ny * 1.6; if (vn < -180 && (!W.astHitT || W.t - W.astHitT > 0.8)) { W.astHitT = W.t; damagePlayer(Math.round(-vn / 40), null); msg('💥 Gegen einen Asteroiden geprallt!', '#ffb04a'); } } }
+    for (const n of W.npcs) { if (n.dead || n.ast || a.dead) continue; const nr = npcRadius(n), dx = n.x - a.x, dy = n.y - a.y, d = Math.hypot(dx, dy), md = a.r * 0.85 + nr; if (d >= md) continue;
+      const nx = dx / (d || 1), ny = dy / (d || 1);
+      if (a.r < AST_COLL.small && n.shield >= a.r * AST_COLL.cost) { n.shield -= a.r * AST_COLL.cost; shieldFlash(n.x, n.y, nr + 8, true); breakRock(a, Math.hypot(n.x - G.pos.x, n.y - G.pos.y) > 900); break; }
+      n.x = a.x + nx * md; n.y = a.y + ny * md; const vn = (n.vx || 0) * nx + (n.vy || 0) * ny;
+      if (vn < 0) { n.vx -= vn * nx * 1.6; n.vy -= vn * ny * 1.6; if (vn < -110 && (!n.bumpT || W.t - n.bumpT > 0.7)) { n.bumpT = W.t; const dmg = Math.max(1, Math.round((-vn - 80) / 45)); const sd = Math.min(n.shield, dmg); n.shield -= sd; n.hull = Math.max(1, n.hull - (dmg - sd)); shieldFlash(n.x, n.y, nr + 8, sd > 0); } } }
   }
   W.asts = W.asts.filter(a => !a.dead);
   // Nachschub: zerstörte Brocken treiben langsam wieder ins Feld
@@ -6428,7 +6455,7 @@ for (const s in SYSTEMS) sysBodies(s);
 
 // ===================== POLIZEI: Zeugen, Notrufe und Anfahrt =====================
 // Angriffe auf neutrale Schiffe werden nur bekannt, wenn die Polizei zusieht oder das Opfer einen Notruf schafft.
-const SOS = { call: [7, 10], sight: 1700, arrive: [8, 14], jam1: 1200, jam2: 900 };
+const SOS = { call: [7, 10], sight: 1700, arrive: [8, 14], call2: [6, 10], jam1: 1200, jam2: 900 };
 function jamLevel() { return Math.max(0, ...G.ship.fit.m.filter(Boolean).map(id => ITEMS[id].jam || 0)); }
 function policeWitness(x, y) {
   if (isAnarchy(G.sys)) return null;
@@ -6453,6 +6480,13 @@ function crimeKill(n, extra) {
   if (!n.reported && policeWitness(n.x, n.y)) { reportCrime(n, true); msg('🚓 Die Polizei hat den Abschuss gesehen!', '#ff5a5a'); }
   if (n.reported) { G.wanted += extra; return; }
   if (n.sos) { n.sos = null; msg('📡 Notruf abgebrochen – niemand hat etwas bemerkt.', '#9ad8ff'); }
+}
+// Ein Schiff ruft die Polizei: Ist schon eine Streife in der Nähe, greift sie sofort ein – sonst dauert die Anfahrt ein paar Sekunden
+function policeCalled(cnt, x, y) {
+  if (isAnarchy(G.sys) || cnt < 1) return 'none';
+  const near = W.npcs.filter(o => o.kind === 'police' && !o.dead && Math.hypot(o.x - x, o.y - y) < 900);
+  if (near.length) { near.forEach(o => o.hitBy = 'player'); return 'near'; }
+  (W.sosQ = W.sosQ || []).push({ at: W.t + rand(SOS.call2[0], SOS.call2[1]), cnt }); return 'coming';
 }
 function updateSOS(dt) {
   const jl = jamLevel();
@@ -6687,7 +6721,7 @@ function drawPods(ctx) {
 }
 
 // ===================== KOLLISIONEN =====================
-// Schiffe, Stationen und Sprungtore sind fest: Man prallt ab und nimmt leichten Schaden. Planeten sind ausgenommen.
+// Schiffe und Stationen sind fest: Man prallt ab und nimmt leichten Schaden. Planeten und Tore sind ausgenommen. Gilt auch für alle anderen Schiffe.
 function playerHitR() { return 10 + 18 * (typeof shipSizeFactor === 'function' ? shipSizeFactor(G.ship.type) : 0.6); }
 function stationHitR(L) { return L.r * 0.72; }
 function collideBump(nx, ny, relV, what, ang) {
@@ -6722,8 +6756,66 @@ function updateCollisions(dt) {
     if (vn < 0) { const j = -vn * 1.4; G.vel.x += nx * j * (1 - heavy); G.vel.y += ny * j * (1 - heavy); n.vx = (n.vx || 0) - nx * j * heavy; n.vy = (n.vy || 0) - ny * j * heavy;
       if (-vn >= 110 && (!n.bumpT || W.t - n.bumpT > 0.7)) { n.bumpT = W.t; const nd = Math.max(1, Math.round((-vn - 80) / 45)); const sd = Math.min(n.shield, nd); n.shield -= sd; n.hull = Math.max(1, n.hull - (nd - sd)); shieldFlash(n.x, n.y, nr + 8, sd > 0); }
       collideBump(nx, ny, -vn, n.name || 'einem Schiff', Math.atan2(-ny, -nx)); }
+  }  npcCollisions();
+}
+// Andere Schiffe: prallen genauso an Stationen und aneinander ab (leichter Schaden ab gleicher Aufprallstärke)
+function npcBump(n, nx, ny, relV) { if (relV < 110 || (n.bumpT && W.t - n.bumpT < 0.7)) return; n.bumpT = W.t; const dmg = Math.max(1, Math.round((relV - 80) / 45)); const sd = Math.min(n.shield, dmg); n.shield -= sd; n.hull = Math.max(1, n.hull - (dmg - sd)); shieldFlash(n.x, n.y, npcRadius(n) + 8, sd > 0); }
+function npcCollisions() {
+  const st = locsIn(G.sys).filter(id => LOCS[id].type !== 'planet').map(id => ({ p: locPos(id), r: stationHitR(LOCS[id]) }));
+  const list = W.npcs.filter(n => !n.dead && !n.ast);
+  for (const n of list) { const nr = npcRadius(n);
+    for (const S of st) { const dx = n.x - S.p.x, dy = n.y - S.p.y, d = Math.hypot(dx, dy) || 0.01, md = S.r + nr; if (d >= md) continue; const nx = dx / d, ny = dy / d; n.x = S.p.x + nx * md; n.y = S.p.y + ny * md; const vn = (n.vx || 0) * nx + (n.vy || 0) * ny; if (vn < 0) { n.vx -= vn * nx * 1.5; n.vy -= vn * ny * 1.5; npcBump(n, nx, ny, -vn); } } }
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j]; const dx = a.x - b.x, dy = a.y - b.y; const md = npcRadius(a) + npcRadius(b); if (Math.abs(dx) > md || Math.abs(dy) > md) continue; const d = Math.hypot(dx, dy) || 0.01; if (d >= md) continue;
+    const nx = dx / d, ny = dy / d, over = (md - d) / 2; const ha = a.kind === 'boss' ? 0.05 : 0.5, hb = b.kind === 'boss' ? 0.05 : 0.5; a.x += nx * over * 2 * (1 - ha) ; a.y += ny * over * 2 * (1 - ha); b.x -= nx * over * 2 * (1 - hb); b.y -= ny * over * 2 * (1 - hb);
+    const vn = ((a.vx || 0) - (b.vx || 0)) * nx + ((a.vy || 0) - (b.vy || 0)) * ny; if (vn < 0) { const j2 = -vn * 0.7; a.vx = (a.vx || 0) + nx * j2; a.vy = (a.vy || 0) + ny * j2; b.vx = (b.vx || 0) - nx * j2; b.vy = (b.vy || 0) - ny * j2; npcBump(a, nx, ny, -vn); npcBump(b, -nx, -ny, -vn); } }
+}
+
+// ===================== GALAKTISCHE NEBEL =====================
+// Zufällige Nebelfelder in manchen Systemen. Im Nebel verliert die Polizei deine Spur (außer sie ist ganz nah).
+const NEB = { hideD: 260, cols: ['#8a5cff', '#ff6ad8', '#4ad8ff', '#6aff9a', '#ffb05a'] };
+function genNebulae() {
+  W.nebulae = []; W.inNeb = false;
+  if (G.sys === 'sol' ? Math.random() > 0.3 : Math.random() > 0.6) return;
+  const n = randi(1, 3), F = sysF(G.sys);
+  for (let i = 0; i < n; i++) {
+    let x, y, tries = 0;
+    do { const a = Math.random() * TAU, d = rand(900, 3600) * F; x = Math.cos(a) * d; y = Math.sin(a) * d; tries++; }
+    while (tries < 20 && (locsIn(G.sys).some(id => { const p = locPos(id); return Math.hypot(p.x - x, p.y - y) < 700; }) || gatesOf(G.sys).some(g => Math.hypot(g.x - x, g.y - y) < 600)));
+    const r = rand(450, 850), c = pick(NEB.cols), c2 = pick(NEB.cols);
+    const puffs = Array.from({ length: 16 }, (_, k) => { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.75; return { dx: Math.cos(a) * d, dy: Math.sin(a) * d, r: r * rand(0.35, 0.65), c: k % 3 ? c : c2, ph: Math.random() * TAU }; });
+    W.nebulae.push({ x, y, r, c, puffs, name: pick(['Schleiernebel', 'Ionennebel', 'Staubnebel', 'Plasmanebel', 'Dunstwolke']) });
   }
 }
+function nebulaAt(x, y) { for (const N of W.nebulae || []) if (Math.hypot(x - N.x, y - N.y) < N.r * 0.85) return N; return null; }
+// Kann Schiff n den Spieler sehen? Im Nebel nur aus nächster Nähe.
+function nebHide(n, pd) { return !!(W.nebulae && W.nebulae.length && pd > NEB.hideD && nebulaAt(G.pos.x, G.pos.y)); }
+function updateNebula(dt) {
+  if (!W.nebulae || !W.nebulae.length) { W.inNeb = false; return; }
+  const N = nebulaAt(G.pos.x, G.pos.y);
+  if (N && !W.inNeb) { W.inNeb = true; msg(`🌫 ${N.name}: Sensoren gestört – die Polizei verliert hier deine Spur (außer sie ist ganz nah).`, '#c9a0ff');
+    if (!G.flags.nebHint) { G.flags.nebHint = true; logEvent('Erster Flug durch einen galaktischen Nebel.'); } }
+  else if (!N && W.inNeb) { W.inNeb = false; msg('🌫 Du hast den Nebel verlassen – du bist wieder auf den Sensoren sichtbar.', '#9ab'); }
+  // Polizei, die dich verfolgt hat, verliert die Spur
+  if (N) for (const n of W.npcs) {
+    if (n.dead || (n.kind !== 'police' && n.kind !== 'patrol')) continue;
+    const pd = Math.hypot(G.pos.x - n.x, G.pos.y - n.y);
+    if (n.target === PLAYER && pd > NEB.hideD) { n.wander = { x: G.pos.x + rand(-600, 600), y: G.pos.y + rand(-600, 600) }; if (!W.nebLostT || W.t - W.nebLostT > 4) { W.nebLostT = W.t; msg(`🌫 ${n.name || 'Ein Polizeischiff'} hat deine Spur im Nebel verloren!`, '#7affd8'); } }
+  }
+}
+function drawNebulae(ctx, z) {
+  if (!W.nebulae) return; const vw = cv.width / z, vh = cv.height / z;
+  for (const N of W.nebulae) {
+    if (Math.abs(N.x - G.pos.x) > vw + N.r || Math.abs(N.y - G.pos.y) > vh + N.r) continue;
+    for (const p of N.puffs) { const x = N.x + p.dx + Math.sin(W.t * 0.2 + p.ph) * 20, y = N.y + p.dy + Math.cos(W.t * 0.17 + p.ph) * 20;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, p.r); g.addColorStop(0, p.c + '40'); g.addColorStop(0.6, p.c + '1c'); g.addColorStop(1, p.c + '00');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, p.r, 0, TAU); ctx.fill(); }
+  }
+}
+function drawNebulaeMini(ctx, mx, my, sc) {
+  for (const N of W.nebulae || []) { ctx.fillStyle = N.c + '33'; ctx.beginPath(); ctx.arc(mx + N.x * sc, my + N.y * sc, Math.max(4, N.r * 0.85 * sc), 0, TAU); ctx.fill(); }
+}
+// Auf der Minikarte: Schiffe im Nebel sind unsichtbar (außer ganz nah)
+function nebHidesNpc(n) { return !!(W.nebulae && W.nebulae.length && nebulaAt(n.x, n.y) && Math.hypot(n.x - G.pos.x, n.y - G.pos.y) > NEB.hideD); }
 
 // ===================== HANDEL =====================
 const _hopC = {}; function hopsC(a, b) { const k = a + '>' + b; if (_hopC[k] == null) _hopC[k] = hops(a, b); return _hopC[k]; }
@@ -8954,7 +9046,7 @@ const UI = (() => {
       ch.push({ t: `☠ Fracht abwerfen lassen (${Math.round(chance * 100)} %)`, disabled: !hasCargo ? 'Hat keine Fracht mehr' : '', fx: () => {
         n.threatened = true; n.flee = 20; n.hitBy = n.hitBy || 'extort'; n.protect = null;
         if (Math.random() < chance) { for (const g in n.cargo) W.drops.push({ x: n.x + rand(-40, 40), y: n.y + rand(-40, 40), good: g, qty: n.cargo[g], life: 90 }); n.cargo = {}; n.flee = 25; G.wanted += sec > 0 ? 8 : 2; G.rep.pirates += 2; G.rep.guild -= 2; addXP(15); reply('<p>„Schon gut, schon gut! Nimm es und lass uns in Ruhe!“</p><p>Die Fracht wird abgeworfen. Sammle die Container ein.</p>', false); }
-        else { G.wanted += 5; if (sec >= 1) for (let i = 0; i < sec; i++) spawnAway('police', 600, 900, { hitBy: 'player' }); reply(`<p>„Vergiss es! Wir rufen die Polizei!“</p>${sec >= 1 ? '<p class="red">Polizeischiffe sind unterwegs!</p>' : ''}${tip('Beschädige den Frachter (Schild und Hülle) und funke ihn erneut an. Je stärker er beschädigt ist, desto eher wirft er seine Fracht ab.')}`, false); }
+        else { G.wanted += 5; const pc = sec >= 1 ? policeCalled(sec, n.x, n.y) : 'none'; reply(`<p>„Vergiss es! Wir rufen die Polizei!“</p>${pc === 'near' ? '<p class="red">Eine Polizeistreife ganz in der Nähe greift sofort ein!</p>' : pc === 'coming' ? '<p class="red">Die Polizei ist unterwegs – in ein paar Sekunden ist sie da!</p>' : ''}${tip('Beschädige den Frachter (Schild und Hülle) und funke ihn erneut an. Je stärker er beschädigt ist, desto eher wirft er seine Fracht ab.')}`, false); }
       } });
     // ---------------- PIRATEN ----------------
     } else if (n.kind === 'pirate') {
@@ -9485,7 +9577,7 @@ const GUIDE = [
       <li>Klicke ein Schiff an oder drücke <b>R</b> (nächster Feind) bzw. <b>Tab</b> (nächstes Schiff): Das Ziel wird rot eingerahmt, ein Infofenster zeigt Schild und Hülle.</li>
       <li>Dein Schiff dreht sich automatisch zum Ziel und zielt vor (Fadenkreuz vor dem Gegner).</li>
       <li>Mit <b>A/D</b> übernimmst du jederzeit selbst die Richtung.</li>
-      <li><b>💥 Kollisionen:</b> Raumschiffe, Raumstationen und Asteroiden sind fest. Fliegst du dagegen, prallst du ab und nimmst leichten Schaden (je schneller, desto mehr). Planeten, Sprungtore und Galaxie-Portale kannst du ohne Kollision durchfliegen. Ein Rempler gegen Polizei oder Händler zählt nicht als Angriff.</li><li>Erst wird der <b>Schild</b> (blau) abgebaut, dann die <b>Hülle</b> (rot). Schilde laden sich von selbst wieder auf. Solange dein Schild hält, blinkt er bei jedem Treffer genau dort auf, wo du getroffen wurdest – so siehst du, woher geschossen wird.</li>
+      <li><b>💥 Kollisionen:</b> Raumschiffe, Raumstationen und Asteroiden sind fest – das gilt auch für alle anderen Schiffe (Polizei, Händler, Piraten prallen genauso ab). <b>Asteroiden nach Größe:</b> ganz kleine Brocken durchfliegst du einfach · kleine Brocken zerschellen an deinem Schild (kostet etwas Schild; ohne genug Schild prallst du ab) · ab mittelgroß prallst du ab und nimmst bei Tempo Schaden. Fliegst du dagegen, prallst du ab und nimmst leichten Schaden (je schneller, desto mehr). Planeten, Sprungtore und Galaxie-Portale kannst du ohne Kollision durchfliegen. Ein Rempler gegen Polizei oder Händler zählt nicht als Angriff.</li><li>Erst wird der <b>Schild</b> (blau) abgebaut, dann die <b>Hülle</b> (rot). Schilde laden sich von selbst wieder auf. Solange dein Schild hält, blinkt er bei jedem Treffer genau dort auf, wo du getroffen wurdest – so siehst du, woher geschossen wird.</li>
       <li>Triffst du versehentlich die <b>Polizei</b> im Gefecht gegen Piraten, wird das toleriert.</li>
       <li>Zerstörte Schiffe verlieren oft Fracht – der <b>Traktorstrahl</b> holt sie an Bord.</li>
       <li><b>☠ Frachter zum Abwerfen zwingen:</b> Funke einen Frachter an (V) und wähle „Fracht abwerfen lassen“. Die Erfolgschance steht im Knopf. Sie steigt mit Charisma, Kampf und Waffen – vor allem aber, wenn der Frachter <b>beschädigt</b> ist (Schild + Hülle). Fast zerstört = fast sicher. Polizei in der Nähe senkt die Chance. Klappt es nicht, flieht er und ruft die Polizei – dann beschießen und erneut anfunken. Achtung: Das ist Erpressung (Fahndung und Ruf bei der Händlergilde sinken).</li>
@@ -9569,6 +9661,7 @@ const GUIDE = [
       <li>Mit <b>↑ ↓</b> wählen, <b>Enter</b> oder Klick zeigt den Treffer: Die Karte springt hin und ein türkiser Ring markiert ihn. <b>Esc</b> leert das Suchfeld.</li>
       <li><b>Route:</b> Klick auf einen Ort (oder „🧭 Route“) – ein gelber Pfeil führt dich hin, auch über mehrere Sprungtore.</li>
       <li><b>Wegpunkt:</b> Klick ins Leere auf der Systemkarte oder „📍 Wegpunkt“ – türkis markiert im All, auf der Minimap und am Bildschirmrand. <b>B</b> löscht ihn.</li>
+      <li><b>Radar größer/kleiner:</b> Der kleine Knopf <b>＋ / －</b> oben links am Radar vergrößert bzw. verkleinert es. Das Spiel merkt sich deine Einstellung.</li>
       <li><b>Minimap</b> (unten rechts): Du bist der grüne Pfeil „DU“. Gold = Missionsziele, Rot = Feinde, Blau-Raute = Polizei, ☠ = Boss. Klick öffnet die Systemkarte.</li>
       <li><b>Sprungtore</b> verbinden die Systeme. Am Tor <b>Leertaste</b> oder <b>J</b> drücken.</li>
       <li><b>📋 Meine Missionen:</b> Oben in der rechten Leiste der Karte stehen alle deine Missionen. Mit <b>„▶ Aktiv setzen“</b> machst du eine Mission zur aktiven – die Route dorthin wird sofort gesetzt (gelber Pfeil im All). Nochmal klicken schaltet sie aus. Ein Klick auf die Mission zeigt ihr System auf der Karte.</li>
@@ -9742,7 +9835,7 @@ const GUIDE = [
     <ul>
       <li><b>👀 Zeugen:</b> Greifst du ein neutrales Schiff (Frachter, neutrale Fraktionsschiffe) an, merkt die Polizei es nur, wenn eine Streife in Sichtweite ist (ca. 1,7 km um dich oder das Opfer).</li>
       <li><b>📡 Notruf:</b> Ohne Zeugen setzt das Opfer einen Notruf ab (7–10 Sekunden, oranger Ring mit Prozentanzeige über dem Schiff). Zerstörst du es vorher, kommt der Notruf nicht durch – keine Fahndung.</li>
-      <li><b>🚨 Polizei unterwegs:</b> Kommt der Notruf durch, steigt die Fahndung und nach 8–14 Sekunden erscheinen Polizeischiffe (1–4, je nach Sicherheit). Wann sie genau kommt, siehst du nicht.</li>
+      <li><b>📞 Frachter ruft die Polizei</b> (z. B. wenn du ihn erfolglos zum Abwerfen zwingen willst): Ist eine Streife ganz in der Nähe, greift sie sofort ein. Sonst braucht die Polizei ein paar Sekunden, bis sie eintrifft – Zeit zum Abhauen (oder für einen Nebel).</li><li><b>🚨 Polizei unterwegs:</b> Kommt der Notruf durch, steigt die Fahndung und nach 8–14 Sekunden erscheinen Polizeischiffe (1–4, je nach Sicherheit). Wann sie genau kommt, siehst du nicht.</li>
       <li><b>📵 Störsender:</b> Modul aus der Werft (zwielichtige Stationen). <b>Störsender</b> (12.000 Cr): Notrufe in 1,2 km Umkreis dauern doppelt so lange. <b>Störsender Pro</b> (34.000 Cr): blockiert Notrufe in 900 m Umkreis komplett. Flieht das Opfer aus dem Störfeld, funkt es weiter. Während eines Notrufs zeigt ein violetter Kreis das Störfeld.</li>
       <li>Wer die <b>Polizei selbst</b> angreift, wird immer sofort gesucht.</li>
       <li>Ab <b>30</b> greift die Polizei an, ab <b>50</b> verweigern sichere Stationen die Landung.</li>
@@ -9959,6 +10052,7 @@ const GUIDE = [
     <p>Im Hauptmenü begrüßen dich ein blauer Abfangjäger und ein Zerstörer vor dem Planeten.</p><p>Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
   { t: '📅 Zeit, Tage & Fristen', k: 'tag tage zeit frist fristen deadline sprung sprünge puffer kalender datum', h: `<ul><li><b>Spielzeit:</b> Oben links und unten im Stationsmenü steht der aktuelle Tag (📅 Tag X).</li><li><b>Was kostet Zeit?</b> Jeder <b>Sprung durch ein Tor = 1 Tag</b>. Fliegen im System, Landen, Handeln und Kämpfen kosten <b>keine</b> Zeit.</li><li><b>Ausnahmen:</b> Untertauchen (3 Tage), Gemeinnützige Arbeit (2 Tage) und die Versicherung nach einem Abschuss (1 Tag).</li><li><b>Frist bei Aufträgen:</b> „⏳ noch 4 Tage“ heißt: Du musst das Ziel bis einschließlich Tag (heute + 4) erreichen, sonst scheitert der Auftrag.</li><li><b>Puffer:</b> Tage übrig minus Sprünge bis zum Ziel. Die Farbe zeigt es dir: <span class="dl green">✅ genug Zeit</span>, <span class="dl warn">⚠ knapp</span>, <span class="dl red">❌ nicht mehr zu schaffen</span>.</li><li>Fährst du mit der Maus über eine Frist, siehst du den genauen Tag und die nötigen Sprünge.</li><li><b>Karte:</b> Bei einer Route steht, an welchem Tag du frühestens ankommst.</li><li><b>Nach jedem Sprung</b> warnt dich das Spiel, wenn eine Frist knapp wird oder nicht mehr zu schaffen ist.</li><li>Auch Waren mit Frische (⏳ frisch) und Sonderangebote in der Werft richten sich nach den Tagen.</li></ul>` },
   { t: '⏻ Spiel beenden', k: 'beenden schließen quit exit speichern und beenden tab browser', h: `<ul><li><b>Hauptmenü:</b> Knopf <b>⏻ Spiel beenden</b> oben rechts.</li><li><b>Im Spiel:</b> <b>💾 Speichern und beenden</b> im Pausemenü (Esc) und auf Stationen unter ⚙ Menü. Es wird automatisch gespeichert (Autosave), dann beendet sich das Spiel.</li><li>Viele Browser erlauben einer Seite nicht, ihren eigenen Tab zu schließen. Dann erscheint der Bildschirm <b>„Spiel beendet“</b> – schließ den Tab einfach mit <b>Strg + W</b> (Mac: <b>Cmd + W</b>) oder dem ✕ am Tab.</li></ul>` },
+  { t: '🌫 Galaktische Nebel', k: 'nebel galaktisch polizei abhängen flucht verstecken sensoren scan wolke', h: `<ul><li>In manchen Systemen bilden sich zufällig <b>galaktische Nebel</b> – bunte, leuchtende Wolken. Bei jedem Besuch können sie woanders liegen (oder fehlen).</li><li><b>Im Nebel sind die Sensoren gestört:</b> Polizei und Fraktionspatrouillen verlieren deine Spur, solange sie nicht ganz nah an dir dran sind. So kannst du Verfolger <b>abhängen</b>.</li><li>Eine laufende <b>Polizeikontrolle (Frachtscan)</b> bricht ab, wenn du in den Nebel abtauchst – ohne Strafe.</li><li>Schiffe im Nebel siehst du auf der Minikarte nicht. Die Nebel selbst sind dort als farbige Flecken eingezeichnet.</li><li>Beim Ein- und Ausfliegen erscheint ein Hinweis.</li></ul>` },
   { t: '⛶ Vollbild', k: 'vollbild fullscreen f11 bildschirm esc beenden', h: `<ul><li><b>Einschalten:</b> Knopf <b>⛶ Vollbild</b> im Hauptmenü (oben links in der Ecke), im Pausemenü (Esc) oder auf Stationen unter ⚙ Menü.</li><li><b>Beenden:</b> <b>Esc</b> drücken oder den Knopf <b>⛶ Vollbild beenden</b> klicken. Das Pausemenü öffnet sich dabei nicht.</li><li>Alternativ geht Vollbild über die Browser-Taste: <b>F11</b> (Windows/Linux) bzw. <b>Ctrl+Cmd+F</b> (Mac). So gestartetes Vollbild beendest du mit derselben Taste.</li></ul>` },
   { t: '💾 Speichern & Laden', k: 'speichern laden autosave datei export import spielstand', h: `<ul><li>Bei jeder Landung auf einem Planeten oder einer Station wird automatisch gespeichert (Autosave). Unten im Stationsmenü steht dann „💾 Automatisch gespeichert“.</li><li><b>💾 Autosave erzwingen</b> überschreibt sofort deinen Spielstand (es gibt genau einen Autosave pro Browser). Ein kurzer Hinweis bestätigt das. Über <b>🗂 Speicherplätze 1–3</b> kannst du zusätzlich feste Plätze nutzen. Mit <b>🗑 Löschen</b> (beim Speichern und Laden) entfernst du einen Platz wieder – nach einer Sicherheitsabfrage.</li><li>Fährst du mit der Maus über einen Knopf, erscheint ein kurzer Hinweis, was er macht.</li><li>Die Knöpfe sind in drei Gruppen geordnet: <b>⚡ Autosave</b>, <b>🗂 Speicherplätze im Browser</b> und <b>📁 Datei auf deinem Rechner</b>.</li><li>„Als Datei speichern“ legt den Spielstand auf deinem Rechner ab – „Datei laden“ holt ihn zurück.</li></ul>` },
 ];
@@ -10039,7 +10133,8 @@ window.addEventListener('load', () => {
   cv.addEventListener('mousedown', e => {
     W.mouse.x = e.clientX; W.mouse.y = e.clientY;
     if (mode !== 'space') return;
-    const mr = 95, mx = cv.width - mr - 18, my = cv.height - mr - 18;
+    { const B = miniBtn(); if (e.button === 0 && e.clientX >= B.x && e.clientX <= B.x + B.s && e.clientY >= B.y && e.clientY <= B.y + B.s) { toggleMini(); return; } }
+    const mr = miniR(), mx = cv.width - mr - 18, my = cv.height - mr - 18;
     if (e.button === 0 && Math.hypot(e.clientX - mx, e.clientY - my) < mr) { UI.openMap('system', G.sys); return; }
     if (e.button === 2) { W.mouse.right = true; return; }
     if (e.button === 0) { if (!clickWorld(e.clientX, e.clientY)) W.mouse.left = true; }
