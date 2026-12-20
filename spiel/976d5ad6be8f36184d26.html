@@ -218,6 +218,8 @@ button.danger{border-color:#a03030;color:#ff9a9a}button.danger:hover:not(:disabl
 .mw-card.done{opacity:.55}.mw-card.done img{filter:grayscale(1)}
 .foot-save{color:#7aff9a;font-size:12px;opacity:.8;margin-left:auto;margin-right:12px;white-space:nowrap}
 .btn-tip{position:fixed;z-index:300;max-width:300px;background:rgba(8,20,40,.97);border:1px solid #4aa8ff;color:#d8ecff;padding:6px 10px;border-radius:7px;font-size:13px;line-height:1.35;box-shadow:0 0 12px rgba(74,168,255,.35);pointer-events:none;animation:tiIn .12s both}
+.dl.green{color:#6fe39a}.dl.warn{color:#ffb04a}.dl.red{color:#ff6a6a}
+.time-info{margin:6px 0 10px;padding:8px 12px;border:1px solid rgba(120,180,255,.3);border-left:4px solid #4ad8ff;border-radius:8px;background:rgba(20,50,90,.3);font-size:13px;line-height:1.5}
 .toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:200;background:rgba(10,40,25,.95);border:1px solid #5aff9a;color:#bfffd0;padding:12px 22px;border-radius:10px;font-size:15px;box-shadow:0 0 20px rgba(90,255,154,.35);animation:tiIn .25s both;pointer-events:none}.toast.out{animation:tiOut .45s forwards}
 .mk-filters{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.mk-filters button.sel{background:#2a5a8a;border-color:#6ab0ff;color:#fff}
 .mk-hc{background:linear-gradient(180deg,rgba(10,40,30,.5),rgba(10,25,40,.4));border:1px solid #1f5a4a}
@@ -633,7 +635,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.41.2';
+const GAME_VERSION = '0.44.2';
 const COPYRIGHT = '© 2026 Krzysztof Przybycin';
 
 const GOODS = {
@@ -695,8 +697,8 @@ const ECON = {
 // Sternensysteme. sec: 0 gesetzlos .. 3 sehr sicher
 // Galaxien: jede hat eigene Sternsysteme. Verbunden über Galaxie-Portale (Hyper-Links).
 const GALAXIES = {
-  kern:   { name: 'Kernspirale', color: '#9ad8ff', desc: 'Die bekannte Heimat der Föderation – acht Sternsysteme.' },
-  drakon: { name: 'Drakon-Nebel', color: '#ff7ad8', desc: 'Eine junge, kaum erforschte Galaxie hinter dem großen Portal. Hier gibt es noch viel zu entdecken.' },
+  kern:   { name: 'Kernspirale', color: '#9ad8ff', desc: 'Die bekannte Heimat der Föderation – acht Sternsysteme.', perk: '⚖ Handelsherz der Galaxis: Alle Waren verkaufst du hier 3 % teurer.', sellMul: 1.03 },
+  drakon: { name: 'Drakon-Nebel', color: '#ff7ad8', desc: 'Eine junge, kaum erforschte Galaxie hinter dem großen Portal – acht Sternsysteme voller Geheimnisse.', perk: '✨ Wilde Grenze: Asteroiden enthalten 50 % öfter Edelkristalle, und jedes neu entdeckte System bringt doppelte Erfahrung.', richMul: 1.5, xpDiscover: 2 },
 };
 const SYSTEMS = {
   sol:     { name: 'Sol',           econ: 'hauptstadt', sec: 3, star: '#ffe27a', gx: 420, gy: 300, desc: 'Das Sonnensystem der Menschheit: Sonne, acht Planeten, Asteroiden- und Kuipergürtel. Auf der Erde liegt deine Heimatbasis.' },
@@ -710,17 +712,24 @@ const SYSTEMS = {
   // --- Drakon-Nebel ---
   vela:    { gal: 'drakon', name: 'Vela Ferne',   econ: 'forschung', sec: 2, star: '#7affd8', gx: 330, gy: 420, desc: 'Das Tor zum Drakon-Nebel. Forscher und Glücksritter treffen sich hier.' },
   draco:   { gal: 'drakon', name: 'Draconis',     econ: 'grenze',    sec: 1, star: '#ff5ad8', gx: 600, gy: 300, desc: 'Wilde Grenzwelt mit glühenden Planeten. Piraten lieben es hier.' },
+  schleier:{ gal: 'drakon', name: 'Schleierherz', econ: 'forschung', sec: 2, star: '#b08aff', gx: 470, gy: 580, desc: 'Das leuchtende Herz des Nebels. Der Sternenorden erforscht hier uralte Signale.' },
+  basar:   { gal: 'drakon', name: 'Nebelbasar',   econ: 'luxus',     sec: 2, star: '#ffd27a', gx: 450, gy: 190, desc: 'Ein schillernder Handelsknoten. Die Händlergilde verkauft hier Schätze aus dem ganzen Nebel.' },
+  sporen:  { gal: 'drakon', name: 'Sporenwiege',  econ: 'agrar',     sec: 1, star: '#8aff7a', gx: 110, gy: 360, desc: 'Pilzwälder und Sporenfelder. Freie Siedler des Grenzlandbunds ernten hier.' },
+  waechter:{ gal: 'drakon', name: 'Wächterstern', econ: 'industrie', sec: 3, star: '#9ac8ff', gx: 190, gy: 570, desc: 'Der Vorposten der Föderation im Nebel. Strenge Kontrollen, sichere Werften.' },
+  wyrm:    { gal: 'drakon', name: 'Wyrmschlund',  econ: 'bergbau',   sec: 1, star: '#ff9a5a', gx: 760, gy: 470, desc: 'Riesige Erzbrocken treiben um einen sterbenden Stern. Der Helion-Konzern bohrt hier.' },
+  hydra:   { gal: 'drakon', name: 'Hydra-Kluft',  econ: 'piraten',   sec: 0, star: '#ff4a6a', gx: 800, gy: 210, desc: 'Ein zerrissener Nebelarm. Das Revier der Roten Klinge – Betreten auf eigene Gefahr.' },
 };
 for (const k in SYSTEMS) SYSTEMS[k].gal = SYSTEMS[k].gal || 'kern';
 // Systemgröße: klein / mittel / sehr groß (skaliert Umlaufbahnen, Tore und Grenze)
 const SYS_SIZES = { klein: { f: 0.6, name: 'Klein', icon: '🔹' }, mittel: { f: 1, name: 'Mittel', icon: '🔷' }, gross: { f: 2.0, name: 'Sehr groß', icon: '💠' }, sonne: { f: 3.8, name: 'Riesig (Sonnensystem)', icon: '☀' } };
-const SYS_SIZE_OF = { sol: 'sonne', kepler: 'gross', helion: 'mittel', rost: 'gross', tortuga: 'klein', aurum: 'mittel', glacis: 'klein', grenz: 'gross', vela: 'mittel', draco: 'klein' };
+const SYS_SIZE_OF = { sol: 'sonne', kepler: 'gross', helion: 'mittel', rost: 'gross', tortuga: 'klein', aurum: 'mittel', glacis: 'klein', grenz: 'gross', vela: 'mittel', draco: 'klein', schleier: 'gross', basar: 'mittel', sporen: 'mittel', waechter: 'mittel', wyrm: 'gross', hydra: 'klein' };
 for (const k in SYSTEMS) SYSTEMS[k].size = SYSTEMS[k].size || SYS_SIZE_OF[k] || 'mittel';
 function sysF(sys) { return SYS_SIZES[(SYSTEMS[sys] || {}).size || 'mittel'].f; }
 const LINKS = [
   ['sol','kepler'],['sol','helion'],['sol','aurum'],['kepler','glacis'],['kepler','helion'],
   ['helion','rost'],['rost','tortuga'],['tortuga','grenz'],['glacis','grenz'],['aurum','glacis'],['aurum','grenz'],
   ['vela','draco'],
+  ['vela','schleier'],['vela','sporen'],['vela','waechter'],['waechter','schleier'],['sporen','basar'],['basar','draco'],['draco','hydra'],['draco','wyrm'],['schleier','wyrm'],
   ['grenz','vela','hyper'],   // Galaxie-Portal
 ];
 
@@ -768,6 +777,24 @@ const LOCS = {
   nyx:      { sys:'vela', type:'planet', look:'jungle', name:'Nyx',                r:210, orbit:3000, a0:5.0, bar:3, barName:'Zum Leuchtpilz',        yard:1, desc:'Ein Dschungelplanet mit biolumineszenten Wäldern.' },
   // Draconis (Drakon-Nebel)
   ember:    { sys:'draco', type:'planet', look:'lava',   name:'Glutwelt Ember',     r:190, orbit:1700, a0:0.8, bar:2, barName:'Der Schlackeofen',      yard:1, desc:'Ein glühender Lavaplanet voller seltener Erze.' },
+  // Schleierherz
+  lumen:    { sys:'schleier', type:'planet', look:'ice',    name:'Lumen',              r:200, orbit:1800, a0:1.4, bar:3, barName:'Zum Kristalllicht',     yard:1, desc:'Eine Eiswelt, deren Kristalle im Nebel leuchten.' },
+  archiv:   { sys:'schleier', type:'station',look:'lab',    name:'Archiv des Ordens',  r:70,  orbit:2700, a0:4.2, bar:4, barName:'Stille Bibliothek',     yard:2, desc:'Die größte Forschungsstation des Sternenordens. Hier lagert das Wissen des Nebels.' },
+  // Nebelbasar
+  sternbasar:{ sys:'basar', type:'station',look:'luxury', name:'Sternbasar',         r:80,  orbit:1900, a0:0.7, bar:5, barName:'Goldener Nebel',        yard:2, desc:'Ein glitzernder Marktplatz der Händlergilde mit Waren aus dem ganzen Nebel.' },
+  opalis:   { sys:'basar', type:'planet', look:'city',    name:'Opalis',             r:190, orbit:2800, a0:3.6, bar:4, barName:'Opal-Lounge',           yard:1, desc:'Eine Stadtwelt mit schimmernden Opaltürmen.' },
+  // Sporenwiege
+  myzelia:  { sys:'sporen', type:'planet', look:'jungle', name:'Myzelia',            r:220, orbit:1700, a0:2.9, bar:2, barName:'Zum Sporenkeller',      yard:1, desc:'Ein Planet voller Riesenpilze. Die Siedler leben in ausgehöhlten Stämmen.' },
+  erntering:{ sys:'sporen', type:'station',look:'farm',   name:'Erntering',          r:65,  orbit:2500, a0:5.4, bar:2, barName:'Die Scheune',           yard:0, desc:'Eine Erntestation, die Sporen und Pilze für den ganzen Nebel liefert.' },
+  // Wächterstern
+  nova:     { sys:'waechter', type:'station',look:'military',name:'Bastion Nova',    r:75,  orbit:1900, a0:1.9, bar:3, barName:'Offiziersmesse',        yard:3, desc:'Die Festung der Föderation im Drakon-Nebel. Hier gibt es die beste Militärtechnik.' },
+  ferrox:   { sys:'waechter', type:'planet', look:'industrial',name:'Ferrox',        r:190, orbit:2800, a0:4.8, bar:2, barName:'Die Werkhalle',         yard:2, desc:'Eine Industriewelt, die die Flotte der Föderation versorgt.' },
+  // Wyrmschlund
+  kolossa:  { sys:'wyrm', type:'planet', look:'barren',   name:'Kolossa',            r:200, orbit:1600, a0:0.4, bar:1, barName:'Zum Bohrkopf',          yard:1, desc:'Ein toter Felsplanet, durchlöchert von Minenschächten.' },
+  omega:    { sys:'wyrm', type:'station',look:'asteroid', name:'Bohrturm Omega',     r:70,  orbit:2600, a0:2.5, bar:1, barName:'Schacht 9',             yard:1, desc:'Ein Konzern-Bohrturm in einem riesigen Asteroiden.' },
+  // Hydra-Kluft
+  schwarzhafen:{ sys:'hydra', type:'station',look:'pirate',name:'Schwarzer Hafen',   r:70,  orbit:1700, a0:3.3, bar:1, barName:'Hydras Kehle',          yard:2, desc:'Der gefährlichste Hafen des Nebels. Hier kauft die Rote Klinge ein.' },
+  splitter: { sys:'hydra', type:'planet', look:'lava',    name:'Splitterwelt',       r:170, orbit:2500, a0:0.9, bar:1, barName:'Die Bruchkante',        yard:0, desc:'Ein zerbrochener Planet, aus dessen Rissen Lava quillt.' },
   drachenhort:{ sys:'draco', type:'station',look:'pirate',name:'Drachenhort',      r:65,  orbit:2600, a0:3.9, bar:1, barName:'Drachenmaul',           yard:2, desc:'Eine Piratenfestung in einem ausgehöhlten Asteroiden.' },
 };
 
@@ -1108,6 +1135,8 @@ const SYS_POL = {
   helion: { owner: 'konzern', law: 'normal' }, rost: { owner: 'konzern', law: 'normal' }, glacis: { owner: 'orden', law: 'normal' },
   grenz: { owner: 'bund', law: 'anarchie' }, tortuga: { owner: 'pirates', law: 'anarchie' },
   vela: { owner: 'orden', law: 'normal' }, draco: { owner: null, law: 'anarchie' },
+  schleier: { owner: 'orden', law: 'normal' }, basar: { owner: 'guild', law: 'normal' }, sporen: { owner: 'bund', law: 'anarchie' },
+  waechter: { owner: 'fed', law: 'streng' }, wyrm: { owner: 'konzern', law: 'normal' }, hydra: { owner: 'pirates', law: 'anarchie' },
 };
 const LAWS = { streng: { name: 'Strenges Gesetz', icon: '⚖', col: '#5aff8a' }, normal: { name: 'Gesetz', icon: '👮', col: '#9ad8ff' }, anarchie: { name: 'Anarchie', icon: '☠', col: '#ff5a5a' } };
 function sysOwner(sys) { return (SYS_POL[sys] || {}).owner || null; }
@@ -1549,6 +1578,22 @@ function logoSVG(w = 760) {
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.44.2', t: 'Rettungsaufträge klarer', g: [
+    ['Fehler behoben', ['Rettungsaufträge zeigen jetzt klar getrennt, wo du die Schiffbrüchigen birgst und wo du sie abgeben musst. Vorher stand beim Ziel teils das falsche System.', 'Rettungsaufträge: Wird der Auftrag nach der Bergung erneut aktiviert, führt die Route jetzt zum richtigen Abgabeort.', 'Die Frist bei Rettungsaufträgen rechnet jetzt Bergung und Rückflug zusammen.']],
+  ] },
+  { v: '0.44.1', t: 'Sprungtore ohne Kollision', g: [
+    ['Verbessert', ['Sprungtore und Galaxie-Portale lösen keine Kollision mehr aus – du kannst einfach hindurchfliegen.']],
+  ] },
+  { v: '0.44.0', t: 'Der Drakon-Nebel wächst', g: [
+    ['Neue Inhalte', ['Sechs neue Systeme im Drakon-Nebel: Schleierherz, Nebelbasar, Sporenwiege, Wächterstern, Wyrmschlund und Hydra-Kluft – mit 12 neuen Planeten und Stationen.', 'Jede Galaxie hat jetzt eine Besonderheit, die auf der Karte unter dem Galaxienamen steht.', 'Kernspirale – Handelsherz: Alle Waren verkaufst du dort 3 % teurer.', 'Drakon-Nebel – Wilde Grenze: Asteroiden enthalten öfter Edelkristalle, neu entdeckte Systeme bringen doppelte Erfahrung.', 'Drei neue Asteroidenfelder: Wyrmzahn-Gürtel, Hydra-Trümmer und Schleier-Kristallfeld.']],
+  ] },
+  { v: '0.43.0', t: 'Zeit & Fristen verständlich', g: [
+    ['Neue Inhalte', ['Bei den Aufträgen erklärt ein Infokasten, wie die Zeit vergeht: Jeder Sprung durch ein Tor dauert 1 Tag. Alles andere kostet keine Zeit.', 'Fristen zeigen jetzt die verbleibenden Tage, die nötigen Sprünge und deinen Puffer – farbig: ✅ genug Zeit, ⚠ knapp, ❌ nicht mehr zu schaffen.', 'Nach jedem Sprung warnt dich das Spiel, wenn eine Frist knapp wird oder nicht mehr zu schaffen ist.', 'Die Karte zeigt bei einer Route, an welchem Tag du frühestens ankommst.', 'Neues Kapitel „📅 Zeit, Tage & Fristen“ in der Spielanleitung.']],
+    ['Verbessert', ['Fährst du mit der Maus über eine Frist oder den Tag, erscheint eine kurze Erklärung.', 'Die ersten Sprünge zeigen einen kurzen Hinweis „1 Sprung = 1 Tag“.']],
+  ] },
+  { v: '0.42.0', t: 'Neues Hauptmenü', g: [
+    ['Neue Inhalte', ['Im Hauptmenü rahmen jetzt zwei Raumschiffe das Bild ein: ein blauer Abfangjäger mit Triebwerksstrahl und ein Zerstörer, beide leicht schwebend animiert.']],
+  ] },
   { v: '0.41.2', t: 'Speicherplätze löschen & Speichern-Gruppen', g: [
     ['Neue Inhalte', ['Die Speicherplätze 1–3 lassen sich jetzt löschen – beim Speichern und beim Laden, mit Sicherheitsabfrage.']],
     ['Verbessert', ['Der Speicherknopf heißt jetzt „💾 Autosave erzwingen“.', 'Alle Speichern- und Laden-Knöpfe sind übersichtlich in Gruppen geordnet: Autosave, Speicherplätze im Browser und Datei.', 'Im Stationsmenü erklärt ein Hinweis beim Darüberfahren mit der Maus, was jeder Knopf macht.']],
@@ -4646,6 +4691,16 @@ function addXP(n, why) {
   while (G.pilot.xp >= need()) { G.pilot.xp -= need(); G.pilot.level++; G.pilot.skillPoints++; msg(`⭐ Aufstieg! Stufe ${G.pilot.level}. Neuer Fähigkeitspunkt (im Pilot-Menü verteilen).`, '#ffd700'); sfx('level'); }
 }
 function addCredits(n, why) { G.credits += n; if (n > 0) G.stats.earned += n; if (why) msg(`${n >= 0 ? '+' : ''}${fmt(n)} Cr – ${why}`, n >= 0 ? '#7aff7a' : '#ff7a7a'); }
+// Nach jedem Sprung: Hinweis zur Spielzeit + Warnung bei knappen Fristen
+function jumpDayNote() {
+  if (!G.flags) G.flags = {};
+  const n = G.flags.dayHint || 0; if (n < 3) { G.flags.dayHint = n + 1; msg(`📅 Tag ${G.day} – jeder Sprung durch ein Tor dauert 1 Tag.`, '#9fd4ff'); }
+  for (const m of G.missions) { if (m.done || !m.deadline) continue; const di = dlInfo(m, G.sys); if (!di) continue;
+    if (di.left < 0) continue;
+    if (di.buf < 0) msg(`❌ „${m.title}“: Frist (Tag ${m.deadline}) ist nicht mehr zu schaffen – noch ${di.left} Tag(e), aber ${di.need} Sprünge.`, '#ff6a6a');
+    else if (di.buf === 0) msg(`⚠ „${m.title}“: Frist sehr knapp – noch ${di.left} Tag(e), genau ${di.need} Sprünge bis zum Ziel.`, '#ffb04a');
+    else if (di.left === 0) msg(`⚠ „${m.title}“: Heute ist der letzte Tag der Frist!`, '#ffb04a'); }
+}
 function logEvent(t) { G.log.unshift(`Tag ${G.day}: ${t}`); if (G.log.length > 60) G.log.pop(); }
 function msg(text, color = '#cfe8ff') { W.msgs.push({ text, color, t: 0 }); if (W.msgs.length > 6) W.msgs.shift(); }
 
@@ -5150,11 +5205,11 @@ async function jump(g) {
   await Anim3D.play('warp', { cine: { kick: hyper ? '🌌 Galaxiesprung' : 'Sprung', title: esc(SYSTEMS[to].name), sub: `${esc(GALAXIES[SYSTEMS[to].gal].name)}${isAnarchy(to) ? ' · ☠ Anarchie' : sysOwner(to) ? ' · ' + FACTIONS[sysOwner(to)].name : ''}`, at: hyper ? 8.4 : 5.0 }, toName: SYSTEMS[to].name, hyper, galColor: GALAXIES[SYSTEMS[to].gal].color, shape: SHIPS[G.ship.type].shape, color: G.ship.color, paint: G.ship.paint, variant: hyper ? pick([1, 5]) : randi(0, ANIM_VARIANTS - 1), fromColor: SYSTEMS[from].star, toColor: SYSTEMS[to].star, toStar: SYSTEMS[to].star, caption: `${hyper ? '🌌 Galaxiesprung' : 'Sprung'} nach <b>${esc(SYSTEMS[to].name)}</b>${hyper ? ' (' + GALAXIES[SYSTEMS[to].gal].name + ')' : ''} … <small>(Leertaste: überspringen)</small>` });
   if (snd) snd.stop(1.0);
   G.sysSeen = G.sysSeen || {}; const firstVisit = !G.sysSeen[to]; G.sysSeen[to] = true;
-  G.sys = to; G.day++; polUpdate(); G.stats.jumps++; for (const k in G.wantedSys) G.wantedSys[k] = Math.max(0, G.wantedSys[k] - 2); cleanMods();
+  G.sys = to; G.day++; jumpDayNote(); polUpdate(); G.stats.jumps++; for (const k in G.wantedSys) G.wantedSys[k] = Math.max(0, G.wantedSys[k] - 2); cleanMods();
   const back = gatesOf(to).find(x => x.to === from); const a = Math.atan2(back.y, back.x);
   const off = back.hyper ? 360 : 200; G.pos = { x: back.x - Math.cos(a) * off, y: back.y - Math.sin(a) * off }; G.vel = { x: -Math.cos(a) * 150, y: -Math.sin(a) * 150 }; G.ang = a + Math.PI;
   populateSystem(); checkDeadlines(); mode = 'space';
-  addXP(firstVisit ? 40 : 3, firstVisit ? `Neues System entdeckt: ${SYSTEMS[to].name}` : null);
+  { const xd = GALAXIES[SYSTEMS[to].gal].xpDiscover || 1; addXP(firstVisit ? 40 * xd : 3, firstVisit ? `Neues System entdeckt: ${SYSTEMS[to].name}${xd > 1 ? ' (doppelte EP – ' + GALAXIES[SYSTEMS[to].gal].name + ')' : ''}` : null); }
   msg(`Willkommen in ${SYSTEMS[to].name} – ${['Gesetzlos', 'Unsicher', 'Sicher', 'Sehr sicher'][sysSec(to)]}`, '#9ad8ff');
   if (hyper) { msg(`🌌 ${GALAXIES[SYSTEMS[to].gal].name}: ${GALAXIES[SYSTEMS[to].gal].desc}`, '#ff9aff'); G.galSeen = G.galSeen || {}; if (!G.galSeen[SYSTEMS[to].gal]) { G.galSeen[SYSTEMS[to].gal] = true; addXP(100); logEvent(`Neue Galaxie entdeckt: ${GALAXIES[SYSTEMS[to].gal].name}`); } }
   if (G.nav && G.nav.sys === to && !G.nav.loc && !G.nav.field) G.nav = null;
@@ -5358,7 +5413,7 @@ function drawHUD() {
     else flow([[`${law.icon} ${law.name}`, law.col, B12], [own ? `${FACTIONS[own].icon} ${FACTIONS[own].name}` : '🏴 Niemandsland', own ? FACTIONS[own].color : '#9ab', B12]]);
     flow([[`👮 Polizei: ${PL.n}${pl ? ` (${W.npcs.filter(n => n.kind === 'police').length} Schiffe)` : ''}`, PL.c, F12]]);
     if (wars.length) flow([[`⚔ Im Krieg mit ${wars.map(f => FACTIONS[f].name).join(', ')}`, '#ff8a5a', F12]]);
-    flow([[`Tag ${G.day}`, '#9ab', F12], [ECON[S.econ].name, '#9ab', F12], [`Sicherheit ${'★'.repeat(sysSec(G.sys))}${'☆'.repeat(3 - sysSec(G.sys))}`, '#9ab', F12]].concat(G.faction ? [[FACTIONS[G.faction].icon + ' ' + rankName(), FACTIONS[G.faction].color, F12]] : []));
+    flow([[`📅 Tag ${G.day}`, '#9ab', F12], [ECON[S.econ].name, '#9ab', F12], [`Sicherheit ${'★'.repeat(sysSec(G.sys))}${'☆'.repeat(3 - sysSec(G.sys))}`, '#9ab', F12]].concat(G.faction ? [[FACTIONS[G.faction].icon + ' ' + rankName(), FACTIONS[G.faction].color, F12]] : []));
     if (G.wanted > 0) flow([[`🚨 Fahndung: ${Math.round(G.wanted)}${G.wanted >= 30 ? ' – Polizei greift an!' : ''}`, G.wanted >= 50 ? '#ff4a4a' : G.wanted >= 30 ? '#ff9a4a' : '#ffd27a', F12]]);
     const hH = 36 + rows.length * 18; ctx.fillStyle = 'rgba(5,15,30,0.75)'; ctx.fillRect(12, 12, PW, hH); ctx.strokeStyle = an ? '#ff5a5a' : own ? FACTIONS[own].color : '#2a5a8a'; ctx.lineWidth = 2; ctx.strokeRect(12, 12, PW, hH); ctx.lineWidth = 1;
     ctx.fillStyle = S.star; ctx.font = 'bold 18px sans-serif'; ctx.fillText('⭐ ' + S.name, 22, 36);
@@ -5779,8 +5834,13 @@ const FIELDS = {
   draco:   { name: 'Drachenzahn-Feld',     rich: 0.40, n: 22 },
   tortuga: { name: 'Nebelriff',            rich: 0.22, n: 14 },
   vela:    { name: 'Vela-Splitterfeld',    rich: 0.35, n: 16 },
+  wyrm:    { name: 'Wyrmzahn-Gürtel',      rich: 0.30, n: 28 },
+  hydra:   { name: 'Hydra-Trümmer',        rich: 0.35, n: 14 },
+  schleier:{ name: 'Schleier-Kristallfeld', rich: 0.45, n: 16 },
   sol:     { name: 'Asteroidengürtel (Ceres-Sektor)', rich: 0.28, n: 28, at: 4900 },
 };
+// Galaxie-Besonderheit: mehr Edelkristalle (z. B. Drakon-Nebel)
+for (const k in FIELDS) { const Gx = GALAXIES[(SYSTEMS[k] || {}).gal]; if (Gx && Gx.richMul) FIELDS[k].rich = Math.min(0.9, FIELDS[k].rich * Gx.richMul); }
 const MINE = { chip: 26, life: 150, fieldR: 720, weaponEff: 0.06, beamEff: 0.05, laserEff: 1.6 }; // Waffen bauen kaum ab, Bergbaulaser sehr effizient
 // Lage des Feldes: möglichst weit weg von den Sprungtoren
 function fieldOf(sys) {
@@ -6469,7 +6529,7 @@ function makeJob(m, type, r, fromLoc, lv) {
     const h = hops(fromSys, sys); m.sys = sys; m.to = fromLoc; m.pax = 2 + Math.floor(r() * 5); m.diff = rollDiff(r, sys); m.picked = false;
     m.ship = spick(r, ['Frachter „Albatros“', 'Fähre „Lichtblick“', 'Forschungsschiff „Kepler-9“', 'Bergbauschiff „Maulwurf“', 'Yacht „Sternschnuppe“']);
     m.reward = Math.round((1400 + m.pax * 350 + h * 500) * DIFF[m.diff].pay * repMult() * lv / 10) * 10; m.deadline = G.day + h * 2 + 3;
-    m.title = `🆘 Rettung: ${m.pax} Schiffbrüchige in ${SYSTEMS[sys].name}`; m.desc = `Das ${m.ship} ist in ${SYSTEMS[sys].name} havariert. Flieg zu den Rettungskapseln, halte langsam daneben an, bis alle an Bord sind, und bring die ${m.pax} Überlebenden nach ${LOCS[fromLoc].name}.${m.diff ? ' Achtung: Plünderer lauern bei dem Wrack.' : ''}`;
+    m.title = `🆘 Rettung: ${m.pax} Schiffbrüchige in ${SYSTEMS[sys].name} → ${LOCS[fromLoc].name}`; m.desc = `Das ${m.ship} ist in ${SYSTEMS[sys].name} havariert. Flieg zu den Rettungskapseln, halte langsam daneben an, bis alle an Bord sind, und bring die ${m.pax} Überlebenden zurück nach ${LOCS[fromLoc].name} (${SYSTEMS[LOCS[fromLoc].sys].name}) – nur dort kannst du den Auftrag abgeben.${m.diff ? ' Achtung: Plünderer lauern bei dem Wrack.' : ''}`;
   }
   return m;
 }
@@ -6607,8 +6667,7 @@ function updateCollisions(dt) {
   const pr = playerHitR();
   // Stationen (keine Planeten)
   for (const id of locsIn(G.sys)) { const L = LOCS[id]; if (L.type === 'planet') continue; const p = locPos(id); pushOut(p.x, p.y, stationHitR(L) + pr, 'der Station ' + L.name); }
-  // Sprungtore: fest (Sprung per Leertaste aus kurzer Entfernung)
-  for (const g of gatesOf(G.sys)) pushOut(g.x, g.y, (g.hyper ? 245 : 82) + pr, g.hyper ? 'dem Galaxie-Portal' : 'dem Sprungtor');
+  // Sprungtore und Galaxie-Portale: keine Kollision (man kann durchfliegen)
   // Schiffe
   for (const n of W.npcs) {
     if (n.dead || n.ast) continue; const nr = npcRadius(n), minD = nr + pr; const dx = G.pos.x - n.x, dy = G.pos.y - n.y, d = Math.hypot(dx, dy);
@@ -6643,7 +6702,7 @@ function sellImpact(good, locId, extra = 0) { return Math.max(0.45, 1 - 0.4 * Ma
 function tradeRank(p = (G.stats && G.stats.tradeProfit) || 0) { let i = 0; while (i + 1 < TRADE_RANKS.length && p >= TRADE_RANKS[i + 1][0]) i++; return { i, name: TRADE_RANKS[i][1], bonus: TRADE_RANKS[i][2], next: TRADE_RANKS[i + 1] || null, p }; }
 function tradeBonus() { return sk('trade') * 0.02 + perkFx('trade') + tradeRank().bonus; }
 function buyPrice(good, locId, n = 1) { return Math.max(1, Math.round(basePrice(good, locId) * buyImpact(good, locId, (n - 1) / 2) * (1.05 - tradeBonus() - (G.flags.guild ? 0.05 : 0)))); }
-function sellPrice(good, locId, n = 1) { return Math.max(1, Math.round(basePrice(good, locId) * sellImpact(good, locId, (n - 1) / 2) * (0.95 + tradeBonus() + (G.flags.guild ? 0.03 : 0)) * freshMul(good))); }
+function sellPrice(good, locId, n = 1) { return Math.max(1, Math.round(basePrice(good, locId) * sellImpact(good, locId, (n - 1) / 2) * (0.95 + tradeBonus() + (G.flags.guild ? 0.03 : 0)) * freshMul(good) * (GALAXIES[SYSTEMS[LOCS[locId].sys].gal].sellMul || 1))); }
 // Verderbliche Ware verliert nach Ablauf der Frist täglich an Wert
 function freshAge(good) { return G.ship && G.ship.fresh && G.ship.fresh[good] != null ? G.day - G.ship.fresh[good] : 0; }
 function freshMul(good) { const f = GOODS[good].fresh; if (!f) return 1; const over = freshAge(good) - f; return over <= 0 ? 1 : Math.max(0.25, 1 - 0.15 * over); }
@@ -6786,7 +6845,7 @@ function bigBoard(locId) {
   B.list = B.list.filter(m => !taken.has(m.id));
   return B.list;
 }
-function setMissionNav(m) { if (m.type === 'rescue' && !m.picked) { G.nav = { sys: m.sys, loc: null, pod: m.id, mid: m.id }; return; } if (m.type === 'mine') { G.nav = m.mined >= m.qty ? { sys: LOCS[m.to].sys, loc: m.to, mid: m.id } : { sys: m.sys, loc: null, field: true, mid: m.id }; return; } G.nav = { sys: m.sys, loc: m.to || null, npc: m.type === 'bounty' ? m.id : null, mid: m.id }; }
+function setMissionNav(m) { if (m.type === 'rescue' && !m.picked) { G.nav = { sys: m.sys, loc: null, pod: m.id, mid: m.id }; return; } if (m.type === 'mine') { G.nav = m.mined >= m.qty ? { sys: LOCS[m.to].sys, loc: m.to, mid: m.id } : { sys: m.sys, loc: null, field: true, mid: m.id }; return; } G.nav = { sys: m.type === 'rescue' && m.to ? LOCS[m.to].sys : m.sys, loc: m.to || null, npc: m.type === 'bounty' ? m.id : null, mid: m.id }; }
 // Aufträge, deren Abgabeort dir die Landung verweigern würde, werden gar nicht erst angeboten
 function missionBlocked(m) { return !!(m.to && LOCS[m.to] && m.type !== 'escort' && m.type !== 'sabot' && m.type !== 'peace' && landRefused(m.to)); }
 function canAccept(m) {
@@ -6861,8 +6920,21 @@ function abandonMission(m) {
   msg(`Mission abgebrochen: ${m.title}${pen ? ` (Ruf ${FACTIONS[cf].name} −${pen})` : ''}`, '#ffb04a'); logEvent(`Mission abgebrochen: ${m.title}`); sfx('click');
 }
 function checkDeadlines() { for (const m of [...G.missions]) if (m.deadline && m.deadline < G.day) failMission(m, 'Frist abgelaufen'); }
+// Zeit & Fristen: 1 Sprung = 1 Tag. Frist gilt bis einschließlich Tag m.deadline.
+function dlInfo(m, fromSys) {
+  if (!m || !m.deadline) return null;
+  const from = fromSys || (G.docked ? LOCS[G.docked].sys : G.sys);
+  const left = m.deadline - G.day, toSys = m.to && LOCS[m.to] ? LOCS[m.to].sys : m.sys;
+  const need = m.type === 'rescue' ? (m.picked ? hops(from, toSys) : hops(from, m.sys) + hops(m.sys, toSys)) : m.sys && SYSTEMS[m.sys] ? hops(from, m.sys) : 0, buf = left - need;
+  const st = buf < 0 ? { c: 'red', i: '❌', t: 'nicht mehr zu schaffen' } : buf <= 1 ? { c: 'warn', i: '⚠', t: buf === 0 ? 'sehr knapp – kein Umweg möglich' : 'knapp – 1 Tag Puffer' } : { c: 'green', i: '✅', t: `${buf} Tage Puffer` };
+  const T = n => `${n} Tag${n === 1 ? '' : 'e'}`;
+  return { left, need, buf, cls: st.c, icon: st.i, state: st.t,
+    short: `noch ${T(left)}`,
+    txt: `${st.i} noch ${T(left)} · ${m.type === 'rescue' ? 'Bergung + Rückflug' : 'Ziel'} ${need ? `${need} ${need === 1 ? 'Sprung' : 'Sprünge'} entfernt` : 'in diesem System'} · ${st.t}`,
+    tip: `Frist: bis einschließlich Tag ${m.deadline} (heute ist Tag ${G.day}). Jeder Sprung durch ein Tor dauert 1 Tag. Bis zum Ziel brauchst du mindestens ${T(need)}.` };
+}
 function missionShort(m) {
-  const d = (m.deadline ? ` · bis Tag ${m.deadline}` : '') + (m.diff != null ? ` · ${DIFF[m.diff].icon} ${DIFF[m.diff].name}` : '');
+  const d = (m.deadline ? ` · ⏳ noch ${m.deadline - G.day} T. (bis Tag ${m.deadline})` : '') + (m.diff != null ? ` · ${DIFF[m.diff].icon} ${DIFF[m.diff].name}` : '');
   switch (m.type) {
     case 'mine': return `⛏ ${m.mined || 0}/${m.qty}t ${GOODS[m.good].name} (${SYSTEMS[m.sys].name}) → ${LOCS[m.to].name}${d}`;
     case 'cargo': case 'smuggle': return `${m.cargo}t ${GOODS[m.good].name} → ${LOCS[m.to].name}${d}`;
@@ -6874,7 +6946,7 @@ function missionShort(m) {
     case 'diplo': case 'sabot': case 'peace': return `${m.what} → ${LOCS[m.to].name}${d}`;
     case 'courier': return `⚡ Eilkurier → ${LOCS[m.to].name}${d}`;
     case 'escort': return `🛡 Konvoi „${m.convoyName}“ in ${SYSTEMS[m.sys].name} → ${LOCS[m.to].name}${d}`;
-    case 'rescue': return m.picked ? `🆘 ${m.pax} Überlebende → ${LOCS[m.to].name}${d}` : `🆘 Rettungskapseln in ${SYSTEMS[m.sys].name} bergen${d}`;
+    case 'rescue': return m.picked ? `🆘 ${m.pax} Überlebende → ${LOCS[m.to].name}${d}` : `🆘 Rettungskapseln in ${SYSTEMS[m.sys].name} bergen, dann → ${LOCS[m.to].name}${d}`;
   }
   return m.title;
 }
@@ -7703,7 +7775,7 @@ const UI = (() => {
     ({ overview: tabOverview, home: tabHome, bar: tabBar, board: tabBoard, market: tabMarket, yard: tabYard, police: tabPolice, politics: tabPolitics, gnet: tabGnet, pilot: tabPilot, log: tabLog, system: tabSystem }[tab])(body, L);
     if (tabIntroK) { const k = tabIntroK; tabIntroK = null; if (k === tab) tabIntro(k, body, L); }
     const st = shipStats(); const foot = $('#stfoot'); foot.innerHTML = '';
-    foot.appendChild(el('div', 'foot-info', `<span class="gold">💰 ${fmt(G.credits)} Cr</span> · ❤ Hülle ${Math.round(100 * G.ship.hull / st.hull)}% · 📦 ${cargoUsed()}/${st.cargo} t · 🧳 ${paxUsed()}/${st.pax} · 📅 Tag ${G.day}${G.wanted > 0 ? ` · <span class="red">🚨 Fahndung ${Math.round(G.wanted)}</span>` : ''}`));
+    foot.appendChild(el('div', 'foot-info', `<span class="gold">💰 ${fmt(G.credits)} Cr</span> · ❤ Hülle ${Math.round(100 * G.ship.hull / st.hull)}% · 📦 ${cargoUsed()}/${st.cargo} t · 🧳 ${paxUsed()}/${st.pax} · <span title="Spielzeit: Jeder Sprung durch ein Tor dauert 1 Tag. Fliegen im System, Landen und Handeln kosten keine Zeit.">📅 Tag ${G.day}</span>${G.wanted > 0 ? ` · <span class="red">🚨 Fahndung ${Math.round(G.wanted)}</span>` : ''}`));
     if (W.autoSaved === stationId) foot.appendChild(el('div', 'foot-save', '💾 Automatisch gespeichert'));
     foot.appendChild(btn('🚀 Starten', () => takeoff(), 'big primary', false, 'Abheben und zurück ins All fliegen'));
   }
@@ -7968,7 +8040,7 @@ const UI = (() => {
         const list = facMissions(L.id).filter(m => !G.missions.some(x => x.id === m.id));
         if (!list.length) s4.appendChild(el('p', 'muted', 'Heute keine Aufträge. Morgen wieder vorbeischauen.'));
         const icons = { war: '⚔', diplo: '📜', sabot: '💣', peace: '🕊' };
-        for (const m of list) { const c = el('div', 'mission'); c.innerHTML = `<b>${icons[m.type]} ${esc(m.title)}</b> <span class="gold">${fmt(m.reward)} Cr</span><br><small>${esc(m.desc)}</small><br><small class="muted">Frist: Tag ${m.deadline}</small> `; const err = canAccept(m); const doAcc = () => { if (acceptMission(Object.assign({}, m))) renderStation(); }; c.appendChild(btn('Annehmen', e => { e.stopPropagation(); doAcc(); }, 'small primary', !!err, err || '')); c.appendChild(btn('🔍 Details', e => { e.stopPropagation(); missionDetail(m, doAcc); }, 'small')); c.style.cursor = 'pointer'; c.onclick = () => missionDetail(m, doAcc); s4.appendChild(c); }
+        for (const m of list) { const c = el('div', 'mission'); c.innerHTML = `<b>${icons[m.type]} ${esc(m.title)}</b> <span class="gold">${fmt(m.reward)} Cr</span><br><small>${esc(m.desc)}</small><br><small class="muted">Frist: bis Tag ${m.deadline} (noch ${m.deadline - G.day} Tage)</small> `; const err = canAccept(m); const doAcc = () => { if (acceptMission(Object.assign({}, m))) renderStation(); }; c.appendChild(btn('Annehmen', e => { e.stopPropagation(); doAcc(); }, 'small primary', !!err, err || '')); c.appendChild(btn('🔍 Details', e => { e.stopPropagation(); missionDetail(m, doAcc); }, 'small')); c.style.cursor = 'pointer'; c.onclick = () => missionDetail(m, doAcc); s4.appendChild(c); }
       }
       const s5 = section(body, '🗳 Kriegsrat');
       if (rankIdx() < 2) s5.appendChild(el('p', 'muted', `Ab Rang „Offizier“ (Ruf 50) kannst du die Politik von ${F.name} direkt beeinflussen: für Krieg oder Frieden stimmen.`));
@@ -8106,7 +8178,7 @@ const UI = (() => {
     }
     if (sp.kind === 'wanted') {
       const m = makeMission('bounty', Math.random, stationId); m.reward = Math.round(m.reward * 1.4); const v = shipVerdict(m); const D = DIFF[m.diff];
-      return modal({ title: sp.t, portrait: kp, text: `<p><b>${esc(m.title)}</b><br>${esc(m.desc)}</p><p>Belohnung: <span class="gold">${fmt(m.reward)} Cr</span> · Frist: Tag ${m.deadline}</p><p><span class="diffbadge ${D.cls}">${D.icon} ${D.name}</span> <span class="${v.cls}">${v.icon} ${v.text}</span></p>`,
+      return modal({ title: sp.t, portrait: kp, text: `<p><b>${esc(m.title)}</b><br>${esc(m.desc)}</p><p>Belohnung: <span class="gold">${fmt(m.reward)} Cr</span> · Frist: ${(() => { const di = dlInfo(m); return di ? `<span class="dl ${di.cls}">${di.short} (bis Tag ${m.deadline}) – ${di.state}</span>` : '–'; })()}</p><p><span class="diffbadge ${D.cls}">${D.icon} ${D.name}</span> <span class="${v.cls}">${v.icon} ${v.text}</span></p>`,
         choices: [{ t: 'Annehmen', disabled: canAccept(m) || '', fx: () => { if (acceptMission(m)) { bd.special = true; back(); } } }, { t: 'Lieber nicht', fx: back }] });
     }
   }
@@ -8120,7 +8192,7 @@ const UI = (() => {
     const ch = [];
     if (!st.heard) ch.push({ t: '👂 Zuhören', fx: () => { st.heard = true; modal({ title: p.name, portrait: p, text: `<p><i>${rumor(stationId)}</i></p>`, choices: [{ t: 'Zurück', fx: () => talkTo(p, L) }] }); } });
     if (!st.drink) ch.push({ t: `🍸 Drink ausgeben (${BAR_TIERS[L.bar].drink * 2} Cr)`, disabled: G.credits < BAR_TIERS[L.bar].drink * 2 ? 'Zu wenig Geld' : '', fx: () => { G.credits -= BAR_TIERS[L.bar].drink * 2; st.drink = true; addXP(5); modal({ title: p.name, portrait: p, text: `<p>„Danke, ${G.pilot.gender === 'w' ? 'Kapitänin' : 'Kapitän'}! Hör zu:“</p><p><i>${rumor(stationId, true)}</i></p>`, choices: [{ t: 'Zurück', fx: () => talkTo(p, L) }] }); } });
-    const offer = (type, txt) => { if (st.offered) return; ch.push({ t: '💼 ' + txt, fx: () => { const m = makeMission(type, Math.random, stationId); m.reward = Math.round(m.reward * 1.25); modal({ title: p.name, portrait: p, text: `<p>„Ich hab da was für dich – besser bezahlt als am Board.“</p><p><b>${esc(m.title)}</b><br>${esc(m.desc)}<br>Belohnung: <span class="gold">${fmt(m.reward)} Cr</span>${m.deadline ? ` · Frist: Tag ${m.deadline}` : ''}</p>`, choices: [{ t: 'Annehmen', disabled: canAccept(m) || '', fx: () => { if (acceptMission(m)) { st.offered = true; closeModal(); renderStation(); } } }, { t: 'Ablehnen', fx: () => talkTo(p, L) }] }); } }); };
+    const offer = (type, txt) => { if (st.offered) return; ch.push({ t: '💼 ' + txt, fx: () => { const m = makeMission(type, Math.random, stationId); m.reward = Math.round(m.reward * 1.25); modal({ title: p.name, portrait: p, text: `<p>„Ich hab da was für dich – besser bezahlt als am Board.“</p><p><b>${esc(m.title)}</b><br>${esc(m.desc)}<br>Belohnung: <span class="gold">${fmt(m.reward)} Cr</span>${m.deadline ? ` · Frist: bis Tag ${m.deadline} (noch ${m.deadline - G.day} Tage)` : ''}</p>`, choices: [{ t: 'Annehmen', disabled: canAccept(m) || '', fx: () => { if (acceptMission(m)) { st.offered = true; closeModal(); renderStation(); } } }, { t: 'Ablehnen', fx: () => talkTo(p, L) }] }); } }); };
     switch (p.role) {
       case 'Schmuggler': offer('smuggle', 'Nach Schmuggel-Job fragen'); break;
       case 'Kopfgeldjäger': offer('bounty', 'Nach Kopfgeld fragen'); break;
@@ -8143,6 +8215,7 @@ const UI = (() => {
     const act = G.missions.filter(m => !m.done);
     const s = section(body, `📋 Aufträge <small>(${act.length} aktiv)</small>`);
     s.appendChild(el('p', 'muted', 'Auftrag annehmen → zum Ziel fliegen → dort landen. Die Belohnung gibt es automatisch. Ziele siehst du gold markiert auf Karte und Minimap.'));
+    s.appendChild(el('div', 'time-info', `<b>📅 Heute ist Tag ${G.day}.</b> So vergeht die Zeit: <b>Jeder Sprung durch ein Tor dauert 1 Tag.</b> Fliegen im System, Landen, Handeln und Kämpfen kosten keine Zeit.<br>⏳ <b>Frist</b> = so viele Tage hast du noch. Du musst das Ziel bis einschließlich zum genannten Tag erreichen, sonst scheitert der Auftrag. Rechne: Tage übrig minus Sprünge bis zum Ziel = dein Puffer. <span class="dl green">✅ genug Zeit</span> · <span class="dl warn">⚠ knapp</span> · <span class="dl red">❌ nicht mehr zu schaffen</span>`));
     const list = boardFor(stationId).filter(m => !m.withdrawn && !missionBlocked(m)).concat(chainOffers().filter(m => !m.withdrawn && !missionBlocked(m)));
     // Ruf-Übersicht der Auftraggeber
     const cl = [...new Set(list.map(m => m.cf).filter(Boolean))]; const strip = el('div', 'client-strip');
@@ -8174,7 +8247,7 @@ const UI = (() => {
       const row = el('div', 'mcard' + (m.illegal ? ' illegal' : '') + (m.premium ? ' premium' : ''));
       if (m.cf) row.style.borderLeftColor = FACTIONS[m.cf].color;
       row.appendChild(el('div', 'm-ico', icons[m.type]));
-      row.appendChild(el('div', 'm-txt', `<b>${esc(m.title)}</b> <small class="muted">${kinds[m.type] || ''}</small>${m.big ? ' <span class="client-badge" style="color:#7affd8;border-color:#7affd8">🚀 Passend zu deinem Schiff</span>' : ''}${m.illegal ? ' <span class="red">⚠ illegal</span>' : ''}${m.cf ? `<br><span class="client-badge" style="color:${FACTIONS[m.cf].color};border-color:${FACTIONS[m.cf].color}">${FACTIONS[m.cf].icon} ${FACTIONS[m.cf].name}</span> <small style="color:${repTier(m.cf).c}">${repTier(m.cf).icon} ${repTier(m.cf).n}</small>${m.premium ? ' <span class="gold">⭐ Premium</span>' : ''}` : ''}<br><small>${esc(m.desc)}</small><br><small>📍 ${SYSTEMS[m.sys].name} (${hops(L.sys, m.sys)} Sprünge) · ⏳ ${m.deadline - G.day} Tage${m.cargo ? ` · 📦 ${m.cargo} t` : ''}${m.pax ? ` · 🧳 ${m.pax}` : ''}</small>`));
+      row.appendChild(el('div', 'm-txt', `<b>${esc(m.title)}</b> <small class="muted">${kinds[m.type] || ''}</small>${m.big ? ' <span class="client-badge" style="color:#7affd8;border-color:#7affd8">🚀 Passend zu deinem Schiff</span>' : ''}${m.illegal ? ' <span class="red">⚠ illegal</span>' : ''}${m.cf ? `<br><span class="client-badge" style="color:${FACTIONS[m.cf].color};border-color:${FACTIONS[m.cf].color}">${FACTIONS[m.cf].icon} ${FACTIONS[m.cf].name}</span> <small style="color:${repTier(m.cf).c}">${repTier(m.cf).icon} ${repTier(m.cf).n}</small>${m.premium ? ' <span class="gold">⭐ Premium</span>' : ''}` : ''}<br><small>${esc(m.desc)}</small><br><small>📍 ${SYSTEMS[m.sys].name} (${hops(L.sys, m.sys)} ${hops(L.sys, m.sys) === 1 ? 'Sprung' : 'Sprünge'})${m.type === 'rescue' ? ` → 🏁 Abgabe: ${esc(LOCS[m.to].name)}` : ''} ${(() => { const di = dlInfo(m, L.sys); return di ? ` · <span class="dl ${di.cls}" title="${di.tip}">⏳ ${di.short} · ${di.state}</span>` : ''; })()}${m.cargo ? ` · 📦 ${m.cargo} t` : ''}${m.pax ? ` · 🧳 ${m.pax}` : ''}</small>`));
       if (m.diff != null) { const D = DIFF[m.diff], v = shipVerdict(m); row.querySelector('.m-txt').appendChild(el('div', 'm-diff', `<span class="diffbadge ${D.cls}">${D.icon} ${D.name}</span> ${v ? `<span class="${v.cls}">${v.icon} ${v.text}</span>` : ''}`)); }
       const r = el('div'); r.appendChild(el('div', 'm-rew', `${fmt(m.reward)} Cr`));
       const err = canAccept(m); const doAcc = () => { if (acceptMission(m, stationId)) renderStation(); };
@@ -8195,7 +8268,7 @@ const UI = (() => {
         const c = el('div', 'mw-card' + (w.done ? ' done' : ''));
         c.innerHTML = `<div class="mw-rank">#${w.rank}</div><img src="${portraitURL(w.person, 72)}"><div class="mw-txt"><b>${esc(w.name)}</b><br><small class="red">„${esc(w.title)}“</small><br><small class="muted">${esc(w.crimes)}</small><br><small>📍 zuletzt gesehen: <b>${SYSTEMS[w.sys].name}</b> · ${w.escorts} Begleitschiffe</small></div><div class="mw-pay">${w.done ? '<b class="green">✔ GEFASST</b>' : `<b class="gold">${fmt(w.bounty)} Cr</b>`}</div>`;
         if (!w.done) { const m = mwMission(w, stationId); const err = w.hunted ? 'Jagd läuft bereits' : canAccept(m);
-          c.querySelector('.mw-pay').appendChild(btn(w.hunted ? '✔ Jagd läuft' : '🎯 Jagd aufnehmen', () => askConfirm('🎯 Jagd aufnehmen', `Jagd auf <b>${esc(w.name)}</b> aufnehmen?<br><small class="muted">Zielsystem: ${SYSTEMS[w.sys].name} · Frist: Tag ${m.deadline} · ${w.escorts} Begleitschiffe · 🔴 Sehr schwer</small>`, '🎯 Jagd starten', () => { if (acceptMission(m, null)) renderStation(); }), 'small primary', !!err, err || '')); }
+          c.querySelector('.mw-pay').appendChild(btn(w.hunted ? '✔ Jagd läuft' : '🎯 Jagd aufnehmen', () => askConfirm('🎯 Jagd aufnehmen', `Jagd auf <b>${esc(w.name)}</b> aufnehmen?<br><small class="muted">Zielsystem: ${SYSTEMS[w.sys].name} · Frist: bis Tag ${m.deadline} (noch ${m.deadline - G.day} Tage) · ${w.escorts} Begleitschiffe · 🔴 Sehr schwer</small>`, '🎯 Jagd starten', () => { if (acceptMission(m, null)) renderStation(); }), 'small primary', !!err, err || '')); }
         grid.appendChild(c);
       }
       mw.appendChild(grid);
@@ -8726,10 +8799,10 @@ const UI = (() => {
         <div class="md-rew"><small class="muted">Belohnung</small><b class="gold">${fmt(m.reward)} Cr</b><small class="muted">≈ ${fmt(perJump)} Cr pro Sprung</small></div></div>
       <p>${esc(m.desc || '')}</p><p class="muted"><small>ℹ ${K[1]}</small></p>
       <table class="md-tab">
-        ${row('🎯 Ziel', `${m.to ? `<b>${esc(LOCS[m.to].name)}</b> in ` : ''}<b style="color:${SYSTEMS[m.sys].star}">⭐ ${SYSTEMS[m.sys].name}</b> <small class="muted">(🌌 ${GALAXIES[SYSTEMS[m.sys].gal].name})</small>`)}
-        ${row('🧭 Route', `${hopsN} Sprung${hopsN === 1 ? '' : 'e'}: ${rt.map(k => `<span style="color:${isAnarchy(k) ? '#ff7a7a' : sysSec(k) <= 1 ? '#ffaa5a' : '#cfe8ff'}">${SYSTEMS[k].name}${isAnarchy(k) ? ' ☠' : ''}</span>`).join(' › ')}`)}
+        ${m.type === 'rescue' ? row('🆘 Bergung', `Rettungskapseln in <b style="color:${SYSTEMS[m.sys].star}">⭐ ${SYSTEMS[m.sys].name}</b>${m.picked ? ' <span class="green">✔ geborgen</span>' : ''}`) + row('🏁 Abgabe', `<b>${esc(LOCS[m.to].name)}</b> in <b style="color:${SYSTEMS[LOCS[m.to].sys].star}">⭐ ${SYSTEMS[LOCS[m.to].sys].name}</b> <small class="muted">– nur dort wird der Auftrag abgeschlossen</small>`) : row('🎯 Ziel', `${m.to ? `<b>${esc(LOCS[m.to].name)}</b> in ` : ''}<b style="color:${SYSTEMS[m.sys].star}">⭐ ${SYSTEMS[m.sys].name}</b> <small class="muted">(🌌 ${GALAXIES[SYSTEMS[m.sys].gal].name})</small>`)}
+        ${row('🧭 Route', `${hopsN} ${hopsN === 1 ? 'Sprung' : 'Sprünge'}: ${rt.map(k => `<span style="color:${isAnarchy(k) ? '#ff7a7a' : sysSec(k) <= 1 ? '#ffaa5a' : '#cfe8ff'}">${SYSTEMS[k].name}${isAnarchy(k) ? ' ☠' : ''}</span>`).join(' › ')}`)}
         ${row('🏛 Zielsystem', `${own ? `<span style="color:${FACTIONS[own].color}">${FACTIONS[own].icon} ${FACTIONS[own].name}</span>` : '🏴 Niemandsland'} · <span style="color:${law.col}">${law.icon} ${law.name}</span> · <span style="color:${PL.c}">👮 Polizei: ${PL.n}</span>${wantedIn(m.sys) ? ` · <span class="red">🚨 Fahndung ${Math.round(wantedIn(m.sys))}</span>` : ''}`)}
-        ${dl != null ? row('⏳ Frist', `Tag ${m.deadline} <small class="muted">(noch ${dl} Tag${dl === 1 ? '' : 'e'})</small>`) : ''}
+        ${dl != null ? (() => { const di = dlInfo(m); return row('⏳ Frist', `bis einschließlich <b>Tag ${m.deadline}</b> <small class="muted">(heute: Tag ${G.day})</small><br><span class="dl ${di.cls}">${di.txt}</span><br><small class="muted">1 Sprung durch ein Tor = 1 Tag. Fliegen im System, Landen und Handeln kosten keine Zeit.</small>`); })() : ''}
         ${m.cargo ? row('📦 Fracht', `${m.cargo} t ${m.good ? GOODS[m.good].name : ''} <small class="${cargoFree() >= m.cargo ? 'green' : 'red'}">(frei: ${cargoFree()} t)</small>`) : ''}
         ${m.pax ? row('🧳 Passagiere', `${m.pax} <small class="${st.pax - paxUsed() >= m.pax ? 'green' : 'red'}">(frei: ${st.pax - paxUsed()})</small>`) : ''}
         ${m.need ? row('💥 Ziel', `${m.need} Abschüsse`) : ''}
@@ -9058,7 +9131,7 @@ const UI = (() => {
     if (mapBack) { const bk = mapBack; r1.appendChild(btn(`↩ ${bk.label}`, () => { closeMap(); sfx('click'); bk.fx(); }, 'small primary mt-back', false, 'Zurück zu dem Fenster, aus dem du die Karte geöffnet hast')); }
     r1.appendChild(el('span', 'mt-lbl', '🌌 Galaxie'));
     for (const gk in GALAXIES) { const first = Object.keys(SYSTEMS).find(k => SYSTEMS[k].gal === gk); const here = SYSTEMS[G.sys].gal === gk;
-      const b = btn(`${GALAXIES[gk].name}${here ? ' <small>● du</small>' : ''}`, () => { if (SYSTEMS[mapSel].gal !== gk) mapSel = (here ? G.sys : first); mapView = 'galaxy'; mapTab = 'sys'; mapResetZoom(); renderMapSide(); }, 'mt-gal' + (selGal === gk ? ' sel' : ''), false, here ? 'Hier bist du gerade' : 'Galaxie anzeigen');
+      const b = btn(`${GALAXIES[gk].name}${here ? ' <small>● du</small>' : ''}`, () => { if (SYSTEMS[mapSel].gal !== gk) mapSel = (here ? G.sys : first); mapView = 'galaxy'; mapTab = 'sys'; mapResetZoom(); renderMapSide(); }, 'mt-gal' + (selGal === gk ? ' sel' : ''), false, `${here ? 'Hier bist du gerade. ' : 'Galaxie anzeigen. '}Besonderheit: ${GALAXIES[gk].perk || '–'}`);
       b.style.setProperty('--gc', GALAXIES[gk].color); r1.appendChild(b); }
     r1.appendChild(el('span', 'mt-gap'));
     r1.appendChild(btn('🏛', () => { mapPol = !mapPol; renderMapSide(); }, 'small mt-ico' + (mapPol ? ' sel' : ''), false, `Fraktionsgebiete ${mapPol ? 'ausblenden' : 'einblenden'}`));
@@ -9081,7 +9154,7 @@ const UI = (() => {
     t.appendChild(r2);
     // Zeile 3: aktive Route / Wegpunkt
     if (G.nav || G.waypoint) { const r3 = el('div', 'mt-row mt-info');
-      if (G.nav) { const rr = route(G.sys, G.nav.sys) || []; const ch = el('span', 'mt-chip', `🧭 Route: <b>${G.nav.loc ? LOCS[G.nav.loc].name : SYSTEMS[G.nav.sys].name}</b> · ${Math.max(0, rr.length - 1)} Sprung${rr.length === 2 ? '' : 'e'}`); ch.appendChild(btn('👁 Zeigen', () => { mapSel = G.nav.sys; mapView = rr.length > 1 ? 'galaxy' : 'system'; mapResetZoom(); renderMapSide(); }, 'small', false, 'Route auf der Karte zeigen')); ch.appendChild(btn('✖ Route löschen', () => { G.nav = null; sfx('click'); renderMapSide(); }, 'small', false, 'Route löschen')); r3.appendChild(ch); }
+      if (G.nav) { const rr = route(G.sys, G.nav.sys) || []; const ch = el('span', 'mt-chip', `🧭 Route: <b>${G.nav.loc ? LOCS[G.nav.loc].name : SYSTEMS[G.nav.sys].name}</b> · ${Math.max(0, rr.length - 1)} ${rr.length === 2 ? 'Sprung' : 'Sprünge'} = ${Math.max(0, rr.length - 1)} Tag${rr.length === 2 ? '' : 'e'} · Ankunft <b>Tag ${G.day + Math.max(0, rr.length - 1)}</b>`); ch.appendChild(btn('👁 Zeigen', () => { mapSel = G.nav.sys; mapView = rr.length > 1 ? 'galaxy' : 'system'; mapResetZoom(); renderMapSide(); }, 'small', false, 'Route auf der Karte zeigen')); ch.appendChild(btn('✖ Route löschen', () => { G.nav = null; sfx('click'); renderMapSide(); }, 'small', false, 'Route löschen')); r3.appendChild(ch); }
       if (G.waypoint) { const ch = el('span', 'mt-chip wp', `📍 ${G.waypoint.label || 'Wegpunkt'}`); ch.appendChild(btn('✖', () => { G.waypoint = null; renderMapSide(); }, 'small', false, 'Wegpunkt löschen')); r3.appendChild(ch); }
       t.appendChild(r3); }
     const leg = document.getElementById('maplegend'); if (leg) { leg.style.display = mapLegend ? 'block' : 'none'; leg.innerHTML = '<b>Legende</b><br><i style="background:#50ffa0"></i>Du bist hier<br><i style="background:#ffd700"></i>Route · ◆ Missionen<br><i style="background:#4affff"></i>Wegpunkt 📍<br><span class="lg-sec"><i style="background:#5aff8a"></i><i style="background:#4a9aff"></i><i style="background:#ffaa4a"></i><i style="background:#ff5a5a"></i></span>Sicherheit (Punkt am Namen)<br>☠ Anarchie · ⚔ Krieg · 🚨 Fahndung<br><small class="muted">Farbiger Schein = Fraktionsgebiet</small>'; }
@@ -9094,7 +9167,7 @@ const UI = (() => {
     side.innerHTML = '';
     // Kopf: gewähltes System
     const own = sysOwner(mapSel), PL = POLICE_LV[policeLevel(mapSel)];
-    side.appendChild(el('div', 'ms-head', `<h2 style="color:${S.star}">⭐ ${S.name}</h2><small class="muted">in <b style="color:${GALAXIES[S.gal].color}">🌌 ${GALAXIES[S.gal].name}</b> · ${mapSel === G.sys ? '<span class="green">📍 Du bist hier</span>' : `🌀 ${r ? r.length - 1 : '?'} Sprünge`}</small>`));
+    side.appendChild(el('div', 'ms-head', `<h2 style="color:${S.star}">⭐ ${S.name}</h2><small class="muted">in <b style="color:${GALAXIES[S.gal].color}">🌌 ${GALAXIES[S.gal].name}</b> · ${mapSel === G.sys ? '<span class="green">📍 Du bist hier</span>' : `🌀 ${r ? r.length - 1 : '?'} Sprünge · Ankunft frühestens Tag ${r ? G.day + r.length - 1 : '?'}`}</small>`));
     // Reiter
     const tabs = el('div', 'ms-tabs');
     for (const [k, lab] of [['sys', 'ℹ System'], ['mis', `📋 Missionen${act.length ? ` <b class="ms-n">${act.length}</b>` : ''}`], ['locs', `🪐 Orte <small>(${locs.length})</small>`]])
@@ -9122,7 +9195,7 @@ const UI = (() => {
       for (const m of act) {
         const on = G.nav && G.nav.mid === m.id; const hp = route(G.sys, m.sys);
         const row = el('div', 'mm-row' + (on ? ' on' : ''));
-        row.appendChild(el('div', 'mm-txt', `${MICON[m.type] || '◆'} <b>${esc(m.title)}</b><br><small class="muted">📍 ${SYSTEMS[m.sys].name}${m.sys === G.sys ? ' (hier)' : hp ? ` · ${hp.length - 1} Sprünge` : ''} · <span class="gold">${fmt(m.reward)} Cr</span>${m.deadline ? ` · ⏳ Tag ${m.deadline}` : ''}</small>`));
+        row.appendChild(el('div', 'mm-txt', `${MICON[m.type] || '◆'} <b>${esc(m.title)}</b><br><small class="muted">📍 ${SYSTEMS[m.sys].name}${m.sys === G.sys ? ' (hier)' : hp ? ` · ${hp.length - 1} Sprünge` : ''} · <span class="gold">${fmt(m.reward)} Cr</span>${m.deadline ? (() => { const di = dlInfo(m); return ` · <span class="dl ${di.cls}" title="${di.tip}">⏳ ${di.short} (${di.state})</span>`; })() : ''}</small>`));
         const bx = el('div', 'mm-btns');
         bx.appendChild(btn(on ? '✔ Aktiv' : '▶ Aktiv', e => { e.stopPropagation(); if (on) { G.nav = null; msg('Mission nicht mehr aktiv – Route gelöscht.'); } else { setMissionNav(m); msg(`🧭 Aktive Mission: ${m.title}`, '#ffd700'); sfx('lock'); } renderMapSide(); }, 'small' + (on ? ' sel' : ' primary')));
         bx.appendChild(btn('✖', e => { e.stopPropagation(); askConfirm('✖ Mission abbrechen', `<b>${esc(m.title)}</b> wirklich abbrechen?`, 'Ja, abbrechen', () => { abandonMission(m); renderMapSide(); }); }, 'small danger', false, 'Mission abbrechen'));
@@ -9146,7 +9219,7 @@ const UI = (() => {
   }
   function drawGalaxy(c, w, h, t) {
     const r = navRoute();
-    const gal = SYSTEMS[mapSel].gal; c.fillStyle = GALAXIES[gal].color; c.globalAlpha = 0.85; c.font = 'bold 18px sans-serif'; c.textAlign = 'left'; c.fillText('🌌 ' + GALAXIES[gal].name, 18, 30); c.globalAlpha = 1;
+    const gal = SYSTEMS[mapSel].gal; c.fillStyle = GALAXIES[gal].color; c.globalAlpha = 0.85; c.font = 'bold 18px sans-serif'; c.textAlign = 'left'; c.fillText('🌌 ' + GALAXIES[gal].name, 18, 30); c.globalAlpha = 1; if (GALAXIES[gal].perk) { c.font = '13px sans-serif'; c.fillStyle = 'rgba(5,10,25,0.75)'; const pw = c.measureText(GALAXIES[gal].perk).width; c.fillRect(14, 38, pw + 12, 22); c.fillStyle = '#ffe9a8'; c.fillText(GALAXIES[gal].perk, 20, 54); }
     for (const [a, b, kind] of LINKS) {
       if (kind === 'hyper') { const inA = SYSTEMS[a].gal === gal, inB = SYSTEMS[b].gal === gal; if (!inA && !inB) continue; const here = inA ? a : b, there = inA ? b : a; const P = mapPt(here); const ex = clamp(P.x + (inA ? 90 : -90), 70, w - 70), ey = clamp(P.y + (inA ? 110 : -110), 70, h - 60);
         c.strokeStyle = `hsl(${(t * 80) % 360},100%,70%)`; c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(P.x, P.y); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
@@ -9158,7 +9231,7 @@ const UI = (() => {
     c.setLineDash([]);
     if (r && r.length > 1) { c.save(); c.strokeStyle = '#ffd700'; c.lineWidth = 3.5; c.setLineDash([14, 10]); c.lineDashOffset = -t * 40; for (let i = 1; i < r.length; i++) { if (SYSTEMS[r[i]].gal !== gal || SYSTEMS[r[i - 1]].gal !== gal) continue; const A = mapPt(r[i - 1]), B = mapPt(r[i]); c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.stroke();
         const ang = Math.atan2(B.y - A.y, B.x - A.x), mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2; c.save(); c.setLineDash([]); c.translate(mx, my); c.rotate(ang); c.fillStyle = '#ffd700'; c.beginPath(); c.moveTo(10, 0); c.lineTo(-6, -8); c.lineTo(-6, 8); c.fill(); c.restore(); }
-      c.restore(); const E = r[r.length - 1]; if (SYSTEMS[E].gal === gal) { const p = mapPt(E); c.fillStyle = '#ffd700'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.fillText(`${G.nav ? '🏁 Ziel' : '📍 ' + (G.waypoint.label || 'Wegpunkt')}${G.nav && G.nav.loc ? ': ' + LOCS[G.nav.loc].name : ''} · ${r.length - 1} Sprung${r.length === 2 ? '' : 'e'}`, p.x, p.y - 38); c.textAlign = 'left'; } }
+      c.restore(); const E = r[r.length - 1]; if (SYSTEMS[E].gal === gal) { const p = mapPt(E); c.fillStyle = '#ffd700'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.fillText(`${G.nav ? '🏁 Ziel' : '📍 ' + (G.waypoint.label || 'Wegpunkt')}${G.nav && G.nav.loc ? ': ' + LOCS[G.nav.loc].name : ''} · ${r.length - 1} ${r.length === 2 ? 'Sprung' : 'Sprünge'}`, p.x, p.y - 38); c.textAlign = 'left'; } }
     if (mapPol) { for (const k in SYSTEMS) { if (SYSTEMS[k].gal !== gal) continue; const own = sysOwner(k); const p = mapPt(k);
         if (own) { const g = c.createRadialGradient(p.x, p.y, 20, p.x, p.y, 95); g.addColorStop(0, FACTIONS[own].color + '40'); g.addColorStop(1, FACTIONS[own].color + '00'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 95, 0, TAU); c.fill(); c.strokeStyle = FACTIONS[own].color; c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.arc(p.x, p.y, 36, 0, TAU); c.stroke(); c.setLineDash([]); if (k === mapSel) { c.fillStyle = FACTIONS[own].color; c.font = '11px sans-serif'; c.textAlign = 'center'; c.fillText(FACTIONS[own].icon + ' ' + FACTIONS[own].name, p.x, p.y + 58); } } }
       for (const [a, b, kind] of LINKS) { if (kind === 'hyper' || SYSTEMS[a].gal !== gal || SYSTEMS[b].gal !== gal) continue; if (atWar(sysOwner(a), sysOwner(b))) { const A = mapPt(a), B = mapPt(b); c.font = '18px sans-serif'; c.textAlign = 'center'; c.fillText('⚔', (A.x + B.x) / 2, (A.y + B.y) / 2 + 6); } }
@@ -9241,7 +9314,7 @@ const UI = (() => {
     if (G.waypoint && G.waypoint.sys === mapSel) { const x = cx + mp(G.waypoint).x * sc, y = cy + mp(G.waypoint).y * sc, pu = 0.5 + 0.5 * Math.sin(t * 4); c.strokeStyle = '#4affff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 10 + pu * 8, 0, TAU); c.stroke(); c.fillStyle = '#4affff'; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 7, y - 14); c.lineTo(x + 7, y - 14); c.closePath(); c.fill(); c.font = 'bold 12px sans-serif'; c.fillText('📍 ' + G.waypoint.label, x, y - 20);
       if (mapSel === G.sys) { c.setLineDash([5, 5]); c.beginPath(); c.moveTo(cx + mp(G.pos).x * sc, cy + mp(G.pos).y * sc); c.lineTo(x, y); c.stroke(); c.setLineDash([]); } }
     c.textAlign = 'right'; c.fillStyle = '#9ab'; c.font = '12px sans-serif'; c.fillText('Klick auf Ort: Route · ins Leere: Wegpunkt · auf Tor: Nachbarsystem', w - 16, 26); c.textAlign = 'left';
-    { const GG = GALAXIES[S.gal]; c.textAlign = 'left'; c.fillStyle = S.star; c.font = 'bold 18px sans-serif'; c.fillText('⭐ ' + S.name, 18, 30); c.font = '12px sans-serif'; c.fillStyle = GG.color; c.fillText(`in 🌌 ${GG.name}`, 18, 48); }
+    { const GG = GALAXIES[S.gal]; c.textAlign = 'left'; c.fillStyle = S.star; c.font = 'bold 18px sans-serif'; c.fillText('⭐ ' + S.name, 18, 30); c.font = '12px sans-serif'; c.fillStyle = GG.color; c.fillText(`in 🌌 ${GG.name}`, 18, 48); if (GG.perk) { c.fillStyle = '#ffe9a8'; c.fillText(GG.perk, 18, 66); } }
   }
   function renderMap() {
     if (!mapOpen) return; const w = mapCv.clientWidth, h = mapCv.clientHeight; if (mapCv.width !== w || mapCv.height !== h) { mapCv.width = w; mapCv.height = h; }
@@ -9338,7 +9411,7 @@ const GUIDE = [
       <li>Klicke ein Schiff an oder drücke <b>R</b> (nächster Feind) bzw. <b>Tab</b> (nächstes Schiff): Das Ziel wird rot eingerahmt, ein Infofenster zeigt Schild und Hülle.</li>
       <li>Dein Schiff dreht sich automatisch zum Ziel und zielt vor (Fadenkreuz vor dem Gegner).</li>
       <li>Mit <b>A/D</b> übernimmst du jederzeit selbst die Richtung.</li>
-      <li><b>💥 Kollisionen:</b> Raumschiffe, Raumstationen und Sprungtore sind fest. Fliegst du dagegen, prallst du ab und nimmst leichten Schaden (je schneller, desto mehr). Planeten kannst du überfliegen. Ein Rempler gegen Polizei oder Händler zählt nicht als Angriff.</li><li>Erst wird der <b>Schild</b> (blau) abgebaut, dann die <b>Hülle</b> (rot). Schilde laden sich von selbst wieder auf. Solange dein Schild hält, blinkt er bei jedem Treffer genau dort auf, wo du getroffen wurdest – so siehst du, woher geschossen wird.</li>
+      <li><b>💥 Kollisionen:</b> Raumschiffe, Raumstationen und Asteroiden sind fest. Fliegst du dagegen, prallst du ab und nimmst leichten Schaden (je schneller, desto mehr). Planeten, Sprungtore und Galaxie-Portale kannst du ohne Kollision durchfliegen. Ein Rempler gegen Polizei oder Händler zählt nicht als Angriff.</li><li>Erst wird der <b>Schild</b> (blau) abgebaut, dann die <b>Hülle</b> (rot). Schilde laden sich von selbst wieder auf. Solange dein Schild hält, blinkt er bei jedem Treffer genau dort auf, wo du getroffen wurdest – so siehst du, woher geschossen wird.</li>
       <li>Triffst du versehentlich die <b>Polizei</b> im Gefecht gegen Piraten, wird das toleriert.</li>
       <li>Zerstörte Schiffe verlieren oft Fracht – der <b>Traktorstrahl</b> holt sie an Bord.</li>
       <li><b>☠ Frachter zum Abwerfen zwingen:</b> Funke einen Frachter an (V) und wähle „Fracht abwerfen lassen“. Die Erfolgschance steht im Knopf. Sie steigt mit Charisma, Kampf und Waffen – vor allem aber, wenn der Frachter <b>beschädigt</b> ist (Schild + Hülle). Fast zerstört = fast sicher. Polizei in der Nähe senkt die Chance. Klappt es nicht, flieht er und ruft die Polizei – dann beschießen und erneut anfunken. Achtung: Das ist Erpressung (Fahndung und Ruf bei der Händlergilde sinken).</li>
@@ -9435,11 +9508,20 @@ const GUIDE = [
       <li><b>🚀 Abfliegen aus der Karte:</b> Bist du gelandet und öffnest die Karte, kannst du direkt starten: „🚀 Abfliegen“ oben, „🚀 Route setzen & abfliegen“ beim gewählten System oder „🚀 Hinfliegen“ bei jedem Ort.</li>
       <li><b>Fraktionsgebiete:</b> Auf der Galaxiekarte leuchtet jedes System in der Farbe seiner Fraktion. ⚔ zwischen zwei Systemen = deren Besitzer sind im Krieg.</li>
     </ul>` },
-  { t: '🌌 Galaxien & Galaxie-Portal', k: 'galaxie galaxien portal hypersprung kernspirale drakon nebel vela draconis neue systeme', h: `
+  { t: '🌌 Galaxien & Galaxie-Portal', k: 'galaxie galaxien portal hypersprung kernspirale drakon nebel vela draconis schleierherz nebelbasar sporenwiege wächterstern wyrmschlund hydra besonderheit neue systeme', h: `
     <ul>
       <li>Das Universum hat <b>mehrere Galaxien</b>, jede mit eigenen Sternensystemen. Alle zusammen siehst du auf der Karte in der Ansicht <b>🌠 Universum</b>.</li>
-      <li><b>🌀 Kernspirale:</b> deine Heimat mit den 8 bekannten Systemen.</li>
-      <li><b>🌌 Drakon-Nebel:</b> neu und gefährlich – <b>Vela Ferne</b> (Forschung, Station Portalwacht, Dschungelwelt Nyx) und <b>Draconis</b> (gesetzlos, Lavawelt Ember, Piratenfestung Drachenhort).</li>
+      <li><b>🌀 Kernspirale:</b> deine Heimat mit den 8 bekannten Systemen. <b>Besonderheit:</b> ⚖ Handelsherz der Galaxis – alle Waren verkaufst du hier 3 % teurer.</li>
+      <li><b>🌌 Drakon-Nebel:</b> 8 Systeme, neu und gefährlich. <b>Besonderheit:</b> ✨ Wilde Grenze – Asteroiden enthalten 50 % öfter Edelkristalle, und jedes neu entdeckte System bringt doppelte Erfahrung.
+        <ul><li><b>Vela Ferne</b> – Forschung, Orden (Portalwacht, Dschungelwelt Nyx). Hier kommst du an.</li>
+        <li><b>Draconis</b> – gesetzlos (Lavawelt Ember, Piratenfestung Drachenhort).</li>
+        <li><b>Schleierherz</b> – Forschung, Orden (Eiswelt Lumen, Archiv des Ordens), reiches Kristallfeld.</li>
+        <li><b>Nebelbasar</b> – Luxus, Händlergilde (Sternbasar, Stadtwelt Opalis).</li>
+        <li><b>Sporenwiege</b> – Agrar, Grenzlandbund, Anarchie (Pilzwelt Myzelia, Erntering).</li>
+        <li><b>Wächterstern</b> – Industrie, Föderation, strenges Gesetz (Bastion Nova mit Top-Werft, Ferrox).</li>
+        <li><b>Wyrmschlund</b> – Bergbau, Helion-Konzern (Kolossa, Bohrturm Omega), großes Erzfeld.</li>
+        <li><b>Hydra-Kluft</b> – Piratenrevier, Anarchie (Schwarzer Hafen, Splitterwelt).</li></ul></li>
+      <li>Die <b>Besonderheit</b> jeder Galaxie steht auf der Karte oben unter dem Galaxienamen.</li>
       <li><b>So kommst du hin:</b> Im System <b>Grenzland</b> steht ein riesiges <b>Galaxie-Portal</b>: Segmentring mit vier Pylonen, Lauflichtern und wirbelndem Ereignishorizont. Je näher du kommst, desto mehr Lauflichter leuchten (Ladezustand). Hinfliegen, <b>Leertaste</b> oder <b>J</b> → Galaxiesprung mit eigener Animation.</li>
       <li>Der erste Besuch einer neuen Galaxie bringt <b>+100 Erfahrung</b>.</li>
       <li>Die Routenplanung funktioniert über Galaxien hinweg – einfach ein Ziel auf der Karte wählen.</li>
@@ -9479,7 +9561,7 @@ const GUIDE = [
       <li>📦 <b>Fracht</b>, 🕶 <b>Schmuggel</b>, ⛏ <b>Bergbau</b>, 🧳 <b>Passagiere</b>, 🎩 <b>VIP</b>, 💀 <b>Kopfgeld</b>, 🎯 <b>Piratenjagd</b>, ☠ <b>Überfall</b> (nur bei Piraten).</li>
       <li>⚡ <b>Eilkurier:</b> ein kleines Paket ohne Laderaum. Die Frist reicht nur für den direkten Weg – dafür gibt es einen hohen Eilzuschlag.</li>
       <li>🛡 <b>Eskorte:</b> Im Zielsystem meldet sich ein Konvoi (türkis, auf Minimap markiert). Er fliegt zu seinem Ziel, unterwegs greifen zwei Piratenwellen an. Fällst du weit zurück, wartet er. Wird er zerstört, ist der Auftrag gescheitert.</li>
-      <li>🆘 <b>Rettung:</b> Flieg zu den blinkenden Rettungskapseln, halte langsam daneben an (grüner Kreis füllt sich) und bring die Überlebenden zum Auftraggeber. Du brauchst freie Passagierplätze. Bei schweren Einsätzen lauern Plünderer.</li>
+      <li>🆘 <b>Rettung:</b> Flieg zu den blinkenden Rettungskapseln, halte langsam daneben an (grüner Kreis füllt sich) und bring die Überlebenden zurück zum Auftraggeber. In den Details siehst du getrennt <b>🆘 Bergung</b> (wo die Kapseln treiben) und <b>🏁 Abgabe</b> (nur dort wird der Auftrag abgeschlossen). Die Frist zählt Bergung und Rückflug zusammen. Du brauchst freie Passagierplätze. Bei schweren Einsätzen lauern Plünderer.</li>
     </ul>
     <p><b>🔗 Auftragsketten</b></p>
     <ul><li>Erledigst du einen Auftrag mit 4–5 ★, bietet der Auftraggeber oft einen <b>Folgeauftrag</b> an. Er steht 3 Tage lang im Auftragsbrett <b>jeder</b> Station.</li><li>Bis zu 5 Stufen, jede Stufe zahlt <b>25 % mehr</b>.</li></ul>
@@ -9799,7 +9881,8 @@ const GUIDE = [
     </ul>` },
   { t: 'ℹ Version & Änderungen', k: 'version update änderungen neu changelog copyright', h: `
     <p><b>Open Starways</b> (früher „Kris Space Adventure“) · © 2026 Krzysztof Przybycin. Die aktuelle Version steht im Hauptmenü, im Pausemenü und auf Stationen unter ⚙ Menü.</p>
-    <p>Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
+    <p>Im Hauptmenü begrüßen dich ein blauer Abfangjäger und ein Zerstörer vor dem Planeten.</p><p>Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
+  { t: '📅 Zeit, Tage & Fristen', k: 'tag tage zeit frist fristen deadline sprung sprünge puffer kalender datum', h: `<ul><li><b>Spielzeit:</b> Oben links und unten im Stationsmenü steht der aktuelle Tag (📅 Tag X).</li><li><b>Was kostet Zeit?</b> Jeder <b>Sprung durch ein Tor = 1 Tag</b>. Fliegen im System, Landen, Handeln und Kämpfen kosten <b>keine</b> Zeit.</li><li><b>Ausnahmen:</b> Untertauchen (3 Tage), Gemeinnützige Arbeit (2 Tage) und die Versicherung nach einem Abschuss (1 Tag).</li><li><b>Frist bei Aufträgen:</b> „⏳ noch 4 Tage“ heißt: Du musst das Ziel bis einschließlich Tag (heute + 4) erreichen, sonst scheitert der Auftrag.</li><li><b>Puffer:</b> Tage übrig minus Sprünge bis zum Ziel. Die Farbe zeigt es dir: <span class="dl green">✅ genug Zeit</span>, <span class="dl warn">⚠ knapp</span>, <span class="dl red">❌ nicht mehr zu schaffen</span>.</li><li>Fährst du mit der Maus über eine Frist, siehst du den genauen Tag und die nötigen Sprünge.</li><li><b>Karte:</b> Bei einer Route steht, an welchem Tag du frühestens ankommst.</li><li><b>Nach jedem Sprung</b> warnt dich das Spiel, wenn eine Frist knapp wird oder nicht mehr zu schaffen ist.</li><li>Auch Waren mit Frische (⏳ frisch) und Sonderangebote in der Werft richten sich nach den Tagen.</li></ul>` },
   { t: '💾 Speichern & Laden', k: 'speichern laden autosave datei export import spielstand', h: `<ul><li>Bei jeder Landung auf einem Planeten oder einer Station wird automatisch gespeichert (Autosave). Unten im Stationsmenü steht dann „💾 Automatisch gespeichert“.</li><li><b>💾 Autosave erzwingen</b> überschreibt sofort deinen Spielstand (es gibt genau einen Autosave pro Browser). Ein kurzer Hinweis bestätigt das. Über <b>🗂 Speicherplätze 1–3</b> kannst du zusätzlich feste Plätze nutzen. Mit <b>🗑 Löschen</b> (beim Speichern und Laden) entfernst du einen Platz wieder – nach einer Sicherheitsabfrage.</li><li>Fährst du mit der Maus über einen Knopf, erscheint ein kurzer Hinweis, was er macht.</li><li>Die Knöpfe sind in drei Gruppen geordnet: <b>⚡ Autosave</b>, <b>🗂 Speicherplätze im Browser</b> und <b>📁 Datei auf deinem Rechner</b>.</li><li>„Als Datei speichern“ legt den Spielstand auf deinem Rechner ab – „Datei laden“ holt ihn zurück.</li></ul>` },
 ];
 // ---------- Schiffs-Chronik: alle Schiffe mit Bild und Werten (ohne Preis und Fundort) ----------
@@ -9837,6 +9920,13 @@ function renderTitleBg(dt) {
   const g = ctx.createRadialGradient(w * 0.7, h * 0.3, 0, w * 0.7, h * 0.3, w * 0.7); g.addColorStop(0, 'rgba(120,60,200,0.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   for (const s of TITLE_STARS) { s.z -= dt * 0.08; if (s.z <= 0.01) { s.z = 1; s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; } const x = w / 2 + s.x / s.z * w * 0.3, y = h / 2 + s.y / s.z * h * 0.3; ctx.fillStyle = `rgba(255,255,255,${1 - s.z})`; ctx.fillRect(x, y, 2 * (1 - s.z) + 0.5, 2 * (1 - s.z) + 0.5); }
   const sp = planetSprite('title', 'ocean', 160); ctx.drawImage(sp, w * 0.78 - sp.width / 2, h * 0.75 - sp.height / 2);
+  // Zwei Schiffe rahmen das Menü ein: Jäger links (mit Triebwerksstrahl), Zerstörer rechts
+  const t = titleT, lx = w * 0.14, ly = h * 0.55 + Math.sin(t * 0.8) * 8, la = -Math.PI / 2 + 0.25;
+  const ex = lx - Math.cos(la) * 30, ey = ly - Math.sin(la) * 30, tx = ex - Math.cos(la) * 160, ty = ey - Math.sin(la) * 160;
+  const gr = ctx.createLinearGradient(ex, ey, tx, ty); gr.addColorStop(0, 'rgba(90,200,255,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.strokeStyle = gr; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(tx, ty); ctx.stroke();
+  drawShip2D(ctx, 'habicht', '#4a8cff', lx, ly, la, 2.8, 1);
+  drawShip2D(ctx, 'valkyrie', '#7a86a0', w * 0.86, h * 0.30 + Math.sin(t * 0.8 + 1) * 8, -Math.PI / 2 - 0.2, 1.7, 1);
 }
 function resize() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
 window.addEventListener('load', () => {
