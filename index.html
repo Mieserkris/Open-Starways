@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Open Starways – Weltraum-Abenteuer im Browser</title>
+<meta name="description" content="Open Starways: ein offenes Weltraum-Abenteuer im Browser. Fliegen, handeln, Aufträge erfüllen und die Galaxie erkunden.">
+<link rel="icon" href="bilder/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+<style>
+/* ---------- Passwort-Sperre ---------- */
+#sperre{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(ellipse at 50% 30%,#0b1a33 0%,#03050d 70%)}
+#sperre.weg{display:none}
+.sperre-box{width:100%;max-width:520px;text-align:center}
+.sperre-box img{width:100%;max-width:520px;filter:drop-shadow(0 0 30px #4ad8ff40)}
+.sperre-karte{background:#0a1426e6;border:1px solid var(--line);border-radius:14px;padding:24px 26px;margin-top:6px;box-shadow:0 10px 50px #000a}
+.sperre-karte h1{font-size:21px;margin:0 0 4px;color:var(--text)}
+.sperre-karte p{margin:0 0 16px;color:var(--muted);font-size:15px}
+.pw-zeile{display:flex;gap:8px}
+.pw-feld{flex:1;position:relative}
+.pw-feld input{width:100%;background:#050d1b;color:#fff;border:1px solid #3a7ab0;border-radius:9px;padding:13px 46px 13px 14px;font-size:17px;font-family:inherit;outline:none}
+.pw-feld input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #4ad8ff33}
+.auge{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:6px}
+.pw-zeile .btn{padding:12px 20px;font-size:17px}
+#pw-fehler{min-height:24px;margin-top:10px;color:var(--red);font-size:15px}
+.wackeln{animation:wackeln .35s}
+@keyframes wackeln{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.sperre-links{margin-top:16px;font-size:14px}
+.sperre-links a{color:var(--muted);margin:0 8px}
+
+/* ---------- Kopfbereich ---------- */
+.held{text-align:center;padding:30px 0 40px}
+.held img.logo{width:100%;max-width:760px;filter:drop-shadow(0 0 30px #4ad8ff30)}
+.held .slogan{font-size:22px;color:#bfe6ff;margin:-4px auto 26px;max-width:700px}
+.held .hinweis{color:var(--muted);font-size:15px;margin-top:14px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 30px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 14px;font-size:14px;color:#bcd}
+
+/* ---------- Abschnitte ---------- */
+section{padding:34px 0}
+section h2{font-size:30px;margin:0 0 6px;text-align:center}
+section .unter{text-align:center;color:var(--muted);margin:0 auto 28px;max-width:700px}
+.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.karte{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:20px}
+.karte .ic{font-size:30px}
+.karte h3{margin:6px 0 4px;color:var(--cyan);font-size:19px}
+.karte p{margin:0;color:#c3d4e6;font-size:15.5px}
+
+/* Bildergalerie */
+.galerie{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.galerie figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in;transition:transform .15s,border-color .15s}
+.galerie figure:hover{transform:translateY(-3px);border-color:var(--cyan)}
+.galerie img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;display:block}
+.galerie figcaption{padding:10px 14px;font-size:15px;color:#c3d4e6}
+.galerie figcaption b{color:var(--text)}
+#gross{position:fixed;inset:0;z-index:40;background:#000d;display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+#gross.an{display:flex}
+#gross img{max-width:96vw;max-height:88vh;border-radius:10px;border:1px solid var(--line)}
+#gross p{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#cde}
+
+/* Schritte */
+.schritte{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;counter-reset:s}
+.schritt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 18px 64px;position:relative}
+.schritt::before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:18px;width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(var(--cyan),var(--violet));color:#021;font-weight:800;display:flex;align-items:center;justify-content:center}
+.schritt b{display:block;margin-bottom:2px}
+.schritt span{color:#c3d4e6;font-size:15.5px}
+.start-unten{text-align:center;margin-top:34px}
+kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-radius:5px;padding:0 6px;font-size:14px;font-family:inherit}
+</style>
+</head>
+<body>
+
+<!-- ======================= PASSWORT-SPERRE ======================= -->
+<div id="sperre">
+  <div class="sperre-box">
+    <img src="bilder/logo.svg" alt="Open Starways">
+    <div class="sperre-karte" id="karte">
+      <h1>🔒 Zugang nur für Eingeladene</h1>
+      <p>Bitte gib das Passwort ein, das du bekommen hast.</p>
+      <form id="pw-form" autocomplete="off">
+        <div class="pw-zeile">
+          <div class="pw-feld">
+            <input id="pw" type="password" placeholder="Passwort" aria-label="Passwort" autofocus>
+            <button type="button" class="auge" id="auge" title="Passwort anzeigen" aria-label="Passwort anzeigen">👁</button>
+          </div>
+          <button class="btn" type="submit">Weiter ▶</button>
+        </div>
+        <div id="pw-fehler" role="alert"></div>
+      </form>
+    </div>
+    <div class="sperre-links"><a href="impressum.html">Impressum</a>·<a href="datenschutz.html">Datenschutz</a></div>
+  </div>
+</div>
+
+<!-- ======================= HOMEPAGE ======================= -->
+<main id="inhalt" hidden>
+  <div class="wrap">
+    <header class="held">
+      <img class="logo" src="bilder/logo.svg" alt="Open Starways">
+      <p class="slogan">Dein eigenes Weltraum-Abenteuer, direkt im Browser. Fliege, handle, kämpfe und schreib deine eigene Geschichte zwischen den Sternen.</p>
+      <div class="chips">
+        <span class="chip">🚀 Offene Spielwelt</span><span class="chip">🌌 Mehrere Galaxien</span><span class="chip">🛸 Über 100 Schiffe</span>
+        <span class="chip">💾 Speichert automatisch im Browser</span><span class="chip">🆓 Kostenlos, ohne Anmeldung</span>
+      </div>
+      <button class="btn spiel-start" type="button">▶ Spiel starten</button>
+      <div class="hinweis">Am besten am PC oder Laptop mit Tastatur spielen.</div>
+    </header>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Was ist Open Starways?</h2>
+      <p class="unter">Ein offenes Weltraumspiel ohne festen Weg. Du erstellst deinen Piloten, bekommst ein kleines Schiff und entscheidest selbst, ob du Händler, Kopfgeldjäger, Bergarbeiter oder Schmuggler wirst.</p>
+      <div class="raster">
+        <div class="karte"><div class="ic">🧑‍🚀</div><h3>Eigener Pilot</h3><p>Gesicht, Frisur, Kleidung, Herkunft und Fähigkeiten: Gestalte deinen Charakter genau so, wie du willst.</p></div>
+        <div class="karte"><div class="ic">🛸</div><h3>Selbst fliegen</h3><p>Steuere dein Schiff durch Sonnensysteme, docke von Hand an Stationen an oder lass den Autopiloten ran.</p></div>
+        <div class="karte"><div class="ic">📦</div><h3>Handeln</h3><p>Kaufe günstig, verkaufe teuer. Lokale Spezialitäten, verderbliche Ware und gefährliche Schmuggelgüter.</p></div>
+        <div class="karte"><div class="ic">📜</div><h3>Aufträge</h3><p>Fracht, Passagiere, Eskorten, Rettungen, Eilkuriere und Kopfgeldjagd auf die meistgesuchten Verbrecher.</p></div>
+        <div class="karte"><div class="ic">🏛️</div><h3>Fraktionen</h3><p>Föderation, Händlergilde, die Piraten der Roten Klinge und weitere Mächte. Dein Ruf entscheidet, wo du landen darfst und wer dich jagt.</p></div>
+        <div class="karte"><div class="ic">⛏️</div><h3>Bergbau</h3><p>Baue Rohstoffe in Asteroidenfeldern ab und verkaufe sie dort, wo sie am meisten wert sind.</p></div>
+        <div class="karte"><div class="ic">🚨</div><h3>Polizei &amp; Schmuggel</h3><p>Die Hafenpolizei scannt dein Schiff. Mit Schmuggelware an Bord wird jedes Andocken spannend.</p></div>
+        <div class="karte"><div class="ic">🗺️</div><h3>Riesige Karte</h3><p>Galaxien, Systeme, Planeten und Monde. Plane Routen über mehrere Sprünge und durch Portale.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Bilder aus dem Spiel</h2>
+      <p class="unter">Klick auf ein Bild, um es groß anzusehen.</p>
+      <div class="galerie">
+        <figure><img src="bilder/polizeiscan.png" alt="Andocken während eines Polizeiscans" loading="lazy"><figcaption><b>Andocken unter Beobachtung</b> – der Polizeiscan läuft, Schmuggelware an Bord.</figcaption></figure>
+        <figure><img src="bilder/pilotenerstellung.png" alt="Pilotenerstellung" loading="lazy"><figcaption><b>Pilotenerstellung</b> – gestalte deinen eigenen Charakter.</figcaption></figure>
+        <figure><img src="bilder/karte-route-galaxie.png" alt="Galaxiekarte mit Route" loading="lazy"><figcaption><b>Galaxiekarte</b> – Routen planen über mehrere Systeme.</figcaption></figure>
+        <figure><img src="bilder/alle-schiffe-designs.png" alt="Übersicht aller Schiffe" loading="lazy"><figcaption><b>Die Flotte</b> – vom kleinen Kurier bis zum Schlachtschiff.</figcaption></figure>
+        <figure><img src="bilder/schiff-datenblatt.png" alt="Schiffsdatenblatt und Vergleich" loading="lazy"><figcaption><b>Schiffe vergleichen</b> – Werte prüfen, bevor du kaufst.</figcaption></figure>
+        <figure><img src="bilder/fraktionsakte.png" alt="Fraktionsakte der Föderation" loading="lazy"><figcaption><b>Fraktionen</b> – jede mit eigener Geschichte und eigenen Zielen.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>So geht's los</h2>
+      <p class="unter">Keine Installation, kein Konto. Nur ein aktueller Browser.</p>
+      <div class="schritte">
+        <div class="schritt"><b>Spiel starten</b><span>Auf „Spiel starten“ klicken. Das Spiel lädt kurz (ca. 2 MB).</span></div>
+        <div class="schritt"><b>Pilot erstellen</b><span>Charakter gestalten und „Abenteuer beginnen“ drücken.</span></div>
+        <div class="schritt"><b>Losfliegen</b><span>Steuerung mit <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, die Tastenbelegung lässt sich im Spiel ändern.</span></div>
+        <div class="schritt"><b>Weiterspielen</b><span>Dein Spielstand bleibt in diesem Browser auf diesem Gerät gespeichert.</span></div>
+      </div>
+      <div class="start-unten"><button class="btn spiel-start" type="button">▶ Spiel starten</button></div>
+    </div>
+  </section>
+</main>
+
+<div id="gross"><img alt=""><p></p></div>
+
+<footer>
+  <div class="wrap">
+    <div>© <span id="jahr"></span> Open Starways · ein privates Hobbyprojekt</div>
+    <div><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutzerklärung</a></div>
+  </div>
+</footer>
+
+<script src="einstellungen.js"></script>
+<script src="sha256.js"></script>
+<script>
+(function () {
+  const SCHLUESSEL = 'os_freigabe';           // nur für diese Browser-Sitzung (sessionStorage)
+  const sperre = document.getElementById('sperre');
+  const inhalt = document.getElementById('inhalt');
+  const feld = document.getElementById('pw');
+  const fehler = document.getElementById('pw-fehler');
+  const karte = document.getElementById('karte');
+  document.getElementById('jahr').textContent = new Date().getFullYear();
+
+  function freischalten(datei) {
+    sperre.classList.add('weg');
+    inhalt.hidden = false;
+    document.querySelectorAll('.spiel-start').forEach(b => b.onclick = () => { location.href = 'spiel/' + datei + '.html'; });
+  }
+
+  // Schon in dieser Sitzung freigeschaltet?
+  let gespeichert = null;
+  try { gespeichert = sessionStorage.getItem(SCHLUESSEL); } catch (e) {}
+  if (gespeichert && /^[0-9a-f]{20}$/.test(gespeichert)) freischalten(gespeichert);
+
+  document.getElementById('auge').onclick = () => { feld.type = feld.type === 'password' ? 'text' : 'password'; feld.focus(); };
+
+  document.getElementById('pw-form').onsubmit = (ev) => {
+    ev.preventDefault();
+    const pw = feld.value;
+    if (pruefwertVon(pw) === PASSWORT_PRUEFWERT) {
+      const datei = spielDateiVon(pw);
+      try { sessionStorage.setItem(SCHLUESSEL, datei); } catch (e) {}
+      feld.value = '';
+      freischalten(datei);
+      window.scrollTo(0, 0);
+    } else {
+      fehler.textContent = pw ? 'Das Passwort stimmt leider nicht. Achte auf Groß- und Kleinschreibung.' : 'Bitte gib zuerst ein Passwort ein.';
+      karte.classList.remove('wackeln'); void karte.offsetWidth; karte.classList.add('wackeln');
+      feld.select();
+    }
+  };
+
+  // Bilder groß anzeigen
+  const gross = document.getElementById('gross');
+  document.querySelectorAll('.galerie figure').forEach(f => f.onclick = () => {
+    gross.querySelector('img').src = f.querySelector('img').src;
+    gross.querySelector('p').textContent = f.querySelector('figcaption').textContent;
+    gross.classList.add('an');
+  });
+  gross.onclick = () => gross.classList.remove('an');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') gross.classList.remove('an'); });
+})();
+</script>
+</body>
+</html>
