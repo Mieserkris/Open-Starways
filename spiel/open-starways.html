@@ -100,6 +100,17 @@ small{opacity:.8}
 .ta-hud div{opacity:0;animation:taHud .3s forwards}
 .ta-hud div:last-child{font-size:13px;color:#fff;text-shadow:0 0 8px var(--acc)}
 @keyframes taHud{from{opacity:0;transform:translateX(-10px)}to{opacity:.95;transform:none}}
+.wipe-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wipe-row{display:flex;align-items:center;gap:10px;padding:6px 10px;margin:3px 0;border-radius:8px;background:rgba(255,255,255,.04);cursor:pointer}
+.wipe-row:hover{background:rgba(255,255,255,.08)}
+.wipe-row.empty{opacity:.45;cursor:default}
+.wipe-row input{width:18px;height:18px;accent-color:#e04a4a}
+.wipe-info{margin-top:10px;padding:8px 12px;border-radius:8px;background:rgba(200,60,60,.08);border:1px solid rgba(220,90,90,.3);font-size:13px}
+.wipe-info ul,.wipe-box ul{margin:4px 0 4px 18px}
+.wipe-input{width:100%;box-sizing:border-box;margin-top:6px;padding:9px 12px;font-size:16px;border-radius:8px;border:1px solid #c04a4a;background:#140a0c;color:#fff;outline:none}
+.wipe-input:focus{border-color:#ff6a6a;box-shadow:0 0 10px rgba(255,90,90,.35)}
+.wipe-input.bad{animation:wipeShake .35s}
+@keyframes wipeShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .jukebox{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;padding:6px 12px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);font-size:13px;color:#cfe8ff}
 .tm-tabs{display:flex;gap:6px;margin-bottom:10px;border-bottom:1px solid #2a4a6a}
 .tm-tabs button.tm-tab{border-radius:8px 8px 0 0;opacity:.7}
@@ -683,7 +694,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.55.1';
+const GAME_VERSION = '0.55.2';
 // Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
 const GAME_CHANNEL = 'L';
 function verLabel() { return `v${GAME_VERSION}${GAME_CHANNEL === 'B' ? ' Beta' : ''}`; }
@@ -1695,6 +1706,9 @@ function logoSVG(w = 760) {
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.55.2', t: 'Spieldaten im Browser löschen', g: [
+    ['Neue Inhalte', ['Im Fenster „Spiel laden“ lassen sich Spielstände und Einstellungen zum Anhaken aus dem Browser löschen – auf Wunsch alles, sodass vom Spiel nichts zurückbleibt.', 'Vor dem Löschen steht genau, was danach weg ist. Zur Sicherheit muss man „Löschen“ eintippen und mit OK bestätigen.']],
+  ] },
   { v: '0.55.1', t: 'Skillbaum besser lesbar', g: [
     ['Verbessert', ['Titelbild und Pausenmenü zeigen an, ob du eine Beta-Version spielst.']],
     ['Fehler behoben', ['Die Kopfzeile des Skillbaums (EP-Anzeige und Erklärtext) war zu dunkel und ist jetzt gut lesbar.']],
@@ -8089,7 +8103,58 @@ const UI = (() => {
       if (i && s !== 'auto') row.appendChild(btn('🗑 Löschen', () => askConfirm('🗑 Speicherplatz löschen', `Spielstand auf <b>Platz ${s}</b> (${esc(i.name)}, Tag ${i.day}) wirklich löschen? Das kann nicht rückgängig gemacht werden.`, '🗑 Endgültig löschen', () => { try { localStorage.removeItem(SAVE_KEY + s); } catch (e) { } sfx('click'); toast(`🗑 Platz ${s} gelöscht.`); showLoad(); }, showLoad), 'small danger'));
       list.appendChild(row);
     }
-    modal({ title: 'Spiel laden', text: list, choices: [{ t: '📁 Aus Datei laden', fx: () => { closeModal(); importSave(); } }, { t: 'Abbrechen', fx: closeModal }] });
+    modal({ title: 'Spiel laden', text: list, choices: [{ t: '📁 Aus Datei laden', fx: () => { closeModal(); importSave(); } }, { t: '🗑 Spieldaten im Browser löschen', cls: 'danger', fx: showWipe, title: 'Spielstände und Einstellungen zum Anhaken auswählen und endgültig aus dem Browser löschen' }, { t: 'Abbrechen', fx: closeModal }] });
+  }
+  // ---------- Browser-Daten des Spiels löschen (zum Anhaken, Bestätigung durch Eintippen) ----------
+  function ksaKeysInBrowser() { const ks = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('ksa_')) ks.push(k); } } catch (e) { } return ks; }
+  const WIPE_SET = [
+    { id: 'keys', t: '⌨ Tastenbelegung', gone: 'deine eigene Tastenbelegung (danach gelten wieder die Standardtasten)', keys: ['ksa_keys'] },
+    { id: 'audio', t: '🔊 Ton & Musik', gone: 'Ton an/aus, Musik an/aus und Lautstärken', keys: ['ksa_sound', 'ksa_music', 'ksa_vol_music', 'ksa_vol_sfx'] },
+    { id: 'view', t: '🖥 Anzeige & Steuerung', gone: 'Radargröße, Reiter-Animationen an/aus und manuelles Andocken an/aus', keys: ['ksa_radar', 'ksa_tabanim', 'ksa_manualdock'] },
+    { id: 'tractor', t: '🧲 Traktorstrahl-Auswahl', gone: 'deine gemerkte Traktorstrahl-Auswahl für neue Spiele', keys: ['ksa_tractor'] },
+    { id: 'pn', t: '📝 Patchnotes-Merker', gone: 'welche Version du zuletzt gesehen hast (die Neuigkeiten erscheinen wieder)', keys: ['ksa_pn_seen', 'ksa_pn_popup'] },
+  ];
+  function showWipe() {
+    const box = el('div', 'wipe-list'); const items = [];
+    const add = (t, sub, keys, gone, isSave) => { const has = keys.some(k => { try { return localStorage.getItem(k) != null; } catch (e) { return false; } }); const row = el('label', 'wipe-row' + (has ? '' : ' empty')); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.disabled = !has; row.appendChild(cb); row.appendChild(el('span', '', `<b>${t}</b>${sub ? ` <small>${sub}</small>` : ''}${has ? '' : ' <small class="muted">(nichts gespeichert)</small>'}`)); box.appendChild(row); items.push({ cb, keys, gone, isSave, has }); cb.addEventListener('change', upd); };
+    box.appendChild(el('div', 'mc-hdr', '💾 Spielstände'));
+    for (const s of ['auto', 1, 2, 3]) { const i = slotInfo(s); const lbl = s === 'auto' ? 'Autosave' : 'Platz ' + s; add(`🗑 ${lbl}`, i ? `– ${esc(i.name)}, Tag ${i.day}` : '', [SAVE_KEY + s], `der Spielstand „${lbl}“${i ? ` (${esc(i.name)}, Tag ${i.day})` : ''}`, true); }
+    box.appendChild(el('div', 'mc-hdr', '⚙ Einstellungen'));
+    for (const w of WIPE_SET) add(w.t, '', w.keys, w.gone, false);
+    const known = new Set(items.flatMap(it => it.keys)); const other = ksaKeysInBrowser().filter(k => !known.has(k));
+    if (other.length) add('🧹 Sonstige Spieldaten', `(${other.length})`, other, 'sonstige gespeicherte Daten des Spiels', false);
+    const allBtn = btn('☑ Alles auswählen', () => { const all = items.filter(i => i.has).every(i => i.cb.checked); items.forEach(i => { if (i.has) i.cb.checked = !all; }); upd(); }, 'small', false, 'Alles an- oder abhaken – damit entfernst du alle Spuren des Spiels aus dem Browser');
+    const top = el('div', 'wipe-top'); top.appendChild(el('p', '', 'Hake an, was aus diesem Browser gelöscht werden soll:')); top.appendChild(allBtn); box.prepend(top);
+    const info = el('div', 'wipe-info'); box.appendChild(info);
+    function upd() { const sel = items.filter(i => i.cb.checked); const all = items.filter(i => i.has).length > 0 && items.filter(i => i.has).every(i => i.cb.checked); allBtn.innerHTML = all ? '☐ Nichts auswählen' : '☑ Alles auswählen';
+      info.innerHTML = sel.length ? `<b>Danach ist weg:</b><ul>${sel.map(i => `<li>${i.gone}</li>`).join('')}</ul>${all ? '<p class="green"><small>✔ Alles ausgewählt: Danach bleibt vom Spiel nichts mehr in deinem Browser zurück.</small></p>' : ''}` : '<p class="muted"><small>Noch nichts ausgewählt. Tipp: Sichere wichtige Spielstände vorher mit „⬇ Als Datei speichern“.</small></p>';
+      const nb = modalEl.querySelector('.modal-choices button'); if (nb) nb.disabled = !sel.length; }
+    modal({ title: '🗑 Spieldaten im Browser löschen', text: box, wide: true, choices: [{ t: '➡ Weiter', cls: 'danger', fx: () => { const sel = items.filter(i => i.cb.checked); if (!sel.length) return; const all = items.filter(i => i.has).every(i => i.cb.checked); wipeConfirm(sel, all); } }, { t: '↩ Zurück', fx: showLoad }] });
+    upd();
+  }
+  function wipeConfirm(sel, all) {
+    const box = el('div', 'wipe-box'); const saves = sel.filter(i => i.isSave).length;
+    box.innerHTML = `<p class="red"><b>⚠ Achtung:</b> Folgendes wird gelöscht:</p><ul>${sel.map(i => `<li>${i.gone}</li>`).join('')}</ul>${saves ? `<p class="red"><b>${saves > 1 ? 'Diese Spielstände gehen' : 'Der Spielstand geht'} dadurch für immer verloren</b> und ${saves > 1 ? 'können' : 'kann'} nicht wiederhergestellt werden.</p>` : '<p class="red">Das kann nicht rückgängig gemacht werden.</p>'}${mode !== 'title' && sel.some(i => !i.isSave) ? '<p class="red"><small>Das laufende Spiel wird dabei beendet – nicht gespeicherter Fortschritt geht verloren.</small></p>' : ''}<p>Tippe zur Bestätigung das Wort <b>Löschen</b> ein und drücke auf <b>OK</b>.</p>`;
+    const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'wipe-input'; inp.placeholder = 'Löschen'; inp.autocomplete = 'off'; box.appendChild(inp);
+    const valid = () => inp.value.trim().toLowerCase() === 'löschen';
+    const doIt = () => {
+      if (!valid()) { inp.classList.add('bad'); setTimeout(() => inp.classList.remove('bad'), 400); return; }
+      for (const it of sel) for (const k of it.keys) { try { localStorage.removeItem(k); } catch (e) { } }
+      if (all) for (const k of ksaKeysInBrowser()) { try { localStorage.removeItem(k); } catch (e) { } }
+      sfx('click'); closeModal();
+      if (sel.some(i => !i.isSave)) return wipedScreen(all);
+      toast(saves > 1 ? `🗑 ${saves} Spielstände gelöscht.` : '🗑 Spielstand gelöscht.'); if (mode === 'title') showTitle(); else showLoad();
+    };
+    modal({ title: '⚠ Endgültig löschen?', text: box, choices: [{ t: 'OK', cls: 'danger', fx: doIt, title: 'Erst „Löschen“ eintippen' }, { t: 'Abbrechen', fx: showWipe }] });
+    const okBtn = modalEl.querySelector('.modal-choices button'); const u = () => { okBtn.disabled = !valid(); }; u();
+    inp.addEventListener('input', u); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doIt(); } e.stopPropagation(); });
+    setTimeout(() => inp.focus(), 50);
+  }
+  // Nach dem Löschen von Einstellungen: Abschlussbild, damit das Spiel nichts sofort wieder anlegt
+  function wipedScreen(all) {
+    closeAll(); mode = 'title'; const d = el('div', 'title-screen quit-screen');
+    d.innerHTML = `<div class="title-logo">${logoSVG(Math.min(480, window.innerWidth - 40))}</div><h2>🧹 Daten gelöscht</h2><p>${all ? 'Alle Daten von Open Starways wurden aus diesem Browser entfernt. Es bleibt nichts zurück, solange du das Spiel nicht erneut startest.' : 'Die ausgewählten Daten wurden aus diesem Browser entfernt.'}</p><p class="muted">Du kannst diesen Tab jetzt schließen (Strg+W).</p>`;
+    const m = el('div', 'menu'); m.appendChild(btn('↩ Zurück zum Hauptmenü', () => showTitle(), 'big primary', false, 'Startet das Spiel neu – dabei werden wieder Standard-Einstellungen angelegt')); d.appendChild(m); root.appendChild(d);
   }
   // Schneller Maus-Hinweis für Knöpfe mit Beschreibung (ersetzt den langsamen Browser-Tooltip)
   if (!window._tipInit) { window._tipInit = true; let tip = null, cur = null;
@@ -10709,7 +10774,7 @@ const GUIDE = [
   { t: '⏻ Spiel beenden', k: 'beenden schließen quit exit speichern und beenden tab browser', h: `<ul><li><b>Hauptmenü:</b> Knopf <b>⏻ Spiel beenden</b> oben rechts.</li><li><b>Im Spiel:</b> <b>💾 Speichern und beenden</b> im Pausemenü (Esc) und auf Stationen unter ⚙ Menü. Es wird automatisch gespeichert (Autosave), dann beendet sich das Spiel.</li><li>Viele Browser erlauben einer Seite nicht, ihren eigenen Tab zu schließen. Dann erscheint der Bildschirm <b>„Spiel beendet“</b> – schließ den Tab einfach mit <b>Strg + W</b> (Mac: <b>Cmd + W</b>) oder dem ✕ am Tab.</li></ul>` },
   { t: '🌫 Galaktische Nebel', k: 'nebel galaktisch polizei abhängen flucht verstecken sensoren scan wolke', h: `<ul><li>In manchen Systemen bilden sich zufällig <b>galaktische Nebel</b> – bunte, leuchtende Wolken. Bei jedem Besuch können sie woanders liegen (oder fehlen).</li><li><b>Im Nebel sind die Sensoren gestört:</b> Polizei und Fraktionspatrouillen verlieren deine Spur, solange sie nicht ganz nah an dir dran sind. So kannst du Verfolger <b>abhängen</b>.</li><li>Eine laufende <b>Polizeikontrolle (Frachtscan)</b> bricht ab, wenn du in den Nebel abtauchst – ohne Strafe.</li><li>Schiffe im Nebel siehst du auf der Minikarte nicht. Die Nebel selbst sind dort als farbige Flecken eingezeichnet.</li><li>Beim Ein- und Ausfliegen erscheint ein Hinweis.</li></ul>` },
   { t: '⛶ Vollbild', k: 'vollbild fullscreen f11 bildschirm esc beenden', h: `<ul><li><b>Einschalten:</b> Knopf <b>⛶ Vollbild</b> im Hauptmenü (oben links in der Ecke), im Pausemenü (Esc) oder auf Stationen unter ⚙ Menü.</li><li><b>Beenden:</b> <b>Esc</b> drücken oder den Knopf <b>⛶ Vollbild beenden</b> klicken. Das Pausemenü öffnet sich dabei nicht.</li><li>Alternativ geht Vollbild über die Browser-Taste: <b>F11</b> (Windows/Linux) bzw. <b>Ctrl+Cmd+F</b> (Mac). So gestartetes Vollbild beendest du mit derselben Taste.</li></ul>` },
-  { t: '💾 Speichern & Laden', k: 'speichern laden autosave datei export import spielstand', h: `<ul><li>Bei jeder Landung auf einem Planeten oder einer Station wird automatisch gespeichert (Autosave). Unten im Stationsmenü steht dann „💾 Automatisch gespeichert“.</li><li><b>💾 Autosave erzwingen</b> überschreibt sofort deinen Spielstand (es gibt genau einen Autosave pro Browser). Ein kurzer Hinweis bestätigt das. Über <b>🗂 Speicherplätze 1–3</b> kannst du zusätzlich feste Plätze nutzen. Mit <b>🗑 Löschen</b> (beim Speichern und Laden) entfernst du einen Platz wieder – nach einer Sicherheitsabfrage.</li><li>Fährst du mit der Maus über einen Knopf, erscheint ein kurzer Hinweis, was er macht.</li><li>Die Knöpfe sind in drei Gruppen geordnet: <b>⚡ Autosave</b>, <b>🗂 Speicherplätze im Browser</b> und <b>📁 Datei auf deinem Rechner</b>.</li><li>„Als Datei speichern“ legt den Spielstand auf deinem Rechner ab – „Datei laden“ holt ihn zurück.</li></ul>` },
+  { t: '💾 Speichern & Laden', k: 'speichern laden autosave datei export import spielstand löschen browser speicher', h: `<ul><li><b>🗑 Spieldaten im Browser löschen:</b> Im Fenster „Spiel laden“ (auch im Hauptmenü) hakst du an, was weg soll: einzelne Spielstände (Autosave, Platz 1–3) und Einstellungen (Tastenbelegung, Ton & Musik, Anzeige & Steuerung, Traktorstrahl-Auswahl, Patchnotes-Merker). Darunter steht genau, was danach weg ist. Mit <b>☑ Alles auswählen</b> entfernst du alle Spuren des Spiels aus dem Browser – praktisch, wenn du nicht mehr spielen möchtest. Zur Sicherheit musst du das Wort <b>Löschen</b> eintippen und mit <b>OK</b> bestätigen. Gelöschte Spielstände sind <b>für immer verloren</b>.</li><li>Bei jeder Landung auf einem Planeten oder einer Station wird automatisch gespeichert (Autosave). Unten im Stationsmenü steht dann „💾 Automatisch gespeichert“.</li><li><b>💾 Autosave erzwingen</b> überschreibt sofort deinen Spielstand (es gibt genau einen Autosave pro Browser). Ein kurzer Hinweis bestätigt das. Über <b>🗂 Speicherplätze 1–3</b> kannst du zusätzlich feste Plätze nutzen. Mit <b>🗑 Löschen</b> (beim Speichern und Laden) entfernst du einen Platz wieder – nach einer Sicherheitsabfrage.</li><li>Fährst du mit der Maus über einen Knopf, erscheint ein kurzer Hinweis, was er macht.</li><li>Die Knöpfe sind in drei Gruppen geordnet: <b>⚡ Autosave</b>, <b>🗂 Speicherplätze im Browser</b> und <b>📁 Datei auf deinem Rechner</b>.</li><li>„Als Datei speichern“ legt den Spielstand auf deinem Rechner ab – „Datei laden“ holt ihn zurück.</li></ul>` },
 ];
 // ---------- Schiffs-Chronik: alle Schiffe mit Bild und Werten (ohne Preis und Fundort) ----------
 (function () {
