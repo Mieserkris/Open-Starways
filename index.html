@@ -9,26 +9,6 @@
 <link rel="icon" href="bilder/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="stil.css">
 <style>
-/* ---------- Passwort-Sperre ---------- */
-#sperre{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;
-  background:radial-gradient(ellipse at 50% 30%,#0b1a33 0%,#03050d 70%)}
-#sperre.weg{display:none}
-.sperre-box{width:100%;max-width:520px;text-align:center}
-.sperre-box img{width:100%;max-width:520px;filter:drop-shadow(0 0 30px #4ad8ff40)}
-.sperre-karte{background:#0a1426e6;border:1px solid var(--line);border-radius:14px;padding:24px 26px;margin-top:6px;box-shadow:0 10px 50px #000a}
-.sperre-karte h1{font-size:21px;margin:0 0 4px;color:var(--text)}
-.sperre-karte p{margin:0 0 16px;color:var(--muted);font-size:15px}
-.pw-zeile{display:flex;gap:8px}
-.pw-feld{flex:1;position:relative}
-.pw-feld input{width:100%;background:#050d1b;color:#fff;border:1px solid #3a7ab0;border-radius:9px;padding:13px 46px 13px 14px;font-size:17px;font-family:inherit;outline:none}
-.pw-feld input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #4ad8ff33}
-.auge{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:6px}
-.pw-zeile .btn{padding:12px 20px;font-size:17px}
-#pw-fehler{min-height:24px;margin-top:10px;color:var(--red);font-size:15px}
-.wackeln{animation:wackeln .35s}
-@keyframes wackeln{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.sperre-links{margin-top:16px;font-size:14px}
-.sperre-links a{color:var(--muted);margin:0 8px}
 
 /* ---------- Kopfbereich ---------- */
 .held{text-align:center;padding:30px 0 40px}
@@ -62,30 +42,8 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
 </head>
 <body>
 
-<!-- ======================= PASSWORT-SPERRE ======================= -->
-<div id="sperre">
-  <div class="sperre-box">
-    <img src="bilder/logo.svg" alt="Open Starways">
-    <div class="sperre-karte" id="karte">
-      <h1>🔒 Zugang nur für Eingeladene</h1>
-      <p>Bitte gib das Passwort ein, das du bekommen hast.</p>
-      <form id="pw-form" autocomplete="off">
-        <div class="pw-zeile">
-          <div class="pw-feld">
-            <input id="pw" type="password" placeholder="Passwort" aria-label="Passwort" autofocus>
-            <button type="button" class="auge" id="auge" title="Passwort anzeigen" aria-label="Passwort anzeigen">👁</button>
-          </div>
-          <button class="btn" type="submit">Weiter ▶</button>
-        </div>
-        <div id="pw-fehler" role="alert"></div>
-      </form>
-    </div>
-    <div class="sperre-links"><a href="impressum.html">Impressum</a>·<a href="datenschutz.html">Datenschutz</a></div>
-  </div>
-</div>
-
 <!-- ======================= HOMEPAGE ======================= -->
-<main id="inhalt" hidden>
+<main id="inhalt">
   <div class="wrap">
     <header class="held">
       <img class="logo" src="bilder/logo.svg" alt="Open Starways">
@@ -94,9 +52,9 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
         <span class="chip">🚀 Offene Spielwelt</span><span class="chip">🌌 Mehrere Galaxien</span><span class="chip">🛸 Über 100 Schiffe</span>
         <span class="chip">💾 Speichert automatisch im Browser</span><span class="chip">🆓 Kostenlos, ohne Anmeldung</span>
       </div>
-      <button class="btn spiel-start" type="button">▶ Spiel starten</button>
+      <a class="btn spiel-start" href="spiel/open-starways.html">▶ Spiel starten</a>
       <div class="hinweis">Am besten am PC oder Laptop mit Tastatur spielen.</div>
-      <div class="hinweis">🚧 Das Spiel befindet sich noch in der Entwicklung und wird laufend weiterentwickelt.</div>
+      <div class="hinweis">🚧 Das Spiel befindet sich noch in der Entwicklung und wird laufend weiterentwickelt. <a href="#kontakt">Feedback ist willkommen!</a></div>
     </header>
   </div>
 
@@ -127,13 +85,13 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
         <div class="schritt"><b>Losfliegen</b><span>Steuerung mit <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, die Tastenbelegung lässt sich im Spiel ändern.</span></div>
         <div class="schritt"><b>Weiterspielen</b><span>Dein Spielstand wird automatisch in diesem Browser auf diesem Gerät gespeichert. Dazu gibt es drei eigene Speicherplätze.</span></div>
       </div>
-      <div class="start-unten"><button class="btn spiel-start" type="button">▶ Spiel starten</button></div>
+      <div class="start-unten"><a class="btn spiel-start" href="spiel/open-starways.html">▶ Spiel starten</a></div>
     </div>
   </section>
 
-  <section>
+  <section id="kontakt">
     <div class="wrap">
-      <h2>Kontakt</h2>
+      <h2>Kontakt &amp; Feedback</h2>
       <p class="unter">Feedback, Fragen, Ideen oder einen Fehler gefunden? Schreib mir gern eine E-Mail.</p>
       <div class="start-unten"><a class="btn zweit" href="mailto:krisp85@outlook.com?subject=Open%20Starways">✉ krisp85@outlook.com</a></div>
       <p class="unter" style="margin-top:18px">Bei einem Fehlerbericht hilft es, kurz zu beschreiben, was du gemacht hast, was passiert ist und welchen Browser du benutzt.</p>
@@ -148,48 +106,6 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
   </div>
 </footer>
 
-<script src="einstellungen.js"></script>
-<script src="sha256.js"></script>
-<script>
-(function () {
-  const SCHLUESSEL = 'os_freigabe';           // nur für diese Browser-Sitzung (sessionStorage)
-  const sperre = document.getElementById('sperre');
-  const inhalt = document.getElementById('inhalt');
-  const feld = document.getElementById('pw');
-  const fehler = document.getElementById('pw-fehler');
-  const karte = document.getElementById('karte');
-  document.getElementById('jahr').textContent = new Date().getFullYear();
-
-  function freischalten(datei) {
-    sperre.classList.add('weg');
-    inhalt.hidden = false;
-    document.querySelectorAll('.spiel-start').forEach(b => b.onclick = () => { location.href = 'spiel/' + datei + '.html'; });
-  }
-
-  // Schon in dieser Sitzung freigeschaltet?
-  let gespeichert = null;
-  try { gespeichert = sessionStorage.getItem(SCHLUESSEL); } catch (e) {}
-  if (gespeichert && /^[0-9a-f]{20}$/.test(gespeichert)) freischalten(gespeichert);
-
-  document.getElementById('auge').onclick = () => { feld.type = feld.type === 'password' ? 'text' : 'password'; feld.focus(); };
-
-  document.getElementById('pw-form').onsubmit = (ev) => {
-    ev.preventDefault();
-    const pw = feld.value;
-    if (pruefwertVon(pw) === PASSWORT_PRUEFWERT) {
-      const datei = spielDateiVon(pw);
-      try { sessionStorage.setItem(SCHLUESSEL, datei); } catch (e) {}
-      feld.value = '';
-      freischalten(datei);
-      window.scrollTo(0, 0);
-    } else {
-      fehler.textContent = pw ? 'Das Passwort stimmt leider nicht. Achte auf Groß- und Kleinschreibung.' : 'Bitte gib zuerst ein Passwort ein.';
-      karte.classList.remove('wackeln'); void karte.offsetWidth; karte.classList.add('wackeln');
-      feld.select();
-    }
-  };
-
-})();
-</script>
+<script>document.getElementById('jahr').textContent = new Date().getFullYear();</script>
 </body>
 </html>
