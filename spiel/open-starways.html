@@ -682,7 +682,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.54.1';
+const GAME_VERSION = '0.55.0';
 const COPYRIGHT = '© 2026 Krzysztof Przybycin';
 
 const GOODS = {
@@ -1691,6 +1691,10 @@ function logoSVG(w = 760) {
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.55.0', t: 'Dank nach dem Gefecht & Traktor-Standard', g: [
+    ['Neue Inhalte', ['Hilfst du Polizei, Händlern oder Fraktionsschiffen gegen Piraten, bedanken sie sich nach dem Kampf per Funk – manchmal mit Credits, Ware oder weniger Fahndung.', 'Traktor-Menü: eigener Schalter für Asteroiden-Gestein und Knopf „↺ Standard“.']],
+    ['Verbessert', ['Versehentliche Treffer auf Polizei und neutrale Schiffe während eines Piratengefechts werden toleriert.', 'Der Traktorstrahl sammelt standardmäßig keine illegale Ware und kein Asteroiden-Gestein mehr. Sammeldrohnen halten sich ebenfalls an die Auswahl.']],
+  ] },
   { v: '0.54.1', t: 'Autopilot im Hangar', g: [
     ['Verbessert', ['Beim Start fliegt der Autopilot immer vorwärts aus dem Hangar statt rückwärts.', 'Landest du mit Autopilot, kommt die Polizeistreife schneller und der Autopilot wartet meistens auf ihren Scan. Schmuggler landen besser von Hand.']],
   ] },
@@ -5201,7 +5205,7 @@ function updatePlayer(dt) {
   if (!W.pcd) W.pcd = [];
   const prim = G.ship.fit.p; const np = prim.length;
   let fa = G.ang; if (W.target && !W.target.dead) { const lp = leadPoint(W.target); const la = Math.atan2(lp.y - G.pos.y, lp.x - G.pos.x); if (Math.abs(angDiff(G.ang, la)) < 0.3) fa = la; }
-  playerTurrets(dt, st); updateHitHail();
+  playerTurrets(dt, st); updateHitHail(); updateHelpThanks(dt);
   let shotSfx = null;
   for (let i = 0; i < np; i++) {
     const id = prim[i]; W.pcd[i] = (W.pcd[i] || 0) - dt; if (!id || !(grpOf('p', i) === 'R' ? fireR : fireL)) continue;
@@ -5315,16 +5319,31 @@ function damagePlayer(dmg, from, quiet, ang) {
 // Türme dürfen feuern: Feinde – oder Schiffe, die du vorher selbst von Hand beschossen hast
 function turretOK(n) { return !n.ast && !n.dead && (hostileToPlayer(n) || (!!n.manualHit && !(W.hitHailQ && W.hitHailQ.n === n))); }
 const HIT_HAIL_KINDS = ['trader', 'police', 'patrol', 'pirate'];
+// Läuft gerade ein Gefecht mit Piraten in der Nähe (von dir oder vom getroffenen Schiff)?
+function battleNear(n) { return W.npcs.some(o => !o.dead && o !== n && (o.kind === 'pirate' || o.kind === 'bounty' || o.kind === 'boss') && hostileToPlayer(o) && (Math.hypot(o.x - n.x, o.y - n.y) < 1400 || Math.hypot(o.x - G.pos.x, o.y - G.pos.y) < 1400)); }
+const FF_KINDS = ['police', 'trader', 'patrol'];
+// Hilfe merken: Wer von dir im Kampf gegen Piraten unterstützt wurde, bedankt sich später
+function noteHelp(foe, amt) {
+  for (const o of W.npcs) { if (o.dead || o === foe || !FF_KINDS.includes(o.kind) || hostileToPlayer(o) || o.hitBy === 'player') continue;
+    const d = Math.hypot(o.x - foe.x, o.y - foe.y); if (foe.target === o || o.target === foe || o.lastAtk === foe || d < 700) { o.helped = (o.helped || 0) + amt; o.calmT = 0; } }
+}
 function damageNPC(n, dmg, byPlayer, tur) {
-  if (byPlayer && !tur && !n.dead && !n.ast) {
+  // Versehentliche Treffer im Gefecht mit Piraten: Polizei und neutrale Schiffe reagieren nicht
+  let tol = false;
+  if (byPlayer && !n.ast && !n.dead && FF_KINDS.includes(n.kind) && !hostileToPlayer(n) && n.hitBy !== 'player' && battleNear(n)) {
+    n.ffBattle = (n.ffBattle || 0) + 1;
+    if (n.ffBattle <= (n.kind === 'trader' ? 8 : 15)) { tol = true; if (!n.ffBattleMsg) { n.ffBattleMsg = true; msg(`⚠ Versehentlicher Treffer auf ${n.kind === 'police' ? 'die Polizei' : n.kind === 'trader' ? 'einen Händler' : 'ein Fraktionsschiff'} – im Gefecht wird das toleriert.`, '#ffcf8a'); } }
+  }
+  if (byPlayer && !n.dead && !n.ast && hostileToPlayer(n) && (n.kind === 'pirate' || n.kind === 'bounty' || n.kind === 'boss')) noteHelp(n, Math.min(dmg, 60));
+  if (byPlayer && !tur && !tol && !n.dead && !n.ast) {
     const wasHost = hostileToPlayer(n); n.manualHit = true;
     if (!wasHost && HIT_HAIL_KINDS.includes(n.kind) && !n.boss && (!n.hitHailT || W.t - n.hitHailT > 25) && n.hull - dmg > 0) { n.hitHailT = W.t; W.hitHailQ = { n, t: W.t + 0.45 }; }
   }
   const sd = Math.min(n.shield, dmg); n.shield -= sd; n.hull -= (dmg - sd);
   for (let i = 0; i < 3; i++) W.parts.push({ x: n.x, y: n.y, vx: rand(-80, 80), vy: rand(-80, 80), life: 0.3, max: 0.3, color: sd > 0 ? '#6ad8ff' : '#ffb04a', size: 2 });
   shieldFlash(n.x, n.y, npcRadius(n) + 8, sd > 0);
-  let counts = byPlayer;
-  if (byPlayer && n.hitBy !== 'player' && (n.kind === 'police' || n.kind === 'trader' || (n.kind === 'patrol' && !hostileToPlayer(n)))) {
+  let counts = byPlayer && !tol;
+  if (byPlayer && !tol && n.hitBy !== 'player' && (n.kind === 'police' || n.kind === 'trader' || (n.kind === 'patrol' && !hostileToPlayer(n)))) {
     // Versehentliche Treffer: Polizei im Gefecht mit Piraten zählt nie, sonst erst ab mehreren Treffern
     const busy = (n.kind === 'police' || n.kind === 'patrol') && n.target && n.target !== PLAYER;
     if (!busy) n.ff = (n.ff || 0) + 1;
@@ -5354,6 +5373,25 @@ function forgiveNPC(n) {
   }
   if (W.tur) for (const T of W.tur) if (T.tgt === n) T.tgt = null;
 }
+// Dank per Funk nach dem Gefecht (manchmal mit Belohnung)
+function updateHelpThanks(dt) {
+  for (const o of W.npcs) {
+    if (!o.helped || o.thanked || o.dead) continue;
+    if (hostileToPlayer(o) || o.hitBy === 'player') { o.helped = 0; continue; }
+    if (o.helped < 30 || battleNear(o) || Math.hypot(o.x - G.pos.x, o.y - G.pos.y) > 3500) { o.calmT = 0; continue; }
+    o.calmT = (o.calmT || 0) + dt; if (o.calmT < 2.5 || mode !== 'space' || UI.modalOpen() || (W.thankT && W.t - W.thankT < 5)) continue;
+    o.thanked = true; W.thankT = W.t; const big = o.helped > 150;
+    let reward = ''; const lucky = Math.random() < (big ? 0.55 : 0.3);
+    if (o.kind === 'police') { G.rep[o.fac || 'fed'] = (G.rep[o.fac || 'fed'] || 0) + 1; if (lucky) { if (G.wanted > 0) { const w = Math.min(G.wanted, 10); G.wanted -= w; reward = ` Ich habe Ihre Akte um ${Math.round(w)} Fahndungspunkte bereinigt.`; } else { const c = randi(3, 8) * 100; G.credits += c; reward = ` Nehmen Sie diese Prämie: ${fmt(c)} Cr.`; } } }
+    else if (o.kind === 'trader') { G.rep.guild = (G.rep.guild || 0) + 1; if (lucky) { if (Math.random() < 0.5) { const c = randi(2, 6) * 100; G.credits += c; reward = ` Hier, ${fmt(c)} Cr – das ist es uns wert.`; } else { const g = pick(Object.keys(GOODS).filter(k => !GOODS[k].illegal)); const q = randi(2, 4); W.drops.push({ x: o.x + rand(-30, 30), y: o.y + rand(-30, 30), good: g, qty: q, life: 120 }); reward = ` Wir werfen Ihnen ${q} t ${GOODS[g].name} als Dank ab.`; } } }
+    else { if (o.fac) G.rep[o.fac] = (G.rep[o.fac] || 0) + (lucky ? 3 : 1); if (lucky) { const c = randi(3, 7) * 100; G.credits += c; reward = ` ${o.fac && FACTIONS[o.fac] ? FACTIONS[o.fac].name : 'Unsere Fraktion'} zahlt Ihnen ${fmt(c)} Cr.`; } }
+    addXP(lucky ? 20 : 10); sfx(lucky ? 'cash' : 'ok');
+    const line = o.kind === 'police' ? pick(['Danke für die Unterstützung, Pilot. Ohne Sie wäre das eng geworden.', 'Gute Arbeit da draußen. Die Polizei weiß das zu schätzen.']) : o.kind === 'trader' ? pick(['Puh … danke! Sie haben uns den Frachtraum gerettet!', 'Danke, Pilot! Ohne Sie wären wir jetzt Piratenbeute.']) : pick(['Danke für Ihre Hilfe im Gefecht.', 'Saubere Arbeit, Pilot. Das vergessen wir nicht.']);
+    UI.commToast(o.name, o.kind === 'police' ? scanPerson(o) : npcPerson(o), `„${line}${reward}“`, lucky ? '#7aff7a' : '#7ad8ff');
+    if (reward) msg(`🎁 ${o.name}:${reward}`, '#7aff7a');
+    logEvent(`${o.name} bedankt sich für deine Hilfe im Kampf gegen Piraten.${reward}`);
+  }
+}
 // Funkruf nach Beschuss eines freundlichen/neutralen Schiffs (kurz verzögert, damit man den Treffer sieht)
 function updateHitHail() {
   const q = W.hitHailQ; if (!q || W.t < q.t) return;
@@ -5369,6 +5407,7 @@ function dropNPCCargo(n) {
   for (const g in cargo) if (cargo[g] > 0) W.drops.push({ x: n.x + rand(-30, 30), y: n.y + rand(-30, 30), good: g, qty: cargo[g], life: 90 });
 }
 function killNPC(n, byPlayer) {
+  if (byPlayer && (n.kind === 'pirate' || n.kind === 'bounty' || n.kind === 'boss') && hostileToPlayer(n)) noteHelp(n, 60);
   n.dead = 'boom'; if (n.kind === 'boss') { bossDeath(n, byPlayer); return; } explode(n.x, n.y, n.color, n.kind === 'bounty' ? 70 : 45); sfxAt('boom', n.x, n.y, 2600);
   dropNPCCargo(n); if (n.convoy) convoyLost(n);
   if (!byPlayer) return;
@@ -6191,7 +6230,7 @@ function breakRock(a, quiet) {
   if (a.sz === 2) { const F = fieldOf(G.sys) || { x: a.x, y: a.y, r: 1, rich: a.rich ? 1 : 0 }; for (let i = 0; i < 3; i++) { const b = makeRock(F, Math.random, i === 0 ? 1 : 0); const ang = i / 3 * TAU + Math.random(); b.x = a.x + Math.cos(ang) * a.r * 0.5; b.y = a.y + Math.sin(ang) * a.r * 0.5; b.vx = Math.cos(ang) * 25; b.vy = Math.sin(ang) * 25; b.rich = b.rich || a.rich; W.asts.push(b); } msg('🪨 Der Riesenasteroid zerfällt in kleinere Brocken!', '#ffcf8a'); }
   if (W.target === a) W.target = null;
   addXP(a.sz === 2 ? 8 : a.sz === 1 ? 4 : 2); G.stats.rocks = (G.stats.rocks || 0) + 1;
-  if (!W.mineTipT || W.t - W.mineTipT > 20) { W.mineTipT = W.t; msg('💥 Asteroid zerbrochen! Der Traktorstrahl sammelt die Brocken ein.', '#ffcf8a'); }
+  if (!W.mineTipT || W.t - W.mineTipT > 20) { W.mineTipT = W.t; if (getTractorSkip()._rock) msg(`💥 Asteroid zerbrochen! Dein Traktorstrahl sammelt kein Gestein – im Traktor-Menü [${kn1('tractor')}] bei „⛏ Asteroiden-Gestein“ einschalten.`, '#ffcf8a'); else msg('💥 Asteroid zerbrochen! Der Traktorstrahl sammelt die Brocken ein.', '#ffcf8a'); }
 }
 // Treffer durch Projektile (gibt true zurück, wenn ein Asteroid getroffen wurde)
 function mineShotHit(s) {
@@ -6252,15 +6291,19 @@ function minedPickup(d, q) {
 }
 // Traktorstrahl: bis zu N Strahlen gleichzeitig, holt Fracht sichtbar heran
 // Sammel-Filter: im Spielstand (G.tractorSkip) und zusätzlich browserweit (ksa_tractor) gemerkt
+function tractorDefaultSkip() { const v = { _rock: 1 }; for (const g in GOODS) if (GOODS[g].illegal) v[g] = 1; return v; }
 function getTractorSkip() {
-  if (!G.tractorSkip || typeof G.tractorSkip !== 'object') { let v = {}; try { v = JSON.parse(localStorage.getItem('ksa_tractor') || '{}') || {}; } catch (e) { v = {}; } G.tractorSkip = typeof v === 'object' ? v : {}; }
+  if (!G.tractorSkip || typeof G.tractorSkip !== 'object') { let v = null; try { v = JSON.parse(localStorage.getItem('ksa_tractor') || 'null'); } catch (e) { v = null; } G.tractorSkip = v && typeof v === 'object' ? v : tractorDefaultSkip(); }
+  // 0.55: Standard = kein Asteroiden-Gestein, keine illegale Ware (einmalig auch für ältere Einstellungen)
+  if ((G.tractorDefV || 0) < 2) { G.tractorDefV = 2; Object.assign(G.tractorSkip, tractorDefaultSkip()); try { localStorage.setItem('ksa_tractor', JSON.stringify(G.tractorSkip)); } catch (e) {} }
   return G.tractorSkip;
 }
+function tractorSkips(d) { const s = getTractorSkip(); return !!((d.mined && s._rock) || s[d.good]); }
 function updateTractor(dt, st) {
   W.tractor = []; if (G.tractorOff) { for (const d of W.drops) d.lock = 0; return; }
   const free0 = cargoFree(); const hostile = hostilesNear(350);
   const skip = getTractorSkip();
-  const cands = []; for (const d of W.drops) { if (d.taken) continue; d.dist = Math.hypot(d.x - G.pos.x, d.y - G.pos.y); if (d.jett && d.dist > st.tractor + 150) d.jett = false; if (d.dist < st.tractor && !d.jett && !skip[d.good]) cands.push(d); else d.lock = 0; }
+  const cands = []; for (const d of W.drops) { if (d.taken) continue; d.dist = Math.hypot(d.x - G.pos.x, d.y - G.pos.y); if (d.jett && d.dist > st.tractor + 150) d.jett = false; if (d.dist < st.tractor && !d.jett && !skip[d.good] && !(d.mined && skip._rock)) cands.push(d); else d.lock = 0; }
   cands.sort((a, b) => a.dist - b.dist);
   let beams = 0;
   for (const d of cands) {
@@ -6342,7 +6385,7 @@ function updateDrones(dt, st) {
   for (const D of W.drones) {
     const home = { x: G.pos.x + Math.cos(W.t * 0.8 + D.i * TAU / n) * 46, y: G.pos.y + Math.sin(W.t * 0.8 + D.i * TAU / n) * 46 };
     if (D.st === 'home') {
-      if (!hostile && cargoFree() > 0) { let best = null, bd = 1100; for (const d of W.drops) { if (d.taken || d.drone || (d.lock || 0) > 0) continue; const dd = Math.hypot(d.x - G.pos.x, d.y - G.pos.y); if (dd < bd && dd > 120) { bd = dd; best = d; } } if (best) { D.st = 'go'; D.t = best; best.drone = D; } }
+      if (!hostile && cargoFree() > 0) { let best = null, bd = 1100; for (const d of W.drops) { if (d.taken || d.drone || (d.lock || 0) > 0 || tractorSkips(d)) continue; const dd = Math.hypot(d.x - G.pos.x, d.y - G.pos.y); if (dd < bd && dd > 120) { bd = dd; best = d; } } if (best) { D.st = 'go'; D.t = best; best.drone = D; } }
       D.tx = home.x; D.ty = home.y;
     } else if (D.st === 'go') { const d = D.t; if (!d || d.taken || d.qty <= 0 || hostile) { if (d) d.drone = null; D.st = 'home'; continue; } D.tx = d.x; D.ty = d.y; if (Math.hypot(d.x - D.x, d.y - D.y) < 14) { D.st = 'back'; d.carry = true; } }
     else if (D.st === 'back') { const d = D.t; if (!d || d.taken) { D.st = 'home'; continue; } d.x = D.x; d.y = D.y; if (d.vx != null) { d.vx = 0; d.vy = 0; } D.tx = G.pos.x; D.ty = G.pos.y; if (Math.hypot(G.pos.x - D.x, G.pos.y - D.y) < 30) { d.x = G.pos.x; d.y = G.pos.y; d.drone = null; d.carry = false; D.st = 'home'; } }
@@ -9634,11 +9677,14 @@ const UI = (() => {
       body.appendChild(el('p', 'muted', 'Lege fest, welche Waren der Strahl einsammeln soll. Grün = wird eingesammelt, grau = wird ignoriert. Die Einstellung wird mit deinem Spielstand gespeichert.'));
       const pre = el('div', 'tm-presets');
       const setAll = f => { for (const g in GOODS) { if (f(g)) delete sk[g]; else sk[g] = 1; } sfx('click'); tractorMenu(); };
-      pre.appendChild(btn('✅ Alles einsammeln', () => setAll(() => true), 'small', false, 'Jede Ware wird eingesammelt'));
+      pre.appendChild(btn('↺ Standard', () => { for (const g in GOODS) delete sk[g]; Object.assign(sk, tractorDefaultSkip()); sfx('click'); tractorMenu(); }, 'small', false, 'Alles außer illegaler Ware und Asteroiden-Gestein'));
+      pre.appendChild(btn('✅ Alles einsammeln', () => { delete sk._rock; setAll(() => true); }, 'small', false, 'Jede Ware und Asteroiden-Gestein wird eingesammelt'));
       pre.appendChild(btn('⚖ Nur legale Waren', () => setAll(g => !GOODS[g].illegal), 'small', false, 'Illegale Waren bleiben liegen – sicher bei Polizeikontrollen'));
       pre.appendChild(btn('💎 Nur wertvolle (ab 100 Cr)', () => setAll(g => GOODS[g].base >= 100), 'small', false, 'Nur Waren mit Grundpreis ab 100 Credits pro Tonne'));
-      pre.appendChild(btn('🚫 Nichts', () => setAll(() => false), 'small', false, 'Alle Waren abwählen'));
+      pre.appendChild(btn('🚫 Nichts', () => { sk._rock = 1; setAll(() => false); }, 'small', false, 'Alle Waren abwählen'));
       body.appendChild(pre);
+      { const rk = el('div', 'tm-cat'); rk.appendChild(btn(`${sk._rock ? '☐' : '☑'} ⛏ Asteroiden-Gestein`, () => { if (sk._rock) delete sk._rock; else sk._rock = 1; sfx('click'); tractorMenu(); }, 'tm-cat-h', false, sk._rock ? 'Gesteinsbrocken von Asteroiden werden ignoriert – klicken zum Einsammeln (für Bergbau)' : 'Gesteinsbrocken werden eingesammelt – klicken zum Ignorieren'));
+        rk.appendChild(el('div', 'muted', '<small>Brocken aus zerschossenen Asteroiden (Bergbau). Auch Sammeldrohnen halten sich an diese Auswahl.</small>')); body.appendChild(rk); }
       const n = Object.keys(GOODS).filter(g => !sk[g]).length;
       body.appendChild(el('div', 'tm-count', `Sammelt <b>${n}</b> von ${Object.keys(GOODS).length} Waren`));
       for (const c in GOOD_CATS) {
@@ -10291,7 +10337,10 @@ const GUIDE = [
       <li><b>🎯 Kopfgeldziele:</b> Kapitulation fordern, Provozieren oder ein <b>Schmiergeld-Angebot</b> anhören (Geld nehmen und laufen lassen kostet Ruf bei der Föderation).</li>
       <li><b>Bosse:</b> Sie verhöhnen dich. <b>„Provozieren“</b> (Charisma-Probe) schwächt ihre Schilde, <b>„Um Gnade bitten“</b> klappt selten.</li>
       <li>Riskante Optionen (Drohen, Bluffen, Bestechen …) gehen pro Schiff nur <b>einmal</b>.</li>
-    </ul><h4>💥 Versehentlich getroffen?</h4><p>Schießt du von Hand auf ein freundliches oder neutrales Schiff, <b>funkt es dich sofort an</b> und fragt, was los ist. Das Spiel pausiert, du wählst deine Antwort:</p><ul>
+    </ul><h4>⚔ Im Gefecht mit Piraten</h4><ul>
+      <li><b>Versehentliche Treffer</b> auf Polizei, Händler oder Fraktionsschiffe werden während eines Piratengefechts <b>toleriert</b>: keine Fahndung, kein Funkruf, kein Gegenangriff. Wer aber immer weiter draufhält, wird irgendwann doch zum Gegner.</li>
+      <li><b>Hilfe lohnt sich:</b> Hast du einem Schiff im Kampf gegen Piraten geholfen, meldet es sich nach dem Gefecht per Funk und bedankt sich (Ruf +1). Hin und wieder gibt es eine <b>Belohnung</b>: Credits, abgeworfene Ware oder – bei der Polizei – weniger Fahndung.</li></ul>
+<h4>💥 Versehentlich getroffen?</h4><p>Schießt du von Hand auf ein freundliches oder neutrales Schiff, <b>funkt es dich sofort an</b> und fragt, was los ist. Das Spiel pausiert, du wählst deine Antwort:</p><ul>
       <li>😔 <b>„Tut mir leid, war ein Versehen!“</b> – klappt meistens (Charisma hilft), beim zweiten Mal deutlich seltener.</li>
       <li>💰 <b>Schaden / Bußgeld bezahlen</b> – klappt immer.</li>
       <li>🔧 <b>Ausrede „Fehlfunktion im Waffensystem“</b> – Chance mit Technik.</li>
@@ -10545,6 +10594,7 @@ const GUIDE = [
     <ul>
       <li><b>Wie viel Fracht fällt heraus?</b> Frachter verlieren ihre <b>ganze Ladung</b>. Alle anderen Schiffe (Piraten, Polizei, Polizeikreuzer, Fraktionsschiffe) werfen nur <b>1–3 Kisten</b> ab, Kreuzer bis zu 5.</li>
       <li><b>🧲 Traktor-Menü (T):</b> Im Flug öffnet <b>T</b> ein Fenster mit kurzer Animation (abschaltbar mit 🎬 Reiter-Animationen, Klick überspringt sie). Das Spiel pausiert solange. Schließen mit <b>T</b>, <b>Esc</b> oder „▶ Weiter fliegen“.</li>
+      <li><b>Standard-Einstellung:</b> Der Traktorstrahl sammelt <b>keine illegale Ware</b> und <b>kein Asteroiden-Gestein</b>. Beides schaltest du im Traktor-Menü selbst ein (für Bergbau: „⛏ Asteroiden-Gestein“ anklicken). „↺ Standard“ stellt diese Auswahl wieder her. Auch Sammeldrohnen halten sich daran.</li>
       <li><b>Reiter „🧲 Traktorstrahl“:</b> Strahl ein- oder ausschalten (aus = nichts wird eingesammelt, unten links steht „Traktor AUS“; beim Landen schaltet er sich wieder ein). Darunter wählst du, <b>was eingesammelt wird</b>:
         <ul><li>Schnellwahl: ✅ Alles · ⚖ Nur legale Waren · 💎 Nur wertvolle (ab 100 Cr) · 🚫 Nichts</li>
         <li>Ganze Kategorie per Klick auf die Überschrift, einzelne Waren per Klick auf die Kachel (grün = sammeln, grau = ignorieren).</li>
