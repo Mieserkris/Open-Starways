@@ -75,6 +75,36 @@ small{opacity:.8}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50}
 .modal-box{background:linear-gradient(#0b1a30,#06101e);border:1px solid #3a7ab0;border-radius:10px;padding:20px 26px;max-width:640px;width:92%;max-height:88vh;overflow:auto;box-shadow:0 0 40px rgba(74,216,255,.25)}
 .modal-box.wide{max-width:860px}
+.ti-beam{position:relative;width:320px;height:130px}
+.ti-beam b{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:34px;filter:drop-shadow(0 0 8px #7affd0)}
+.ti-beam i{position:absolute;left:50%;top:38px;width:40px;height:16px;margin-left:-20px;border:2px solid #7affd0;border-radius:50%;opacity:0;animation:tiBeamW .9s ease-out infinite}
+.ti-beam.off i{border-color:#ff9a4a;animation-duration:1.6s}
+.ti-beam u{position:absolute;left:50%;bottom:0;text-decoration:none;font-size:22px;transform:translateX(var(--x));animation:tiBeamU 1s ease-in both}
+.ti-beam.off u{animation:none;opacity:.35}
+@keyframes tiBeamW{0%{opacity:.9;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(80px) scale(2.6)}}
+@keyframes tiBeamU{0%{opacity:0;transform:translateX(var(--x)) translateY(10px)}40%{opacity:1}100%{opacity:0;transform:translateX(0) translateY(-80px) scale(.4)}}
+.ti-crates{display:grid;grid-template-columns:repeat(5,52px);gap:8px}
+.ti-crates i{font-style:normal;font-size:24px;height:46px;display:flex;align-items:center;justify-content:center;border:1px solid #ffb04a;border-radius:6px;background:rgba(255,176,74,.08);box-shadow:0 0 10px rgba(255,176,74,.25);animation:tiDrop .4s cubic-bezier(.3,1.5,.6,1) both}
+@keyframes tiDrop{0%{opacity:0;transform:translateY(-40px)}100%{opacity:1;transform:none}}
+.jukebox{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;padding:6px 12px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);font-size:13px;color:#cfe8ff}
+.tm-tabs{display:flex;gap:6px;margin-bottom:10px;border-bottom:1px solid #2a4a6a}
+.tm-tabs button.tm-tab{border-radius:8px 8px 0 0;opacity:.7}
+.tm-tabs button.tm-tab.on{opacity:1;background:#1d4a78;border-color:#4ad8ff}
+.tm-body{max-height:56vh;overflow:auto;padding-right:4px}
+.tm-state{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:6px}
+.tm-state.on{background:rgba(40,120,70,.25);border:1px solid #3a9a5a}.tm-state.off{background:rgba(120,50,20,.3);border:1px solid #c06a2a}
+.tm-presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tm-count{margin:6px 0;color:#cfe8ff}
+.tm-cat{margin:8px 0}
+.tm-cat button.tm-cat-h{background:none;border:none;color:#ffd27a;font-weight:bold;padding:2px 0;cursor:pointer}
+.tm-chips{display:flex;flex-wrap:wrap;gap:5px}
+.tm-chips button.tm-chip{font-size:12px;padding:3px 8px}
+.tm-chips button.tm-chip.on{background:rgba(40,140,80,.45);border-color:#5ad88a}
+.tm-chips button.tm-chip.off{background:rgba(60,60,70,.4);border-color:#555;color:#888;text-decoration:line-through}
+.tm-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(80,120,160,.2)}
+.tm-row label{flex:1;width:auto;min-width:0}
+.tm-row>span{min-width:50px;text-align:right}
+
 .modal-box h2{color:#4ad8ff}
 .modal-row{display:flex;gap:16px;align-items:flex-start}
 .modal-row .portrait{width:140px;height:140px;border-radius:6px;flex:none}
@@ -638,7 +668,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.49.0';
+const GAME_VERSION = '0.53.2';
 const COPYRIGHT = '© 2026 Krzysztof Przybycin';
 
 const GOODS = {
@@ -1121,6 +1151,72 @@ function barOf(id) {
 }
 for (const k in LOCS) LOCS[k].id = k;
 const DRINK_FX = { rumor: '👂 Gerücht', luck: '🍀 Glück beim Kartenspiel (heute)', charm: '😊 +1 Charisma (heute)', brave: '💪 +1 Kampf (heute)', xp: '⭐ +10 Erfahrung' };
+// ---------- Eigene Bars für Sol und den Drakon-Nebel ----------
+Object.assign(BARS, {
+  merkur: { view: 'barren', deco: 'heat', music: 'blues', col: { wall: '#2a1a12', light: '#ff9a4a', floor: '#1a100a' }, keeper: { name: 'Kraterkarl', g: 'm', line: 'Tagseite 430 Grad, Nachtseite minus 180. Hier drin: genau richtig.' }, mood: 'Tief im Kraterschatten, hinter dicken Hitzeschilden. Draußen kocht die Sonne.',
+    menu: [{ n: 'Schattenbräu', p: 14, d: 'Kühl gelagert im ewigen Schatten.', fx: 'xp' }, { n: 'Sonnenstich', p: 18, d: 'Feurig und gefährlich.', fx: 'brave' }, { n: 'Kraterwasser', p: 8, d: 'Garantiert gefiltert.', fx: 'rumor' }],
+    special: { kind: 'darts', icon: '🎯', t: 'Schatten-Darts', desc: 'Darts im Halbdunkel. Pilot (ruhige Hand) entscheidet.', stake: 120, need: 3 } },
+  venus: { view: 'city', deco: 'gold', music: 'lounge', col: { wall: '#3a2a14', light: '#ffcf6a', floor: '#22180c' }, keeper: { name: 'Aurelia Wolkenstein', g: 'w', line: 'Fünfzig Kilometer über der Hölle – und trotzdem der beste Service im System.' }, mood: 'Eine schwebende Terrasse über gelben Schwefelwolken, goldenes Licht und leiser Jazz.',
+    menu: [{ n: 'Wolkenperle', p: 70, d: 'Schaumig und leicht.', fx: 'charm' }, { n: 'Schwefelblüte', p: 60, d: 'Riecht seltsam, schmeckt himmlisch.', fx: 'xp' }, { n: 'Aphrodites Kuss', p: 90, d: 'Der Hausklassiker.', fx: 'luck' }],
+    special: { kind: 'concert', icon: '🎷', t: 'Wolkenjazz (Ticket)', desc: 'Ein Abend mit der Band der Wolkenstadt. Danach bist du charmanter.', stake: 450 } },
+  luna: { view: 'barren', deco: 'rivets', music: 'synth', col: { wall: '#1e2430', light: '#cfe8ff', floor: '#12161e' }, keeper: { name: 'Neil Hartmann', g: 'm', line: 'Ein kleiner Schritt für dich, ein großer Schluck für die Menschheit.' }, mood: 'Ein Fenster zur Erde, Retro-Raumfahrtposter und Mondstaub auf den Stiefeln.',
+    menu: [{ n: 'Erdaufgang', p: 30, d: 'Blau-weiß geschichtet.', fx: 'charm' }, { n: 'Mare-Mule', p: 25, d: 'Mit Mondstaub-Rand.', fx: 'xp' }, { n: 'Apollo 11', p: 35, d: 'Elf Zutaten, keiner weiß welche.', fx: 'rumor' }],
+    special: { kind: 'quiz', icon: '🚀', t: 'Raumfahrt-Quiz', desc: 'Fragen zur Geschichte der Raumfahrt. Technik entscheidet.', stake: 150, need: 4 } },
+  ganymed: { view: 'space', deco: 'cryo', music: 'ambient', col: { wall: '#16202e', light: '#ffa070', floor: '#0e141c' }, keeper: { name: 'Dr. Ines Kaltenbach', g: 'w', line: 'Bitte nicht auf die Messgeräte stellen. Und keine Gläser auf den Spektrografen.' }, mood: 'Jupiters roter Fleck füllt das Fenster. Forscher diskutieren leise über Messwerte.',
+    menu: [{ n: 'Roter Fleck', p: 40, d: 'Wirbelt im Glas.', fx: 'xp' }, { n: 'Eismond-Tonic', p: 35, d: 'Mit echtem Ganymed-Eis.', fx: 'charm' }, { n: 'Laborgeist', p: 45, d: 'Offiziell Reinigungsalkohol.', fx: 'rumor' }],
+    special: { kind: 'quiz', icon: '🔬', t: 'Wissenschafts-Quiz', desc: 'Die Forscher fordern dich heraus. Technik entscheidet.', stake: 200, need: 4 } },
+  titanbasis: { view: 'swamp', deco: 'pipes', music: 'rock', col: { wall: '#2e2418', light: '#ffb050', floor: '#1c160e' }, keeper: { name: 'Raff Methanski', g: 'm', line: 'Nicht rauchen. Wirklich nicht. Wir sitzen auf einem Methansee.' }, mood: 'Orangefarbener Dunst vor dem Fenster, Rohre an der Decke und Raffinerie-Arbeiter nach der Schicht.',
+    menu: [{ n: 'Methanbier', p: 15, d: 'Schmeckt besser, als es klingt.', fx: 'brave' }, { n: 'Raffinat', p: 18, d: 'Hochprozentig.', fx: 'rumor' }, { n: 'Dunstwasser', p: 10, d: 'Orangefarben. Warum auch immer.', fx: 'xp' }],
+    special: { kind: 'arm', icon: '💪', t: 'Raffinerie-Armdrücken', desc: 'Die stärkste Schweißerin der Basis wartet. Kampf entscheidet.', stake: 200, need: 4 } },
+  pluto: { view: 'snow', deco: 'icicles', music: 'cantina', col: { wall: '#1e2838', light: '#ff9ac8', floor: '#121a26' }, keeper: { name: 'Charon-Charlie', g: 'm', line: 'Letzte Bar vor dem Sprungtor. Danach wird’s ungemütlich.' }, mood: 'Ein Kamin, ein Herz aus Eis vor dem Fenster und Reisende, die noch einmal durchatmen.',
+    menu: [{ n: 'Herzwärmer', p: 20, d: 'Heiß, süß, mit Schuss.', fx: 'charm' }, { n: 'Kuiper-Korn', p: 15, d: 'Klar wie der Gürtel.', fx: 'brave' }, { n: 'Letzter Halt', p: 25, d: 'Für die lange Reise.', fx: 'rumor' }],
+    special: { kind: 'tip', icon: '🧭', t: 'Reisetipps am Kamin', desc: 'Reisende erzählen, wo Waren billig sind und wo sie teuer verkauft werden.', stake: 0 } },
+  lumen: { view: 'snow', deco: 'crystal', music: 'ambient', col: { wall: '#16243a', light: '#9ae8ff', floor: '#0c1626' }, keeper: { name: 'Sela Frostglanz', g: 'w', line: 'Die Kristalle singen, wenn der Nebel dichter wird. Hör mal hin.' }, mood: 'Leuchtende Eiskristalle an den Wänden, sanftes Summen und Blick auf den Nebel.',
+    menu: [{ n: 'Kristallklar', p: 35, d: 'Funkelt im Glas.', fx: 'charm' }, { n: 'Nebeltau', p: 30, d: 'Leicht und kühl.', fx: 'xp' }, { n: 'Frostfeuer', p: 40, d: 'Eiskalt und trotzdem scharf.', fx: 'brave' }],
+    special: { kind: 'karaoke', icon: '🎤', t: 'Kristall-Gesang', desc: 'Sing mit den Kristallen um die Wette. Charisma entscheidet.', stake: 0, need: 4 } },
+  archiv: { view: 'space', deco: 'fog', music: 'lounge', col: { wall: '#201a2e', light: '#c8a0ff', floor: '#14101e' }, keeper: { name: 'Bruder Anselm', g: 'm', line: 'Hier wird geflüstert. Das Wissen schläft nebenan.' }, mood: 'Hohe Bücherwände, Kerzenlicht und Ordensbrüder bei leisen Gesprächen.',
+    menu: [{ n: 'Klosterlikör', p: 40, d: 'Nach geheimer Rezeptur.', fx: 'xp' }, { n: 'Tinte', p: 30, d: 'Tiefschwarz. Hoffentlich nur Kaffee.', fx: 'rumor' }, { n: 'Stilles Wasser', p: 15, d: 'Wirklich sehr still.', fx: 'charm' }],
+    special: { kind: 'quiz', icon: '📚', t: 'Ordens-Rätsel', desc: 'Die Brüder stellen knifflige Fragen. Technik entscheidet.', stake: 150, need: 4 } },
+  sternbasar: { view: 'city', deco: 'gold', music: 'synth', col: { wall: '#2a1a30', light: '#ffcf4a', floor: '#1a1020' }, keeper: { name: 'Zahira Goldhand', g: 'w', line: 'Alles hat einen Preis, Liebling. Auch der Platz an meiner Theke.' }, mood: 'Goldene Laternen, Händler aus allen Systemen und das Klimpern von Credits.',
+    menu: [{ n: 'Goldener Nebel', p: 80, d: 'Mit echtem Blattgold.', fx: 'luck' }, { n: 'Händlerschwur', p: 55, d: 'Besiegelt jeden Deal.', fx: 'charm' }, { n: 'Marktgeflüster', p: 45, d: 'Wer trinkt, hört mehr.', fx: 'rumor' }],
+    special: { kind: 'highroller', icon: '💎', t: 'Händlerpoker', desc: 'Poker mit reichen Händlern. Hohe Einsätze.', stakes: [1000, 3000, 6000] } },
+  opalis: { view: 'city', deco: 'crystal', music: 'synth', col: { wall: '#1a1e34', light: '#ff7ae0', floor: '#10122a' }, keeper: { name: 'Neo Vantablack', g: 'm', line: 'Willkommen in der Lounge. Dresscode: schimmernd.' }, mood: 'Schimmernde Opaltürme vor dem Fenster, sanfte Beats und Neonfarben.',
+    menu: [{ n: 'Opalglanz', p: 50, d: 'Wechselt beim Trinken die Farbe.', fx: 'charm' }, { n: 'Neonfizz', p: 40, d: 'Prickelt bunt.', fx: 'xp' }, { n: 'Turmspitze', p: 60, d: 'Ganz oben angekommen.', fx: 'luck' }],
+    special: { kind: 'concert', icon: '🎧', t: 'DJ-Nacht (Ticket)', desc: 'Der beste DJ des Nebels legt auf. Danach bist du charmanter.', stake: 400 } },
+  myzelia: { view: 'jungle', deco: 'shrooms', music: 'cantina', col: { wall: '#1a2a24', light: '#7affd0', floor: '#0e1a14' }, keeper: { name: 'Pilzmutter Gwenna', g: 'w', line: 'Iss nichts, was leuchtet. Außer ich gebe es dir.' }, mood: 'Ein ausgehöhlter Riesenpilz, leuchtende Sporen in der Luft und Stammgäste mit grünen Fingern.',
+    menu: [{ n: 'Sporenschaum', p: 20, d: 'Leuchtet leicht.', fx: 'xp' }, { n: 'Pilzpilsner', p: 15, d: 'Erdig.', fx: 'brave' }, { n: 'Myzeltee', p: 12, d: 'Macht gesprächig.', fx: 'rumor' }],
+    special: { kind: 'tip', icon: '🍄', t: 'Pilzsammler-Tipps', desc: 'Die Sammler wissen, wo Waren gerade billig sind und wo sie teuer verkauft werden.', stake: 0 } },
+  erntering: { view: 'space', deco: 'hay', music: 'cantina', col: { wall: '#3a2c16', light: '#ffd27a', floor: '#241a0e' }, keeper: { name: 'Ole Erntemann', g: 'm', line: 'Frisch von der Ernte. Was anderes servieren wir nicht.' }, mood: 'Eine Scheune im All: Strohballen, Laternen und eine Fiedel in der Ecke.',
+    menu: [{ n: 'Erntebier', p: 12, d: 'Süffig.', fx: 'xp' }, { n: 'Sporenschnaps', p: 18, d: 'Brennt angenehm.', fx: 'brave' }, { n: 'Scheunenmost', p: 10, d: 'Trüb und gut.', fx: 'rumor' }],
+    special: { kind: 'arm', icon: '💪', t: 'Erntehelfer-Armdrücken', desc: 'Der stärkste Erntehelfer fordert dich heraus. Kampf entscheidet.', stake: 150, need: 4 } },
+  nova: { view: 'space', deco: 'rivets', music: 'lounge', col: { wall: '#1a2230', light: '#7ab0ff', floor: '#10161e' }, keeper: { name: 'Feldwebel Brandt', g: 'm', line: 'Haltung! Und dann: Prost.' }, mood: 'Wappen an den Wänden, polierte Theke und Offiziere in Uniform.',
+    menu: [{ n: 'Flaggschiff', p: 45, d: 'Stark und stolz.', fx: 'brave' }, { n: 'Befehl ist Befehl', p: 35, d: 'Ohne Widerrede.', fx: 'xp' }, { n: 'Kantinenkaffee', p: 10, d: 'Schwarz wie der Nebel.', fx: 'rumor' }],
+    special: { kind: 'darts', icon: '🎯', t: 'Offiziers-Darts', desc: 'Die Offiziere werfen um Ehre und Credits. Pilot entscheidet.', stake: 200, need: 4 } },
+  ferrox: { view: 'industrial', deco: 'pipes', music: 'rock', col: { wall: '#2e2420', light: '#ff8a3a', floor: '#1c1612' }, keeper: { name: 'Hilde Schraubstock', g: 'w', line: 'Hier wird hart gearbeitet und hart getrunken. In der Reihenfolge.' }, mood: 'Eine umgebaute Werkhalle: Kräne, Funken vor dem Fenster und lauter Rock aus der Box.',
+    menu: [{ n: 'Hallenbräu', p: 15, d: 'Kalt aus dem Kühlturm.', fx: 'brave' }, { n: 'Schmieröl', p: 18, d: 'Dunkel und dickflüssig.', fx: 'rumor' }, { n: 'Funkenflug', p: 20, d: 'Knistert auf der Zunge.', fx: 'xp' }],
+    special: { kind: 'arm', icon: '💪', t: 'Werkhallen-Armdrücken', desc: 'Die Schichtleiterin wartet. Kampf entscheidet.', stake: 250, need: 4 } },
+  kolossa: { view: 'barren', deco: 'rust', music: 'blues', col: { wall: '#2a2018', light: '#ffb04a', floor: '#18120c' }, keeper: { name: 'Bohrer-Bodo', g: 'm', line: 'Unten ist es dunkel. Hier oben auch, aber mit Bier.' }, mood: 'Staubige Grubenlampen, Bohrköpfe an der Wand und müde Kumpel.',
+    menu: [{ n: 'Schachtbier', p: 10, d: 'Mit Staubkrone.', fx: 'brave' }, { n: 'Grubenlicht', p: 14, d: 'Leuchtet den Weg nach Hause.', fx: 'xp' }, { n: 'Felsbrocken', p: 16, d: 'Mit Eiswürfeln aus Stein.', fx: 'rumor' }],
+    special: { kind: 'darts', icon: '🎯', t: 'Bohrkopf-Darts', desc: 'Wirf Bohrköpfe auf die Zielscheibe. Pilot entscheidet.', stake: 100, need: 3 } },
+  omega: { view: 'asteroids', deco: 'rivets', music: 'synth', col: { wall: '#1e2228', light: '#4affb0', floor: '#12161a' }, keeper: { name: 'Unit 9-Omega', g: 'm', line: 'Bestellung bitte deutlich sprechen. Ich bin ein Konzern-Modell.' }, mood: 'Ein Roboter-Barkeeper, grüne Statusleuchten und Blick in den Bohrschacht.',
+    menu: [{ n: 'Schacht 9', p: 30, d: 'Nach Firmenrezept.', fx: 'xp' }, { n: 'Quartalsbonus', p: 45, d: 'Gibt es selten.', fx: 'luck' }, { n: 'Kühlflüssigkeit', p: 20, d: 'Für Menschen geeignet. Vermutlich.', fx: 'rumor' }],
+    special: { kind: 'auction', icon: '🔧', t: 'Konzern-Restposten', desc: 'Ausgemusterte Ausrüstung aus dem Konzernlager – günstig.', items: ['ak2', 'sh2', 'ar2', 'en2', 'cg2', 'tr1'] } },
+  schwarzhafen: { view: 'asteroids', deco: 'pirate', music: 'blues', col: { wall: '#1e1012', light: '#ff3a4a', floor: '#140a0c' }, keeper: { name: 'Mara die Hydra', g: 'w', line: 'Drei Köpfe hat die Hydra. Ich hab nur einen – also benimm dich.' }, mood: 'Rotes Licht, Steckbriefe an der Wand und Gäste, die lieber unerkannt bleiben.',
+    menu: [{ n: 'Hydras Kehle', p: 20, d: 'Drei Schichten, drei Gifte.', fx: 'brave' }, { n: 'Schmugglerrum', p: 18, d: 'Unverzollt.', fx: 'rumor' }, { n: 'Glückspfennig', p: 25, d: 'Mit einer Münze im Glas.', fx: 'luck' }],
+    special: { kind: 'wanted', icon: '📜', t: 'Steckbriefe durchsehen', desc: 'Zwischen den Steckbriefen hängen auch Kopfgelder auf Konkurrenten – besser bezahlt als am Board.' } },
+  splitter: { view: 'lava', deco: 'heat', music: 'rock', col: { wall: '#2a1008', light: '#ff6a2a', floor: '#180804' }, keeper: { name: 'Riss-Rika', g: 'w', line: 'Der Boden bebt? Normal. Die Theke steht.' }, mood: 'Direkt an der Bruchkante: Lava glüht durch die Ritzen, und der Boden bebt ab und zu.',
+    menu: [{ n: 'Bruchkante', p: 12, d: 'Scharf an der Grenze.', fx: 'brave' }, { n: 'Lavalimo', p: 8, d: 'Glüht leicht.', fx: 'xp' }, { n: 'Beben', p: 15, d: 'Wird geschüttelt, nicht gerührt.', fx: 'rumor' }],
+    special: { kind: 'cage', icon: '🥊', t: 'Kampf an der Kante', desc: 'Faustkampf über dem Lavariss. Kampf entscheidet – und es tut weh.', stake: 600, need: 5 } },
+});
+// Musikstil je Bar (Standard nach Ausstattung), täglich manchmal ein zweiter Stil
+const BAR_MUSIC = { blues: '🎸 Dive-Blues', rock: '🤘 Hallen-Rock', cantina: '🪕 Cantina-Folk', lounge: '🎷 Lounge-Jazz', synth: '🌆 Synthwave', ambient: '🌌 Sphären-Klänge' };
+const BAR_MUSIC_TIER = { 1: ['blues', 'rock'], 2: ['cantina', 'rock'], 3: ['lounge', 'cantina'], 4: ['synth', 'ambient'], 5: ['lounge', 'ambient'] };
+function barMusicStyle(id, offset = 0) {
+  const L = LOCS[id]; const B = barOf(id); const def = BAR_MUSIC_TIER[L.bar] || ['lounge', 'synth'];
+  const list = [B.music || def[0], ...def, ...Object.keys(BAR_MUSIC)].filter((v, i, a) => a.indexOf(v) === i);
+  const r = seeded(id + 'mus' + G.day)(); const base = r < 0.65 ? 0 : r < 0.9 ? 1 : 2;
+  return list[(base + offset) % list.length];
+}
 
 // ===================== FRAKTIONEN, POLITIK & DIPLOMATIE =====================
 const FACTIONS = {
@@ -1581,6 +1677,27 @@ function logoSVG(w = 760) {
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.53.2', t: 'Übersicht nach der Landung', g: [
+    ['Verbessert', ['Nach jeder Landung öffnet sich wieder zuerst die Übersicht.']],
+  ] },
+  { v: '0.53.1', t: 'Handelsroute wieder löschen', g: [
+    ['Verbessert', ['Im Handelscomputer löscht ein zweiter Klick auf „Kurs gesetzt“ die Route wieder.']],
+  ] },
+  { v: '0.53.0', t: 'Neue Bars, Bar-Musik & Funk bei Landeverbot', g: [
+    ['Neue Inhalte', ['Nach jeder Landung öffnet sich zuerst die Bar.', 'Alle Bars neu gestaltet: eigene Fensterform, Lampen mit Lichtkegeln, Schild, Theke und Atmosphäre je Ort.', '18 weitere Orte haben jetzt eine eigene Bar mit Wirt, Getränken und Sonderangebot.', 'Bar-Musik in sechs Stilen, je nach Bar und Tag – mit Musikbox zum Wechseln.', 'Verweigerte Landung kommt jetzt als Funkspruch mit Bild und Begründung: Überreden (geringe Chance), Kaution, Sondergenehmigung oder Notlandung.']],
+  ] },
+  { v: '0.52.0', t: 'Funk nach Beschuss & Tower-Befragung', g: [
+    ['Neue Inhalte', ['Triffst du ein freundliches oder neutrales Schiff, funkt es dich an: entschuldigen, Schaden bezahlen, Ausrede, drohen, „Das war Absicht!“ oder schweigen.', 'Der Tower fragt manchmal nach dem Grund deines Besuchs – mit eigenen Antworten für passende Aufträge.', 'Selten hakt der Funker nach (Ladung, Fahndung) und kann die Landung aus triftigem Grund für den Tag verweigern. Mit einem Auftrag für den Ort wirst du nie abgewiesen.']],
+    ['Verbessert', ['Geschütz- und Lasertürme feuern auf freundliche und neutrale Schiffe nur, wenn du sie vorher selbst von Hand beschossen hast.']],
+  ] },
+  { v: '0.51.0', t: 'Traktor-Animation & Route starten', g: [
+    ['Neue Inhalte', ['Das Traktorstrahl-Menü startet mit einer kurzen Animation: Strahlwellen ziehen Kisten heran, im Fracht-Reiter fallen deine Waren ins Raster.', 'Angenommene Aufträge haben in den Details den Knopf „Route festlegen und starten“: Mission aktiv setzen, Route planen und sofort abheben.']],
+    ['Verbessert', ['Deine Traktorstrahl-Auswahl wird zusätzlich im Browser gemerkt und gilt auch für neue Spiele.']],
+  ] },
+  { v: '0.50.0', t: 'Traktorstrahl-Menü & Fracht abwerfen', g: [
+    ['Neue Inhalte', ['Taste T öffnet im Flug ein Traktorstrahl-Menü, das Spiel pausiert dabei.', 'Traktorstrahl ein- und ausschalten und festlegen, welche Waren eingesammelt werden: einzeln, nach Kategorie oder per Schnellwahl (Alles, Nur legale, Nur wertvolle, Nichts).', 'Zweiter Reiter „Fracht“: aktuelle Ladung und freien Laderaum ansehen und Waren im All abwerfen (1 t oder alles).']],
+    ['Verbessert', ['Die Sammel-Auswahl wird mit dem Spielstand gespeichert.', 'Abgeworfene Fracht wird nicht sofort wieder eingesammelt.']],
+  ] },
   { v: '0.49.0', t: 'Größeres Radar & Polizei-Anfahrt', g: [
     ['Neue Inhalte', ['Kleiner Knopf ＋/－ am Radar: vergrößert oder verkleinert das Radar. Die Einstellung wird gemerkt.']],
     ['Verbessert', ['Ruft ein Schiff die Polizei (z. B. ein Frachter, den du ausrauben willst), braucht sie jetzt ein paar Sekunden für die Anfahrt – außer eine Streife ist ohnehin ganz in der Nähe, dann greift diese sofort ein.']],
@@ -1956,68 +2073,137 @@ function drawLocBackdrop(ctx, loc, W, H) {
     if (loc.look === 'pirate') { ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(0, 0, W, H); ctx.font = '60px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillText('☠', W - 100, H - 30); }
   }
 }
+// ---------- Bar-Szene: individueller Look je Ort (Fensterform, Lampen, Schild, Theke) ----------
+const _barStyleCache = {};
+function barStyle(loc) {
+  if (_barStyleCache[loc.id]) return _barStyleCache[loc.id];
+  const R = seeded(loc.id + 'barstyle'); const B = barOf(loc.id); const tr = loc.bar; const d = B.deco;
+  const rustic = ['hay', 'fog', 'vines', 'shrooms', 'icicles', 'sand'].includes(d);
+  const S = {
+    win: B.view === 'ocean' ? 'wide' : tr === 5 ? spick(R, ['arch', 'wide']) : tr === 4 ? spick(R, ['wide', 'round']) : tr === 1 ? 'grid' : spick(R, ['grid', 'round', 'arch']),
+    lamp: rustic ? 'lantern' : tr === 5 ? 'chandelier' : tr === 4 ? 'tube' : tr === 1 ? 'bulb' : spick(R, ['pendant', 'pendant', 'bulb']),
+    sign: d === 'pirate' ? 'wood' : tr === 1 ? 'neonBroken' : tr === 4 ? 'neon' : tr === 5 ? 'script' : rustic || tr === 2 ? 'wood' : spick(R, ['brass', 'neon']),
+    front: tr === 5 ? 'marble' : tr === 4 ? 'led' : tr === 1 ? 'metal' : spick(R, ['wood', 'wood', 'metal']),
+    lampN: 3 + Math.floor(R() * 3), guests: 0.35 + R() * 0.35, seed: R() * 100,
+  };
+  return (_barStyleCache[loc.id] = S);
+}
 function drawBar(ctx, loc, W, H, t) {
-  const BB = barOf(loc.id); const T = Object.assign({}, BAR_TIERS[loc.bar], BB.col); const R = seeded(loc.barName);
-  ctx.fillStyle = T.wall; ctx.fillRect(0, 0, W, H);
-  // Wanddeko
-  if (loc.bar === 1) { // abgeranzt: Rost, Flecken, kaputte Neonröhre
-    for (let i = 0; i < 30; i++) { ctx.fillStyle = `rgba(${90 + R() * 60},${40 + R() * 30},10,0.35)`; ctx.beginPath(); ctx.ellipse(R() * W, R() * H * 0.6, 10 + R() * 40, 5 + R() * 20, 0, 0, TAU); ctx.fill(); }
-    ctx.strokeStyle = '#555'; ctx.lineWidth = 4; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(R() * W, 0); ctx.lineTo(R() * W, H * 0.6); ctx.stroke(); }
-    const on = Math.sin(t * 23) + Math.sin(t * 7) > 0.3;
-    ctx.fillStyle = on ? T.light : '#401808'; ctx.shadowColor = T.light; ctx.shadowBlur = on ? 25 : 0; ctx.font = 'bold 34px monospace'; ctx.fillText(loc.barName.toUpperCase(), 40, 60); ctx.shadowBlur = 0;
-  } else if (loc.bar === 2) {
-    ctx.fillStyle = '#4a3a2a'; for (let x = 0; x < W; x += 40) ctx.fillRect(x, 0, 3, H * 0.6);
-    ctx.fillStyle = T.light; ctx.shadowColor = T.light; ctx.shadowBlur = 15; ctx.font = 'bold 30px serif'; ctx.fillText(loc.barName, 40, 60); ctx.shadowBlur = 0;
-    for (let i = 0; i < 4; i++) { ctx.fillStyle = '#ffcc66'; ctx.beginPath(); ctx.arc(150 + i * 200, 20, 8, 0, TAU); ctx.fill(); }
-  } else if (loc.bar === 3) {
-    ctx.fillStyle = '#5a3a2a'; ctx.fillRect(0, H * 0.35, W, 8);
-    for (let i = 0; i < 5; i++) { ctx.fillStyle = '#2a1a10'; ctx.fillRect(80 + i * 180, 70, 70, 50); ctx.fillStyle = spick(R, ['#7a4a2a', '#3a5a7a', '#7a2a2a']); ctx.fillRect(85 + i * 180, 75, 60, 40); }
-    ctx.fillStyle = T.light; ctx.font = 'italic bold 30px serif'; ctx.fillText(loc.barName, 40, 50);
-    for (let i = 0; i < 5; i++) { const g = ctx.createRadialGradient(100 + i * 200, 10, 2, 100 + i * 200, 10, 90); g.addColorStop(0, 'rgba(255,210,140,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-  } else if (loc.bar === 4) {
-    ctx.strokeStyle = T.light; ctx.lineWidth = 2; ctx.shadowColor = T.light; ctx.shadowBlur = 12;
-    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(0, 20 + i * 18); ctx.lineTo(W, 20 + i * 18 + Math.sin(t + i) * 6); ctx.stroke(); }
-    ctx.shadowBlur = 0; ctx.fillStyle = '#e0f8ff'; ctx.font = '300 32px sans-serif'; ctx.fillText(loc.barName.toUpperCase(), 40, 100);
-    // Hologramm-Barkeeper
-    ctx.globalAlpha = 0.4 + 0.2 * Math.sin(t * 5); ctx.fillStyle = '#4ad8ff'; ctx.beginPath(); ctx.ellipse(W * 0.45, H * 0.42, 18, 24, 0, 0, TAU); ctx.fill(); ctx.fillRect(W * 0.45 - 25, H * 0.48, 50, 50); ctx.globalAlpha = 1;
-  } else { // nobel
-    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, shade(T.wall, 0.25)); g.addColorStop(1, shade(T.wall, -0.3)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#ffd70033'; for (let x = 0; x < W; x += 80) { ctx.fillRect(x, 0, 4, H * 0.6); }
-    for (let i = 0; i < 3; i++) { // Kronleuchter
-      const cx = W * (0.2 + i * 0.3); ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, 30); ctx.stroke();
-      for (let k = 0; k < 9; k++) { const a = k / 8 * Math.PI; ctx.fillStyle = `rgba(255,${230 + Math.sin(t * 3 + k) * 25},200,0.9)`; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 40, 30 + Math.sin(a) * 20, 3, 0, TAU); ctx.fill(); }
-      const gl = ctx.createRadialGradient(cx, 40, 5, cx, 40, 120); gl.addColorStop(0, 'rgba(255,215,0,0.35)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
-    }
-    ctx.fillStyle = '#ffd700'; ctx.font = 'italic 34px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText(loc.barName, W / 2, 95); ctx.textAlign = 'left';
-  }
-  drawBarTheme(ctx, BB, W, H, t);
-  const cy = H * 0.62;
-  // Barkeeper (hinter der Theke)
-  if (loc.bar !== 4) { const bx = W * 0.5 + Math.sin(t * 0.35) * W * 0.32; const wipe = Math.sin(t * 6) * 8; const bc = loc.bar === 5 ? '#1a1a1a' : loc.bar === 1 ? '#3a2a20' : '#2a2a3a';
-    ctx.fillStyle = bc; ctx.beginPath(); ctx.ellipse(bx, cy - 12, 16, 26, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(bx, cy - 46, 10, 0, TAU); ctx.fill();
-    if (loc.bar === 5) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(bx - 4, cy - 34); ctx.lineTo(bx + 4, cy - 34); ctx.lineTo(bx, cy - 26); ctx.fill(); }
-    ctx.strokeStyle = bc; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(bx + 10, cy - 24); ctx.lineTo(bx + 22 + wipe, cy - 2); ctx.stroke(); ctx.fillStyle = '#ddd'; ctx.fillRect(bx + 18 + wipe, cy - 4, 10, 4); }
-  // Theke
-  ctx.fillStyle = loc.bar === 5 ? '#4a2a10' : loc.bar === 4 ? '#1a2a3a' : loc.bar === 1 ? '#3a2a1a' : '#5a3a1a'; ctx.fillRect(0, cy, W, H * 0.12);
-  ctx.fillStyle = loc.bar === 5 ? '#ffd700' : loc.bar === 4 ? T.light : '#8a6a4a'; ctx.fillRect(0, cy, W, 4);
-  // Flaschen
-  for (let i = 0; i < 26; i++) { const bx = 30 + i * (W - 60) / 26; ctx.fillStyle = spick(R, ['#3a7a3a', '#7a3a2a', '#c0a040', '#4a6aa0', '#a040a0']); ctx.globalAlpha = loc.bar === 1 ? 0.6 : 0.9; ctx.fillRect(bx, cy - 40 - R() * 10, 9, 40); ctx.fillRect(bx + 3, cy - 52, 3, 12); }
+  const BB = barOf(loc.id); const T = Object.assign({}, BAR_TIERS[loc.bar], BB.col); const R = seeded(loc.barName); const S = barStyle(loc);
+  const L_ = T.light; const cy = H * 0.62; const tr = loc.bar;
+  // Wand: Verlauf + feine Struktur
+  const wg = ctx.createLinearGradient(0, 0, 0, cy); wg.addColorStop(0, shade(T.wall, 0.18)); wg.addColorStop(1, shade(T.wall, -0.25)); ctx.fillStyle = wg; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = 0.18;
+  if (S.front === 'wood' || S.sign === 'wood') { ctx.fillStyle = shade(T.wall, -0.4); for (let x = 0; x < W; x += 46) ctx.fillRect(x, 0, 2, cy); }
+  else if (tr === 5) { ctx.strokeStyle = L_; ctx.lineWidth = 1; for (let x = 20; x < W; x += 90) { ctx.strokeRect(x, 18, 70, cy - 40); } }
+  else { ctx.strokeStyle = '#000'; ctx.lineWidth = 2; for (let x = 0; x < W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cy); ctx.stroke(); } for (let y = 40; y < cy; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
   ctx.globalAlpha = 1;
-  ctx.fillStyle = T.floor; ctx.fillRect(0, cy + H * 0.12, W, H);
-  // Hocker / Gäste-Silhouetten
-  for (let i = 0; i < 7; i++) { const sx = 60 + i * (W - 120) / 6; ctx.fillStyle = '#111'; ctx.fillRect(sx - 2, cy + H * 0.12, 4, 30); ctx.beginPath(); ctx.ellipse(sx, cy + H * 0.12, 14, 4, 0, 0, TAU); ctx.fill(); }
-  // Gäste auf den Hockern
-  const seatY = cy + H * 0.12; const PC = ['#4a4058', '#5a4636', '#36505a', '#544a6a', '#5a5a40'];
-  for (let i = 0; i < 7; i++) { if (R() < 0.45) continue; const sx = 60 + i * (W - 120) / 6; const ph = i * 1.7; const sway = loc.bar === 1 ? Math.sin(t * 1.3 + ph) * 3 : 0; const bob = Math.sin(t * 1.6 + ph) * 1.2; const c = spick(R, PC);
+  // Ortstypische Deko (gedämpft) + Fenster
+  ctx.save(); ctx.globalAlpha = 0.85; drawBarTheme(ctx, BB, W, H, t, true); ctx.restore();
+  drawBarWindow(ctx, BB, W, H, t, S, R);
+  // Rückbuffet: Spiegel, Regale mit hinterleuchteten Flaschen
+  const signR = drawBarSign(ctx, loc, S, L_, W, H, t); const sx0 = 24, sx1 = W * 0.56;
+  const mg = ctx.createLinearGradient(0, cy - 70, 0, cy); mg.addColorStop(0, 'rgba(255,255,255,0.03)'); mg.addColorStop(1, 'rgba(255,255,255,0.07)'); ctx.fillStyle = mg; ctx.fillRect(sx0, cy - 70, sx1 - sx0, 66);
+  for (let sh = 0; sh < 2; sh++) {
+    const y = cy - 62 - sh * 50; const xs = sh ? Math.min(sx1 - 120, signR + 24) : sx0; const gl = ctx.createLinearGradient(0, y - 30, 0, y + 2); gl.addColorStop(0, 'rgba(0,0,0,0)'); gl.addColorStop(1, hexA(L_, 0.35)); ctx.fillStyle = gl; ctx.fillRect(xs, y - 30, sx1 - xs, 32);
+    ctx.fillStyle = shade(T.wall, -0.5); ctx.fillRect(xs, y, sx1 - xs, 4); ctx.fillStyle = hexA(L_, 0.8); ctx.fillRect(xs, y + 4, sx1 - xs, 1.5);
+    const n = Math.max(4, Math.round((sx1 - xs) / 40)); for (let i = 0; i < n; i++) { if (R() < 0.12) continue; const bx = xs + 12 + i * (sx1 - xs - 24) / n + R() * 6; const kind = R(); const c = spick(R, ['#3a8a4a', '#8a3a2a', '#d0a040', '#4a7ac0', '#a04aa0', '#c8c8c8', '#2a5a3a']);
+      const bh = kind < 0.4 ? 30 : kind < 0.7 ? 22 : 26; const bw = kind < 0.4 ? 7 : kind < 0.7 ? 11 : 8;
+      ctx.fillStyle = c; ctx.globalAlpha = tr === 1 ? 0.65 : 0.92; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, y - bh, bw, bh, 2) : ctx.rect(bx, y - bh, bw, bh); ctx.fill(); ctx.fillRect(bx + bw / 2 - 1.5, y - bh - 9, 3, 9);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(bx + 1.5, y - bh + 3, 1.5, bh - 6); ctx.globalAlpha = 1; }
+  }
+  // Barkeeper hinter der Theke (Holo im modernen Stil)
+  if (tr === 4) { ctx.globalAlpha = 0.35 + 0.2 * Math.sin(t * 5); ctx.fillStyle = L_; const hx = W * 0.32 + Math.sin(t * 0.3) * W * 0.12; ctx.beginPath(); ctx.ellipse(hx, cy - 46, 10, 12, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(hx, cy - 16, 17, 24, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 0.15; for (let y = cy - 60; y < cy; y += 4) ctx.fillRect(hx - 20, y, 40, 1); ctx.globalAlpha = 1; }
+  else { const bx = W * 0.3 + Math.sin(t * 0.35) * W * 0.2; const wipe = Math.sin(t * 6) * 8; const bc = tr === 5 ? '#141414' : '#22222c';
+    ctx.fillStyle = bc; ctx.beginPath(); ctx.ellipse(bx, cy - 12, 16, 26, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(bx, cy - 46, 10, 0, TAU); ctx.fill();
+    ctx.strokeStyle = hexA(L_, 0.5); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx, cy - 46, 10, -2.6, -0.6); ctx.stroke(); ctx.beginPath(); ctx.ellipse(bx, cy - 12, 16, 26, 0, -2.4, -0.9); ctx.stroke();
+    if (tr === 5) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(bx - 4, cy - 34); ctx.lineTo(bx + 4, cy - 34); ctx.lineTo(bx, cy - 26); ctx.fill(); }
+    ctx.strokeStyle = bc; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(bx + 10, cy - 24); ctx.lineTo(bx + 22 + wipe, cy - 2); ctx.stroke(); ctx.fillStyle = '#ddd'; ctx.fillRect(bx + 18 + wipe, cy - 4, 10, 4); }
+  // Lampen mit Lichtkegeln
+  drawBarLamps(ctx, S, L_, W, H, t, cy);
+  // Theke: glänzende Platte + Front
+  const ch = H * 0.12; const top = ctx.createLinearGradient(0, cy - 3, 0, cy + 8);
+  const cTop = S.front === 'marble' ? '#d8d0c8' : S.front === 'led' ? '#1c2a3c' : S.front === 'metal' ? '#4a4c52' : '#6a4424';
+  top.addColorStop(0, shade(cTop, 0.35)); top.addColorStop(1, shade(cTop, -0.2)); ctx.fillStyle = top; ctx.fillRect(0, cy - 3, W, 11);
+  for (let i = 0; i < S.lampN; i++) { const lx = W * (0.08 + i * 0.84 / Math.max(1, S.lampN - 1)) * 0.62; const rg = ctx.createRadialGradient(lx, cy + 2, 1, lx, cy + 2, 60); rg.addColorStop(0, hexA(L_, 0.35)); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.fillRect(lx - 60, cy - 3, 120, 11); }
+  const fg = ctx.createLinearGradient(0, cy + 8, 0, cy + ch); fg.addColorStop(0, shade(cTop, -0.35)); fg.addColorStop(1, shade(cTop, -0.6)); ctx.fillStyle = fg; ctx.fillRect(0, cy + 8, W, ch - 8);
+  if (S.front === 'wood') { ctx.fillStyle = 'rgba(0,0,0,0.25)'; for (let x = 0; x < W; x += 28) ctx.fillRect(x, cy + 8, 2, ch - 8); }
+  else if (S.front === 'metal') { ctx.fillStyle = 'rgba(255,255,255,0.15)'; for (let x = 14; x < W; x += 70) { ctx.beginPath(); ctx.arc(x, cy + 14, 1.6, 0, TAU); ctx.arc(x, cy + ch - 6, 1.6, 0, TAU); ctx.fill(); } }
+  else if (S.front === 'marble') { ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; for (let i = 0; i < 12; i++) { const x = R() * W; ctx.beginPath(); ctx.moveTo(x, cy + 8); ctx.quadraticCurveTo(x + 30, cy + ch * 0.5, x - 10, cy + ch); ctx.stroke(); } ctx.fillStyle = '#ffd700'; ctx.fillRect(0, cy + ch - 3, W, 2); }
+  if (S.front === 'led') { const p = 0.6 + 0.4 * Math.sin(t * 2); ctx.fillStyle = hexA(L_, 0.7 * p); ctx.shadowColor = L_; ctx.shadowBlur = 12; ctx.fillRect(0, cy + ch - 4, W, 2); ctx.shadowBlur = 0; }
+  // Boden
+  const flg = ctx.createLinearGradient(0, cy + ch, 0, H); flg.addColorStop(0, shade(T.floor, 0.1)); flg.addColorStop(1, shade(T.floor, -0.4)); ctx.fillStyle = flg; ctx.fillRect(0, cy + ch, W, H);
+  ctx.fillStyle = hexA(L_, 0.06); ctx.fillRect(0, cy + ch, W, 6);
+  // Hocker + Gäste mit Randlicht
+  const seatY = cy + ch; const PC = ['#3a3448', '#4a3a2e', '#2e4048', '#443a56', '#4a4a36']; const n = 8;
+  for (let i = 0; i < n; i++) { const sx = 50 + i * (W - 100) / (n - 1);
+    ctx.fillStyle = '#0c0c10'; ctx.fillRect(sx - 2, seatY, 4, 30); ctx.beginPath(); ctx.ellipse(sx, seatY + 30, 12, 3, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = tr === 5 ? '#5a1a2a' : tr === 4 ? '#1e2e40' : '#1a1a20'; ctx.beginPath(); ctx.ellipse(sx, seatY, 15, 5, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = hexA(L_, 0.4); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(sx, seatY - 1, 15, 4, 0, Math.PI, TAU); ctx.stroke(); }
+  for (let i = 0; i < n; i++) { if (R() > S.guests) continue; const sx = 50 + i * (W - 100) / (n - 1); const ph = i * 1.7; const sway = tr === 1 ? Math.sin(t * 1.3 + ph) * 3 : 0; const bob = Math.sin(t * 1.6 + ph) * 1.2; const c = spick(R, PC);
     ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(sx + sway, seatY - 22 + bob, 13, 22, sway * 0.03, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(sx + sway * 1.4, seatY - 50 + bob, 9, 0, TAU); ctx.fill();
+    ctx.strokeStyle = hexA(L_, 0.55); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(sx + sway * 1.4, seatY - 50 + bob, 9, -2.8, -1.2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(sx + sway, seatY - 22 + bob, 13, 22, 0, -2.6, -1.4); ctx.stroke();
     const lift = Math.max(0, Math.sin(t * 0.6 + ph * 2)); ctx.strokeStyle = c; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(sx + 8, seatY - 34 + bob); ctx.lineTo(sx + 16, seatY - 22 - lift * 26 + bob); ctx.stroke();
-    ctx.fillStyle = loc.bar >= 4 ? 'rgba(120,220,255,0.8)' : 'rgba(255,190,70,0.85)'; ctx.fillRect(sx + 13, seatY - 30 - lift * 26 + bob, 6, 9); }
-  // Rauchschwaden / Deckenventilator / Kellner
-  if (loc.bar <= 2) { for (let i = 0; i < 6; i++) { const k = (t * 0.15 + i / 6) % 1; ctx.fillStyle = `rgba(200,200,200,${0.08 * (1 - k)})`; ctx.beginPath(); ctx.arc(80 + i * 170 + Math.sin(t + i) * 20, H * 0.75 - k * H * 0.7, 20 + k * 40, 0, TAU); ctx.fill(); }
-    ctx.save(); ctx.translate(W * 0.5, 14); ctx.rotate(t * 3); ctx.fillStyle = '#222'; for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.fillRect(0, -4, 60, 8); } ctx.restore(); }
-  if (loc.bar >= 4) { const wx = ((t * 60) % (W + 200)) - 100; ctx.fillStyle = loc.bar === 5 ? '#111' : '#1a3a5a'; ctx.beginPath(); ctx.ellipse(wx, H - 30, 14, 28, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(wx, H - 66, 10, 0, TAU); ctx.fill(); ctx.fillStyle = loc.bar === 5 ? '#ffd700' : '#4ad8ff'; ctx.fillRect(wx + 8, H - 60, 26, 3); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(wx + 12, H - 70, 4, 10); ctx.fillRect(wx + 24, H - 70, 4, 10); }
-  if (loc.bar === 3) { ctx.fillStyle = 'rgba(255,220,150,0.9)'; ctx.font = '22px serif'; for (let i = 0; i < 3; i++) { const k = (t * 0.3 + i / 3) % 1; ctx.globalAlpha = 1 - k; ctx.fillText('♪', W - 120 + Math.sin(k * 8 + i) * 15, H * 0.5 - k * 100); } ctx.globalAlpha = 1; ctx.fillStyle = '#5a2a2a'; ctx.fillRect(W - 150, H * 0.42, 50, 90); ctx.fillStyle = `hsl(${(t * 80) % 360},80%,60%)`; ctx.fillRect(W - 145, H * 0.45, 40, 20); }
-  if (loc.bar === 1) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(0, 0, W, H); }
+    ctx.fillStyle = tr >= 4 ? 'rgba(120,220,255,0.85)' : 'rgba(255,190,70,0.9)'; ctx.fillRect(sx + 13, seatY - 30 - lift * 26 + bob, 6, 9); }
+  // Atmosphäre: Rauch (einfach), Musiknoten (gemütlich), Kellner (modern/nobel)
+  if (tr <= 2) for (let i = 0; i < 5; i++) { const k = (t * 0.12 + i / 5) % 1; ctx.fillStyle = `rgba(200,200,200,${0.06 * (1 - k)})`; ctx.beginPath(); ctx.arc(80 + i * 210 + Math.sin(t + i) * 20, H * 0.8 - k * H * 0.7, 22 + k * 40, 0, TAU); ctx.fill(); }
+  if (tr === 3) { ctx.fillStyle = hexA(L_, 0.9); ctx.font = '20px serif'; for (let i = 0; i < 3; i++) { const k = (t * 0.3 + i / 3) % 1; ctx.globalAlpha = 1 - k; ctx.fillText('♪', W * 0.55 + Math.sin(k * 8 + i) * 15, H * 0.55 - k * 90); } ctx.globalAlpha = 1; }
+  if (tr >= 4) { const wx = ((t * 55) % (W + 200)) - 100; ctx.fillStyle = tr === 5 ? '#101010' : '#16283c'; ctx.beginPath(); ctx.ellipse(wx, H - 28, 13, 26, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(wx, H - 62, 9, 0, TAU); ctx.fill(); ctx.fillStyle = '#ccc'; ctx.fillRect(wx + 10, H - 50, 18, 3); }
+  // Staub im Licht + Vignette
+  for (let i = 0; i < 18; i++) { const x = (i * 131 + t * (6 + (i % 5))) % W, y = (i * 47 + Math.sin(t * 0.5 + i) * 20) % cy; ctx.fillStyle = hexA(L_, 0.12 + 0.1 * Math.sin(t * 2 + i)); ctx.fillRect(x, y, 1.5, 1.5); }
+  const vg = ctx.createRadialGradient(W / 2, H * 0.5, H * 0.3, W / 2, H * 0.5, W * 0.62); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${tr === 1 ? 0.6 : 0.42})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+}
+function hexA(hex, a) { const h = String(hex).replace('#', ''); const f = h.length === 3 ? h.split('').map(c => c + c).join('') : h.slice(0, 6); const n = parseInt(f, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+function drawBarWindow(ctx, B, W, H, t, S, R) {
+  const fr = shade(B.col.wall, 0.45);
+  const clipView = (path, x, y, w, h) => { ctx.save(); path(); ctx.clip(); drawBarView(ctx, B.view, x, y, w, h, t, R); const rg = ctx.createLinearGradient(x, y, x + w, y + h); rg.addColorStop(0, 'rgba(255,255,255,0.09)'); rg.addColorStop(0.4, 'rgba(255,255,255,0)'); rg.addColorStop(0.55, 'rgba(255,255,255,0.05)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = rg; ctx.fillRect(x, y, w, h); ctx.restore(); };
+  if (S.win === 'round') {
+    const r = H * 0.17, y = H * 0.27; for (let i = 0; i < 3; i++) { const x = W * 0.66 + i * r * 2.5; clipView(() => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); }, x - r, y - r, r * 2, r * 2); ctx.strokeStyle = fr; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); ctx.fillStyle = shade(fr, 0.2); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 2, 0, TAU); ctx.fill(); } }
+  } else if (S.win === 'arch') {
+    const x = W * 0.62, y = 16, w = W * 0.33, h = H * 0.46, r = w / 2;
+    const path = () => { ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + r * 0.55); ctx.ellipse(x + r, y + r * 0.55, r, r * 0.55, 0, Math.PI, TAU); ctx.lineTo(x + w, y + h); ctx.closePath(); };
+    clipView(path, x, y, w, h); ctx.strokeStyle = fr; ctx.lineWidth = 6; path(); ctx.stroke(); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + r, y + h); ctx.stroke();
+  } else if (S.win === 'wide') {
+    const x = W * 0.58, y = 12, w = W * 0.4, h = H * 0.47;
+    clipView(() => { ctx.beginPath(); ctx.rect(x, y, w, h); }, x, y, w, h); ctx.strokeStyle = fr; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = hexA(B.col.light, 0.5); ctx.lineWidth = 1; ctx.strokeRect(x - 4, y - 4, w + 8, h + 8);
+  } else {
+    const x = W * 0.6, y = 14, w = W * 0.36, h = H * 0.44;
+    clipView(() => { ctx.beginPath(); ctx.rect(x, y, w, h); }, x, y, w, h); ctx.strokeStyle = fr; ctx.lineWidth = 6; ctx.strokeRect(x, y, w, h); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + w / 3, y); ctx.lineTo(x + w / 3, y + h); ctx.moveTo(x + w * 2 / 3, y); ctx.lineTo(x + w * 2 / 3, y + h); ctx.stroke();
+  }
+}
+function drawBarSign(ctx, loc, S, L_, W, H, t) {
+  const name = loc.barName; ctx.save(); ctx.textBaseline = 'middle'; let right = 300;
+  if (S.sign === 'neon' || S.sign === 'neonBroken') {
+    const on = S.sign === 'neon' || Math.sin(t * 23) + Math.sin(t * 7) > -0.2; const f = S.sign === 'neon' ? '600 30px sans-serif' : 'bold 32px monospace'; ctx.font = f; const tw = ctx.measureText(name.toUpperCase()).width;
+    ctx.strokeStyle = hexA(L_, 0.25); ctx.lineWidth = 2; ctx.strokeRect(34, 22, tw + 28, 46); right = 62 + tw;
+    ctx.fillStyle = on ? '#fff' : shade(L_, -0.6); ctx.shadowColor = L_; ctx.shadowBlur = on ? 22 : 0; ctx.fillText(name.toUpperCase(), 48, 46); ctx.shadowBlur = on ? 8 : 0; ctx.fillStyle = on ? hexA(L_, 0.6) : 'rgba(0,0,0,0)'; ctx.fillText(name.toUpperCase(), 48, 46);
+  } else if (S.sign === 'wood') {
+    ctx.font = 'bold 26px Georgia, serif'; const tw = ctx.measureText(name).width; right = 70 + tw; const sw = Math.sin(t * 1.2) * 0.02;
+    ctx.translate(40 + (tw + 30) / 2, 20); ctx.rotate(sw); ctx.strokeStyle = '#2a2018'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-(tw + 30) / 2 + 12, 0); ctx.lineTo(-(tw + 30) / 2 + 12, 10); ctx.moveTo((tw + 30) / 2 - 12, 0); ctx.lineTo((tw + 30) / 2 - 12, 10); ctx.stroke();
+    ctx.fillStyle = '#5a3a1c'; ctx.fillRect(-(tw + 30) / 2, 10, tw + 30, 40); ctx.strokeStyle = '#3a2410'; ctx.lineWidth = 3; ctx.strokeRect(-(tw + 30) / 2, 10, tw + 30, 40); ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(-(tw + 30) / 2, 22, tw + 30, 2); ctx.fillRect(-(tw + 30) / 2, 36, tw + 30, 2);
+    ctx.fillStyle = shade(L_, 0.2); ctx.textAlign = 'center'; ctx.fillText(name, 0, 31);
+  } else if (S.sign === 'brass') {
+    ctx.font = 'italic bold 28px Georgia, serif'; const tw = ctx.measureText(name).width; right = 66 + tw; const g = ctx.createLinearGradient(0, 22, 0, 70); g.addColorStop(0, '#d8b060'); g.addColorStop(0.5, '#8a6420'); g.addColorStop(1, '#c09040');
+    ctx.fillStyle = g; ctx.fillRect(34, 22, tw + 32, 46); ctx.strokeStyle = '#4a3410'; ctx.lineWidth = 2; ctx.strokeRect(38, 26, tw + 24, 38); ctx.fillStyle = '#2a1a08'; ctx.fillText(name, 50, 46); ctx.fillStyle = 'rgba(255,240,200,0.35)'; ctx.fillText(name, 49, 45);
+  } else {
+    ctx.font = 'italic 34px Georgia, serif'; ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(name, 46, 48); ctx.fillStyle = L_; ctx.shadowColor = L_; ctx.shadowBlur = 10; ctx.fillText(name, 44, 46); ctx.shadowBlur = 0; const tw = ctx.measureText(name).width; ctx.strokeStyle = hexA(L_, 0.6); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(44, 70); ctx.lineTo(44 + tw, 70); ctx.stroke(); right = 44 + tw;
+  }
+  ctx.restore(); return right;
+}
+function drawBarLamps(ctx, S, L_, W, H, t, cy) {
+  const n = S.lampN; const x0 = W * 0.05, x1 = W * 0.55;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + (x1 - x0) * (n === 1 ? 0.5 : i / (n - 1)); const flick = S.lamp === 'bulb' && i === 1 ? (Math.sin(t * 19) + Math.sin(t * 5.3) > 0.6 ? 0.25 : 1) : 1;
+    const ly = S.lamp === 'chandelier' ? 34 : S.lamp === 'tube' ? 8 : 46;
+    // Lichtkegel
+    const cg = ctx.createLinearGradient(0, ly, 0, cy); cg.addColorStop(0, hexA(L_, 0.22 * flick)); cg.addColorStop(1, hexA(L_, 0)); ctx.fillStyle = cg;
+    const spread = S.lamp === 'tube' ? 70 : 55; ctx.beginPath(); ctx.moveTo(x - 8, ly); ctx.lineTo(x + 8, ly); ctx.lineTo(x + spread, cy); ctx.lineTo(x - spread, cy); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5;
+    if (S.lamp === 'pendant' || S.lamp === 'bulb') { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ly - 8); ctx.stroke(); if (S.lamp === 'pendant') { ctx.fillStyle = '#1a1a1e'; ctx.beginPath(); ctx.moveTo(x - 14, ly); ctx.lineTo(x - 6, ly - 10); ctx.lineTo(x + 6, ly - 10); ctx.lineTo(x + 14, ly); ctx.fill(); } ctx.fillStyle = hexA('#fff2cc', flick); ctx.shadowColor = L_; ctx.shadowBlur = 14 * flick; ctx.beginPath(); ctx.arc(x, ly, 4, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; }
+    else if (S.lamp === 'lantern') { const sw = Math.sin(t * 1.4 + i) * 3; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + sw, ly - 12); ctx.stroke(); ctx.fillStyle = '#2a1a10'; ctx.fillRect(x + sw - 7, ly - 12, 14, 18); ctx.fillStyle = hexA('#ffcf6a', 0.8 + 0.2 * Math.sin(t * 7 + i)); ctx.shadowColor = '#ffb040'; ctx.shadowBlur = 16; ctx.fillRect(x + sw - 5, ly - 9, 10, 12); ctx.shadowBlur = 0; }
+    else if (S.lamp === 'tube') { ctx.fillStyle = L_; ctx.shadowColor = L_; ctx.shadowBlur = 14; ctx.fillRect(x - 40, ly - 2, 80, 3); ctx.shadowBlur = 0; }
+    else { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ly - 10); ctx.stroke(); for (let k = 0; k < 7; k++) { const a = k / 6 * Math.PI; ctx.fillStyle = `rgba(255,${230 + Math.sin(t * 3 + k) * 25},200,0.95)`; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 24, ly - 6 + Math.sin(a) * 10, 2.5, 0, TAU); ctx.fill(); } const gl = ctx.createRadialGradient(x, ly, 2, x, ly, 70); gl.addColorStop(0, hexA(L_, 0.3)); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gl; ctx.fillRect(x - 70, ly - 70, 140, 140); }
+  }
 }
 // Animierte Ebene über dem Stations-/Planetenbild
 function drawHeaderLife(ctx, loc, W, H, t) {
@@ -3112,7 +3298,7 @@ const KEY_ACTIONS = [
   { id: 'jump', name: 'Springen (Sprungtor)', grp: 'Aktionen', def: ['KeyJ', ''] },
   { id: 'hail', name: 'Funken', grp: 'Aktionen', def: ['KeyV', ''] },
   { id: 'help', name: 'Polizei um Hilfe rufen', grp: 'Kampf', def: ['KeyH', ''] },
-  { id: 'tractor', name: 'Traktorstrahl an/aus', grp: 'Aktionen', def: ['KeyT', ''] },
+  { id: 'tractor', name: 'Traktorstrahl & Fracht (Menü)', grp: 'Aktionen', def: ['KeyT', ''] },
   { id: 'map', name: 'Galaxiekarte', grp: 'Karte', def: ['KeyM', ''] },
   { id: 'sysmap', name: 'Systemkarte', grp: 'Karte', def: ['KeyN', ''] },
   { id: 'clearWp', name: 'Wegpunkt löschen', grp: 'Karte', def: ['KeyB', ''] },
@@ -3136,7 +3322,7 @@ function kn(a) { const b = KEYMAP[a] || []; return b.filter(Boolean).map(keyName
 function kn1(a) { const b = KEYMAP[a] || []; return keyName(b[0] || b[1]); }
 
 // ===================== BAR-THEMEN: Wanddeko + Panoramafenster =====================
-function drawBarTheme(ctx, B, W, H, t) {
+function drawBarTheme(ctx, B, W, H, t, noWin) {
   const R = seeded(B.keeper.name + 'deco'); const top = H * 0.6;
   const deco = B.deco;
   if (deco === 'vines' || deco === 'shrooms') {
@@ -3181,6 +3367,7 @@ function drawBarTheme(ctx, B, W, H, t) {
     for (let i = 0; i < 8; i++) { const x = ((t * 10 + i * 90) % (W * 0.55)), y = top - 8 - ((t * 25 + i * 37) % (top - 10)); ctx.strokeStyle = 'rgba(180,240,255,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 3 + (i % 3), 0, TAU); ctx.stroke(); }
   }
   // Panoramafenster
+  if (noWin) return;
   const wx = W * 0.6, wy = 14, ww = W * 0.36, wh = H * 0.44;
   ctx.save(); ctx.beginPath(); ctx.rect(wx, wy, ww, wh); ctx.clip();
   drawBarView(ctx, B.view, wx, wy, ww, wh, t, R);
@@ -4989,7 +5176,7 @@ function updatePlayer(dt) {
   if (!W.pcd) W.pcd = [];
   const prim = G.ship.fit.p; const np = prim.length;
   let fa = G.ang; if (W.target && !W.target.dead) { const lp = leadPoint(W.target); const la = Math.atan2(lp.y - G.pos.y, lp.x - G.pos.x); if (Math.abs(angDiff(G.ang, la)) < 0.3) fa = la; }
-  playerTurrets(dt, st);
+  playerTurrets(dt, st); updateHitHail();
   let shotSfx = null;
   for (let i = 0; i < np; i++) {
     const id = prim[i]; W.pcd[i] = (W.pcd[i] || 0) - dt; if (!id || !(grpOf('p', i) === 'R' ? fireR : fireL)) continue;
@@ -5100,7 +5287,14 @@ function damagePlayer(dmg, from, quiet, ang) {
   const sd = Math.min(G.ship.shield, dmg); G.ship.shield -= sd; G.ship.hull -= (dmg - sd);
   if (G.ship.hull <= 0) { G.ship.hull = 0; explode(G.pos.x, G.pos.y, '#ffb04a', 80); mode = 'dead'; sfx('boom'); setTimeout(() => UI.showDeath(), 1500); }
 }
-function damageNPC(n, dmg, byPlayer) {
+// Türme dürfen feuern: Feinde – oder Schiffe, die du vorher selbst von Hand beschossen hast
+function turretOK(n) { return !n.ast && !n.dead && (hostileToPlayer(n) || (!!n.manualHit && !(W.hitHailQ && W.hitHailQ.n === n))); }
+const HIT_HAIL_KINDS = ['trader', 'police', 'patrol', 'pirate'];
+function damageNPC(n, dmg, byPlayer, tur) {
+  if (byPlayer && !tur && !n.dead && !n.ast) {
+    const wasHost = hostileToPlayer(n); n.manualHit = true;
+    if (!wasHost && HIT_HAIL_KINDS.includes(n.kind) && !n.boss && (!n.hitHailT || W.t - n.hitHailT > 25) && n.hull - dmg > 0) { n.hitHailT = W.t; W.hitHailQ = { n, t: W.t + 0.45 }; }
+  }
   const sd = Math.min(n.shield, dmg); n.shield -= sd; n.hull -= (dmg - sd);
   for (let i = 0; i < 3; i++) W.parts.push({ x: n.x, y: n.y, vx: rand(-80, 80), vy: rand(-80, 80), life: 0.3, max: 0.3, color: sd > 0 ? '#6ad8ff' : '#ffb04a', size: 2 });
   shieldFlash(n.x, n.y, npcRadius(n) + 8, sd > 0);
@@ -5111,15 +5305,36 @@ function damageNPC(n, dmg, byPlayer) {
     if (!busy) n.ff = (n.ff || 0) + 1;
     if (busy || n.ff < (n.kind === 'police' ? 6 : 2)) { counts = false; if (!n.ffWarned) { n.ffWarned = true; msg(`Achtung: Du hast ${n.kind === 'police' ? 'die Polizei' : 'einen Händler'} getroffen!${busy ? ' (Im Gefecht – wird toleriert)' : ''}`, '#ffb04a'); } }
   }
-  if (counts && n.hitBy !== 'player') {
-    n.hitBy = 'player';
-    const sec = sysSec(G.sys);
-    if (n.kind === 'trader') { n.flee = 15; G.rep.pirates += 1; crimeAgainst(n, { wanted: sec > 0 ? 12 : 3, rep: ['guild', -3], what: 'einen Händler' }); }
-    if (n.kind === 'police') { G.wanted += 15; G.rep[n.fac || 'fed'] -= 4; msg('Du greifst die Polizei an!', '#ff5a5a'); W.npcs.filter(o => o.kind === 'police').forEach(o => o.hitBy = 'player'); }
-    if (n.kind === 'patrol' && !facHostile(n.fac)) { G.rep[n.fac] -= 4; if (sysOwner(G.sys) === n.fac) crimeAgainst(n, { wanted: 10, what: 'ein Schiff von ' + FACTIONS[n.fac].name }); msg(`Du greifst ${FACTIONS[n.fac].name} an!`, '#ff5a5a'); W.npcs.filter(o => o.kind === 'patrol' && o.fac === n.fac).forEach(o => o.hitBy = 'player'); }
-    if (n.kind === 'pirate' && !piratesHostile()) { G.rep.pirates -= 5; }
-  }
+  if (counts && n.hitBy !== 'player') provokeNPC(n);
   if (n.hull <= 0 && !n.dead) killNPC(n, byPlayer);
+}
+// Schiff wird durch dich zum Gegner (Straftat, Ruf, Gruppe greift an)
+function provokeNPC(n) {
+  if (n.hitBy === 'player') return;
+  n.hitBy = 'player'; n.provokedT = W.t;
+  const sec = sysSec(G.sys);
+  if (n.kind === 'trader') { n.flee = 15; G.rep.pirates += 1; crimeAgainst(n, { wanted: sec > 0 ? 12 : 3, rep: ['guild', -3], what: 'einen Händler' }); }
+  if (n.kind === 'police') { G.wanted += 15; G.rep[n.fac || 'fed'] -= 4; msg('Du greifst die Polizei an!', '#ff5a5a'); W.npcs.filter(o => o.kind === 'police').forEach(o => o.hitBy = 'player'); }
+  if (n.kind === 'patrol' && !facHostile(n.fac)) { G.rep[n.fac] -= 4; if (sysOwner(G.sys) === n.fac) crimeAgainst(n, { wanted: 10, what: 'ein Schiff von ' + FACTIONS[n.fac].name }); msg(`Du greifst ${FACTIONS[n.fac].name} an!`, '#ff5a5a'); W.npcs.filter(o => o.kind === 'patrol' && o.fac === n.fac).forEach(o => o.hitBy = 'player'); }
+  if (n.kind === 'pirate' && !piratesHostile()) { G.rep.pirates -= 5; }
+}
+// Entschuldigung angenommen / Schaden bezahlt: Schiff beruhigt sich wieder
+function forgiveNPC(n) {
+  n.manualHit = false; n.ff = 0; n.ffWarned = false; n.lastAtk = null; if (n.target === PLAYER) n.target = null;
+  if (n.sos) { n.sos = null; n.crime = null; msg(`📡 ${n.name} bricht den Notruf ab.`, '#9ad8ff'); }
+  if (n.hitBy === 'player') {
+    n.hitBy = null;
+    if (n.kind === 'police' && !policeHostile()) W.npcs.filter(o => o.kind === 'police' && o.hitBy === 'player').forEach(o => { o.hitBy = null; o.manualHit = false; if (o.target === PLAYER) o.target = null; });
+    if (n.kind === 'patrol') W.npcs.filter(o => o.kind === 'patrol' && o.fac === n.fac && o.hitBy === 'player').forEach(o => { o.hitBy = null; o.manualHit = false; if (o.target === PLAYER) o.target = null; });
+  }
+  if (W.tur) for (const T of W.tur) if (T.tgt === n) T.tgt = null;
+}
+// Funkruf nach Beschuss eines freundlichen/neutralen Schiffs (kurz verzögert, damit man den Treffer sieht)
+function updateHitHail() {
+  const q = W.hitHailQ; if (!q || W.t < q.t) return;
+  if (q.n.dead || hostileToPlayer(q.n) && q.n.hitBy !== 'player') { W.hitHailQ = null; return; }
+  if (mode !== 'space' || UI.modalOpen()) { if (W.t > q.t + 4) W.hitHailQ = null; return; }
+  W.hitHailQ = null; UI.hitHail(q.n);
 }
 // Fracht beim Abschuss: Frachter verlieren ihre ganze Ladung, andere Schiffe nur wenig
 function dropNPCCargo(n) {
@@ -5184,10 +5399,10 @@ function updateShots(dt) {
     } else {
       for (const m of W.missiles) if (m.life > 0 && segDist(s, m.x, m.y) < 12) { s.life = 0; m.life = 0; explodeSmall(m.x, m.y); addXP(2); break; } if (s.life <= 0) continue;
       if (!s.turret && mineShotHit(s)) continue;
-      for (const n of W.npcs) if (!n.dead && !(s.turret && !hostileToPlayer(n)) && segDist(s, n.x, n.y) < npcRadius(n) + (s.kind === 'plasma' ? 8 : 4)) {
+      for (const n of W.npcs) if (!n.dead && !(s.turret && !turretOK(n)) && segDist(s, n.x, n.y) < npcRadius(n) + (s.kind === 'plasma' ? 8 : 4)) {
         s.life = 0; let d = s.dmg; if (s.shieldMul && n.shield > 0) d = Math.min(n.shield, d * s.shieldMul) + Math.max(0, d - n.shield / s.shieldMul);
-        damageNPC(n, d, true);
-        if (s.splash) { explodeSmall(s.x, s.y); for (const o of W.npcs) if (o !== n && !o.dead && Math.hypot(o.x - s.x, o.y - s.y) < s.splash + npcRadius(o)) damageNPC(o, s.dmg * 0.5, true); }
+        damageNPC(n, d, true, s.turret);
+        if (s.splash) { explodeSmall(s.x, s.y); for (const o of W.npcs) if (o !== n && !o.dead && Math.hypot(o.x - s.x, o.y - s.y) < s.splash + npcRadius(o)) damageNPC(o, s.dmg * 0.5, true, s.turret); }
         if (s.kind === 'rail') for (let k = 0; k < 8; k++) W.parts.push({ x: s.x, y: s.y, vx: rand(-200, 200), vy: rand(-200, 200), life: 0.3, max: 0.3, color: '#e8f4ff', size: 3 });
         break;
       }
@@ -5208,13 +5423,15 @@ async function tryLand(id) {
   const L = LOCS[id]; const sec = sysSec(G.sys);
   if (Math.hypot(G.vel.x, G.vel.y) > 260) { msg('Zu schnell zum Landen! Abbremsen (S).', '#ffb04a'); return; }
   const lawless = L.look === 'pirate' || L.sys === 'tortuga';
-  if (!lawless && G.wanted >= 50 && sec >= 2) { msg(`Landeerlaubnis verweigert: Du wirst gesucht (Fahndung ${Math.round(G.wanted)}).`, '#ff5a5a'); sfx('alarm'); return; }
+  const temp = (G.tempLand && G.tempLand[id] === G.day) || G.missions.some(m => m.to === id); const denied = G.towerDeny && G.towerDeny[id] === G.day && !G.missions.some(m => m.to === id);
+  if (!lawless && G.wanted >= 50 && sec >= 2 && !temp) { if (denied) { msg(`🛑 ${L.name} hat dir heute die Landung verweigert. Versuch es nach dem nächsten Sprung erneut.`, '#ff5a5a'); return; } if (!(await UI.towerRefuse(L, id, 'wanted'))) return; }
   const own = sysOwner(L.sys); const cover = G.missions.some(m => m.to === id && (m.type === 'sabot' || m.type === 'peace'));
-  if (!cover && landRefused(id)) { msg(`Landeerlaubnis verweigert: ${FACTIONS[own].name} ${atWar(G.faction, own) ? 'ist im Krieg mit deiner Fraktion' : 'traut dir nicht (Ruf zu niedrig)'}.`, '#ff5a5a'); sfx('alarm'); return; }
+  if (!cover && !temp && landRefused(id)) { if (denied) { msg(`🛑 ${L.name} hat dir heute die Landung verweigert. Versuch es nach dem nächsten Sprung erneut.`, '#ff5a5a'); return; } if (!(await UI.towerRefuse(L, id, 'rep'))) return; }
   if (W.npcs.some(n => hostileToPlayer(n) && Math.hypot(n.x - G.pos.x, n.y - G.pos.y) < 700)) { msg('Landung nicht möglich: Feinde in der Nähe!', '#ff5a5a'); return; }
+  if (G.towerDeny && G.towerDeny[id] === G.day && !G.missions.some(m => m.to === id)) { msg(`🛑 ${L.name} hat dir heute die Landung verweigert. Versuch es nach dem nächsten Sprung erneut.`, '#ff5a5a'); sfx('alarm'); return; }
   if (W.scan) { msg('Landung verweigert: Eine Polizeikontrolle läuft. Warte den Scan ab.', '#ff9a4a'); return; }
   const manual = Dock3D.manualOn(); const padN = randi(...Dock3D.padRange(L));
-  await UI.towerComm(L, padN, manual);
+  if (await UI.towerComm(L, padN, manual, id) === false) return;
   mode = 'anim'; const snd = sfx('land');
   await Anim3D.play('land', { cine: { kick: L.home ? '🏡 Heimkehr' : L.type === 'planet' ? 'Landeanflug' : 'Andockmanöver', title: esc(L.name), sub: `${esc(SYSTEMS[L.sys].name)} · ${esc(GALAXIES[SYSTEMS[L.sys].gal].name)}${sysOwner(L.sys) ? ' · ' + FACTIONS[sysOwner(L.sys)].name : ''}`, at: 0.6 }, loc: L, partial: manual, shape: SHIPS[G.ship.type].shape, color: G.ship.color, paint: G.ship.paint, variant: animVariant(), caption: `<b>${esc(L.name)}</b><br>${L.type === 'planet' ? 'Landeanflug' : 'Andockmanöver'} … <small>(Leertaste: überspringen)</small>` });
   if (snd) snd.stop(manual ? 0.4 : 1.2);
@@ -6009,10 +6226,16 @@ function minedPickup(d, q) {
   }
 }
 // Traktorstrahl: bis zu N Strahlen gleichzeitig, holt Fracht sichtbar heran
+// Sammel-Filter: im Spielstand (G.tractorSkip) und zusätzlich browserweit (ksa_tractor) gemerkt
+function getTractorSkip() {
+  if (!G.tractorSkip || typeof G.tractorSkip !== 'object') { let v = {}; try { v = JSON.parse(localStorage.getItem('ksa_tractor') || '{}') || {}; } catch (e) { v = {}; } G.tractorSkip = typeof v === 'object' ? v : {}; }
+  return G.tractorSkip;
+}
 function updateTractor(dt, st) {
   W.tractor = []; if (G.tractorOff) { for (const d of W.drops) d.lock = 0; return; }
   const free0 = cargoFree(); const hostile = hostilesNear(350);
-  const cands = []; for (const d of W.drops) { if (d.taken) continue; d.dist = Math.hypot(d.x - G.pos.x, d.y - G.pos.y); if (d.dist < st.tractor) cands.push(d); else d.lock = 0; }
+  const skip = getTractorSkip();
+  const cands = []; for (const d of W.drops) { if (d.taken) continue; d.dist = Math.hypot(d.x - G.pos.x, d.y - G.pos.y); if (d.jett && d.dist > st.tractor + 150) d.jett = false; if (d.dist < st.tractor && !d.jett && !skip[d.good]) cands.push(d); else d.lock = 0; }
   cands.sort((a, b) => a.dist - b.dist);
   let beams = 0;
   for (const d of cands) {
@@ -6128,8 +6351,8 @@ function playerTurrets(dt, st) {
     const mp = turretMount(i, G.pos.x, G.pos.y, G.ang, 1.15); T.x = mp.x; T.y = mp.y;
     // Ziel: erfasstes feindliches Ziel, sonst nächster Feind in Reichweite
     let tgt = null; const t0 = W.target;
-    if (t0 && !t0.ast && !t0.dead && hostileToPlayer(t0) && Math.hypot(t0.x - mp.x, t0.y - mp.y) < w.range) tgt = t0;
-    else { let bd = w.range; for (const n of W.npcs) { if (n.dead || !hostileToPlayer(n)) continue; const d = Math.hypot(n.x - mp.x, n.y - mp.y); if (d < bd) { bd = d; tgt = n; } } }
+    if (t0 && turretOK(t0) && Math.hypot(t0.x - mp.x, t0.y - mp.y) < w.range) tgt = t0;
+    else { let bd = w.range; for (const n of W.npcs) { if (!turretOK(n)) continue; const d = Math.hypot(n.x - mp.x, n.y - mp.y); if (d < bd) { bd = d; tgt = n; } } }
     if (!tgt) { turretTurn(T, G.ang, dt, 3); return; }
     T.tgt = tgt;
     const lp = turretLead(mp.x, mp.y, tgt, w.vel || 0); const want = Math.atan2(lp.y - mp.y, lp.x - mp.x);
@@ -6138,7 +6361,7 @@ function playerTurrets(dt, st) {
     if (w.turret === 'beam') {
       const len = Math.hypot(tgt.x - mp.x, tgt.y - mp.y) - npcRadius(tgt) * 0.5;
       W.beams.push({ x1: mp.x, y1: mp.y, x2: mp.x + Math.cos(T.a) * len, y2: mp.y + Math.sin(T.a) * len, c: w.color, hit: true, thin: true });
-      damageNPC(tgt, w.dps * st.dmgMul * dt, true);
+      damageNPC(tgt, w.dps * st.dmgMul * dt, true, true);
       if (Math.random() < 0.3) W.parts.push({ x: tgt.x, y: tgt.y, vx: rand(-90, 90), vy: rand(-90, 90), life: 0.2, max: 0.2, color: w.color, size: 2.5 });
     } else if (T.cd <= 0) {
       T.cd = w.rate / st.fireMul;
@@ -7473,6 +7696,7 @@ const Music = (() => {
   const moods = {
     space: { bpm: 68, gain: null, target: 0, step: 0, next: 0, chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62], [57, 60, 64], [52, 55, 59], [53, 57, 60], [55, 59, 62]] }, // Am F C G Am Em F G
     combat: { bpm: 138, gain: null, target: 0, step: 0, next: 0, chords: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]] }, // Dm Bb C A
+    bar: { bpm: 92, gain: null, target: 0, step: 0, next: 0, style: 'lounge', chords: [] },
   };
   let started = false, cur = 'space', calmT = 0, timer = null;
   function start() {
@@ -7483,12 +7707,12 @@ const Music = (() => {
   }
   function setMood(k, now) {
     cur = k; if (!started) return; const t = AC.currentTime;
-    for (const n in moods) { const m = moods[n]; const tg = n === k ? (k === 'station' ? 0.5 : 1) : 0.0001; m.target = tg; m.gain.gain.cancelScheduledValues(t); m.gain.gain.setValueAtTime(Math.max(0.0001, m.gain.gain.value), t); m.gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, tg), t + (now ? 0.1 : n === 'combat' && k === 'combat' ? 1.2 : 3)); }
+    for (const n in moods) { const m = moods[n]; const tg = n === k ? (k === 'station' ? 0.5 : k === 'bar' ? 0.85 : 1) : 0.0001; m.target = tg; m.gain.gain.cancelScheduledValues(t); m.gain.gain.setValueAtTime(Math.max(0.0001, m.gain.gain.value), t); m.gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, tg), t + (now ? 0.1 : n === 'combat' && k === 'combat' ? 1.2 : 3)); }
   }
   function tick() {
     if (!AU || AC.state !== 'running') return;
     const ahead = AC.currentTime + 0.25;
-    for (const n in moods) { const m = moods[n]; if (m.target < 0.01 && m.gain.gain.value < 0.005) { m.next = AC.currentTime + 0.05; continue; } while (m.next < ahead) { (n === 'space' ? spaceStep : combatStep)(m, m.step, m.next); m.step++; m.next += 60 / m.bpm / 2; } }
+    for (const n in moods) { const m = moods[n]; if (m.target < 0.01 && m.gain.gain.value < 0.005) { m.next = AC.currentTime + 0.05; continue; } while (m.next < ahead) { (n === 'space' ? spaceStep : n === 'bar' ? barStep : combatStep)(m, m.step, m.next); m.step++; m.next += 60 / m.bpm / 2; } }
   }
   // Pad: mehrere verstimmte Sägezähne, weich gefiltert
   function pad(m, notes, at, dur, vol) {
@@ -7531,6 +7755,49 @@ const Music = (() => {
     // Bläser-Akzent am Taktanfang
     if (beat === 0) for (const nt of ch) { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = N(nt + 12); const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(2500, at); f.frequency.exponentialRampToValueAtTime(600, at + 0.4); const g = AC.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.03, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.5); o.connect(f); f.connect(g); g.connect(m.gain); g.connect(AU.verb); o.start(at); o.stop(at + 0.55); }
   }
+
+  // ---------- Bar-Musik: mehrere Stile ----------
+  const BAR_SONGS = {
+    lounge: { bpm: 96, swing: 0.32, chords: [[50, 53, 57, 60], [43, 47, 50, 53], [48, 52, 55, 59], [45, 49, 52, 55]] },
+    cantina: { bpm: 136, swing: 0, chords: [[48, 52, 55], [53, 57, 60], [55, 59, 62], [48, 52, 55], [57, 60, 64], [53, 57, 60], [55, 59, 62], [48, 52, 55]] },
+    synth: { bpm: 104, swing: 0, chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] },
+    blues: { bpm: 78, swing: 0.36, chords: [[40, 44, 47, 50], [40, 44, 47, 50], [40, 44, 47, 50], [40, 44, 47, 50], [45, 49, 52, 55], [45, 49, 52, 55], [40, 44, 47, 50], [40, 44, 47, 50], [47, 51, 54, 57], [45, 49, 52, 55], [40, 44, 47, 50], [47, 51, 54, 57]] },
+    rock: { bpm: 122, swing: 0, chords: [[40, 47, 52], [48, 55, 60], [50, 57, 62], [45, 52, 57]] },
+    ambient: { bpm: 58, swing: 0, chords: [[52, 59, 64, 66], [48, 55, 62, 64], [53, 60, 64, 69], [50, 57, 62, 66]] },
+  };
+  function setBarStyle(st) { const S = BAR_SONGS[st] || BAR_SONGS.lounge; const m = moods.bar; if (m.style === st && m.chords.length) return; m.style = st; m.bpm = S.bpm; m.chords = S.chords; m.swing = S.swing; m.step = 0; }
+  function barStep(m, s, at) {
+    const half = 60 / m.bpm / 2; const bar = Math.floor(s / 8), beat = s % 8, ch = m.chords[bar % m.chords.length]; const st = m.style;
+    if (m.swing && beat % 2) at += half * m.swing;
+    if (st === 'lounge') {
+      if (beat % 2 === 0) { const wb = [ch[0], ch[1], ch[2], ch[1] + (bar % 2 ? 2 : -1)][beat / 2]; pluck(m, wb - 12, at, 0.11, 'sine', half * 1.8, false); }
+      if (beat === 2 || beat === 5) for (const nt of ch) pluck(m, nt + 12, at, 0.018, 'triangle', half * 1.4, true);
+      if (beat % 2 === 0 || beat === 5) drum(m, 'hat', at, beat % 4 === 2 ? 0.9 : 0.5);
+      if (beat === 4 && Math.random() < 0.3) drum(m, 'snare', at, 0.25);
+      if ((beat === 1 || beat === 6) && Math.random() < 0.45) pluck(m, ch[1 + Math.floor(Math.random() * (ch.length - 1))] + 24, at, 0.03, 'sine', 0.6, true);
+    } else if (st === 'cantina') {
+      if (beat === 0 || beat === 4) pluck(m, ch[beat ? 2 : 0] - 12, at, 0.12, 'triangle', half * 1.6, false);
+      if (beat === 2 || beat === 6) for (const nt of ch) pluck(m, nt + 12, at, 0.02, 'square', half * 0.6, false);
+      if (beat % 2 === 0) drum(m, 'hat', at, 0.5);
+      const scale = [0, 2, 4, 7, 9]; if (Math.random() < 0.6) pluck(m, ch[0] + 24 + scale[(s * 3 + bar) % 5], at, 0.03, 'square', half * 0.8, true);
+    } else if (st === 'synth') {
+      if (beat === 0 || beat === 4) drum(m, 'kick', at, 0.55); if (beat === 4) drum(m, 'snare', at, 0.3); drum(m, 'hat', at, 0.3);
+      for (let k = 0; k < 2; k++) pluck(m, ch[(beat * 2 + k) % 3] + 12 + ((beat * 2 + k) % 6 >= 3 ? 12 : 0), at + k * half / 2, 0.025, 'sawtooth', half * 0.5, true);
+      if (beat === 0) { pad(m, ch, at, half * 8, 0.012); pluck(m, ch[0] - 24, at, 0.1, 'sawtooth', half * 7, false); }
+    } else if (st === 'blues') {
+      const bn = [ch[0], ch[0], ch[0] + 4, ch[0] + 7, ch[0] + 9, ch[0] + 7, ch[0] + 4, ch[0] + 2][beat]; pluck(m, bn - 12 + 12, at, 0.08, 'sawtooth', half * 0.9, false);
+      if (beat === 2 || beat === 6) drum(m, 'snare', at, 0.3); if (beat === 0 || beat === 4) drum(m, 'kick', at, 0.45); drum(m, 'hat', at, 0.25);
+      if (Math.random() < 0.28) { const bl = [0, 3, 5, 6, 7, 10]; pluck(m, ch[0] + 24 + bl[Math.floor(Math.random() * 6)], at, 0.035, 'triangle', half * 1.6, true); }
+    } else if (st === 'rock') {
+      if (beat !== 7) pluck(m, ch[0] - 12, at, 0.1, 'square', half * 0.8, false);
+      if (beat === 0 || beat === 3 || beat === 4) drum(m, 'kick', at, 0.7); if (beat === 2 || beat === 6) drum(m, 'snare', at, 0.6); drum(m, 'hat', at, 0.45);
+      if (beat === 0 || beat === 3) for (const nt of ch) pluck(m, nt, at, 0.03, 'sawtooth', half * 2.4, false);
+    } else {
+      if (beat === 0) pad(m, ch, at, half * 8, 0.022);
+      if (Math.random() < 0.3) pluck(m, ch[Math.floor(Math.random() * ch.length)] + 24, at, 0.025, 'sine', 2.5, true);
+      if (beat === 0 && bar % 2 === 0) pluck(m, ch[0] - 12, at, 0.08, 'sine', half * 14, false);
+    }
+  }
   // Jedes Frame: Stimmung je nach Lage
   function update(dt, md) {
     if (!started) return;
@@ -7541,10 +7808,11 @@ const Music = (() => {
       if (calmT > 0 && md !== 'anim') want = 'combat';
       if (md === 'anim' && cur === 'combat' && calmT > 0) want = 'combat';
     }
-    if (md === 'docked') want = 'station';
+    if (md === 'docked') want = window._barMusic ? 'bar' : 'station';
+    if (want === 'bar') setBarStyle(window._barMusic);
     if (want !== cur) { if (want === 'station') { setMood('space'); cur = 'station'; const m = moods.space; const t = AC.currentTime; m.gain.gain.cancelScheduledValues(t); m.gain.gain.setValueAtTime(Math.max(0.0001, m.gain.gain.value), t); m.gain.gain.exponentialRampToValueAtTime(0.45, t + 2); } else setMood(want); }
   }
-  return { start, update, get mood() { return cur; } };
+  return { start, update, get mood() { return cur; }, get barStyle() { return moods.bar.style; } };
 })();
 
 // ===================== BENUTZEROBERFLÄCHE =====================
@@ -7553,7 +7821,7 @@ const UI = (() => {
   let root, modalEl, stationId = null, tab = 'overview', barCanvas = null, barT = 0, mapOpen = false, mapPrevMode = null, mapSel = null;
   const talk = {}; let hdrBase = null, hdrCanvas = null; // Bar-Gespräche pro Tag
   function init() { root = $('#ui'); modalEl = $('#modal'); }
-  function closeAll() { closeShipInfo(); root.innerHTML = ''; closeModal(); stationId = null; barCanvas = null; closeMap(); }
+  function closeAll() { closeShipInfo(); root.innerHTML = ''; closeModal(); stationId = null; barCanvas = null; window._barMusic = null; closeMap(); }
   function btn(label, onclick, cls = '', disabled = false, title = '') { const b = document.createElement('button'); b.innerHTML = label; b.className = cls; b.disabled = disabled; if (title) b.title = title; b.addEventListener('click', e => { sfx('click'); onclick(e); }); return b; }
   function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 
@@ -7905,7 +8173,7 @@ const UI = (() => {
 
   // ---------- Station ----------
   function openStation(id, notes = []) { const ct = document.getElementById('commtoast'); if (ct) ct.className = '';
-    root.innerHTML = ''; stationId = id; tab = 'overview'; mode = 'docked';
+    root.innerHTML = ''; stationId = id; tab = 'overview'; mode = 'docked'; barMusOff = 0;
     const L = LOCS[id];
     const s = el('div', 'station'); s.id = 'station';
     const head = el('div', 'st-head'); const bg = el('canvas'); bg.width = 1200; bg.height = 200; hdrBase = document.createElement('canvas'); hdrBase.width = 1200; hdrBase.height = 200; drawLocBackdrop(hdrBase.getContext('2d'), L, 1200, 200); bg.getContext('2d').drawImage(hdrBase, 0, 0); hdrCanvas = bg; head.appendChild(bg);
@@ -7919,7 +8187,8 @@ const UI = (() => {
     s.dataset.notes = JSON.stringify(notes);
     renderStation();
   }
-  function closeStation() { root.innerHTML = ''; stationId = null; barCanvas = null; closeModal(); }
+  function closeStation() { root.innerHTML = ''; stationId = null; barCanvas = null; window._barMusic = null; closeModal(); }
+  let barMusOff = 0;
   const TABS = [
     ['overview', '🏠', 'Übersicht', 'Was gibt es hier?'], ['home', '🏡', 'Heimatbasis', 'Dein Hangar & deine Schiffe'], ['board', '📋', 'Aufträge', 'Missionen annehmen'], ['market', '📦', 'Handel', 'Waren kaufen & verkaufen'],
     ['yard', '🔧', 'Werft', 'Reparieren & aufrüsten'], ['bar', '🍸', 'Bar', 'Leute, Gerüchte, Jobs'], ['police', '👮', 'Behörde', 'Fahndung loswerden'],
@@ -7935,7 +8204,7 @@ const UI = (() => {
       tabs.appendChild(b);
     }
     tabs.appendChild(btn('<span class="nav-ico">🗺</span><span class="nav-txt"><b>Karte</b><small>Galaxie & Systeme</small></span>', () => openMap(), 'nav-btn'));
-    const body = $('#stbody'); body.innerHTML = ''; barCanvas = null;
+    const body = $('#stbody'); body.innerHTML = ''; barCanvas = null; window._barMusic = null;
     ({ overview: tabOverview, home: tabHome, bar: tabBar, board: tabBoard, market: tabMarket, yard: tabYard, police: tabPolice, politics: tabPolitics, gnet: tabGnet, pilot: tabPilot, log: tabLog, system: tabSystem }[tab])(body, L);
     if (tabIntroK) { const k = tabIntroK; tabIntroK = null; if (k === tab) tabIntro(k, body, L); }
     const st = shipStats(); const foot = $('#stfoot'); foot.innerHTML = '';
@@ -8277,7 +8546,11 @@ const UI = (() => {
   function setBuff(k) { if (!G.buff || G.buff.day !== G.day) G.buff = { day: G.day }; G.buff[k] = 1; }
   function tabBar(body, L) {
     const T = BAR_TIERS[L.bar]; const B = barOf(stationId); const bd = barDay(stationId); const kp = keeperOf(stationId);
+    const notes = JSON.parse(($('#station') || {}).dataset ? $('#station').dataset.notes || '[]' : '[]');
+    if (notes.length) { const n = section(body); n.classList.add('notes'); notes.forEach(t => n.appendChild(el('p', 'note', t))); }
+    window._barMusic = barMusicStyle(stationId, barMusOff);
     const c = el('canvas', 'bar-canvas'); c.width = 1100; c.height = 260; body.appendChild(c); barCanvas = { c, L }; drawBar(c.getContext('2d'), L, 1100, 260, barT);
+    { const jb = el('div', 'jukebox'); jb.appendChild(el('span', '', `🎵 Läuft gerade: <b>${BAR_MUSIC[window._barMusic]}</b>`)); jb.appendChild(btn('⏭ Anderer Song', () => { barMusOff++; sfx('click'); renderStation(); }, 'small', false, 'Die Musikbox spielt einen anderen Stil')); body.appendChild(jb); }
     const s = section(body, `${esc(L.barName)} <small>– ${T.label}</small>`); s.appendChild(el('p', 'muted', esc(B.mood)));
     // Wirt
     const kc = el('div', 'keeper'); const img = el('img'); img.src = portraitURL(kp, 96); kc.appendChild(img);
@@ -8460,7 +8733,7 @@ const UI = (() => {
     if (!routes.length) hc.appendChild(el('p', 'muted', 'Gerade keine lohnende Route in Reichweite (5 Sprünge).'));
     routes.forEach(R => { const g = GOODS[R.g]; const row = el('div', 'mk-hc-row');
       row.innerHTML = `<span class="mk-ic">${g.icon}</span><div class="mk-hc-t"><b>${g.name}</b> → ${esc(LOCS[R.to].name)} <small class="muted">(${SYSTEMS[LOCS[R.to].sys].name} · ${R.h ? R.h + ' Sprung' + (R.h > 1 ? 'e' : '') : 'gleiches System'})</small><br><small>Kauf ${fmt(R.bp)} Cr · <span class="green">+${fmt(R.per)} Cr/t</span> · bis zu <b class="green">${fmt(R.total)} Cr</b> bei ${R.t} t${g.fresh ? ' · ⏳ verderblich' : ''}${g.illegal ? ' · <span class="red">⚠ illegal</span>' : ''}</small></div>`;
-      const on = G.nav && G.nav.loc === R.to; row.appendChild(btn(on ? '✔ Kurs gesetzt' : '🧭 Kurs setzen', () => { G.nav = { sys: LOCS[R.to].sys, loc: R.to }; msg(`🧭 Handelsroute: ${g.name} nach ${LOCS[R.to].name}`, '#ffd700'); sfx('click'); renderStation(); }, 'small' + (on ? '' : ' primary'))); hc.appendChild(row); });
+      const on = G.nav && G.nav.loc === R.to; row.appendChild(btn(on ? '✔ Kurs gesetzt <small>(✖ löschen)</small>' : '🧭 Kurs setzen', () => { if (on) { G.nav = null; msg('🧭 Handelsroute gelöscht.', '#ffd700'); } else { G.nav = { sys: LOCS[R.to].sys, loc: R.to }; msg(`🧭 Handelsroute: ${g.name} nach ${LOCS[R.to].name}`, '#ffd700'); } sfx('click'); renderStation(); }, 'small' + (on ? ' sel' : ' primary'), false, on ? 'Nochmal klicken: Route wieder löschen' : 'Route zu diesem Ziel setzen')); hc.appendChild(row); });
     // Filter
     const cats = [['alle', '🌐', 'Alle'], ...Object.entries(GOOD_CATS).filter(([k]) => k !== 'ill' || okIll || Object.keys(G.ship.cargo).some(g => GOODS[g].illegal)).map(([k, [i, n]]) => [k, i, n]), ['bord', '📦', 'An Bord']];
     if (!cats.some(c => c[0] === mkCat)) mkCat = 'alle';
@@ -8804,7 +9077,7 @@ const UI = (() => {
   }
 
   // ---------- Funkspruch des Towers vor der Landung ----------
-  function towerComm(L, pad, manual) {
+  function towerComm(L, pad, manual, id) {
     return new Promise(res => {
       const person = rolePerson('tower', seeded(L.name + 'tower')); const st = L.type === 'station';
       const call = `${G.pilot.name} (${SHIPS[G.ship.type].name})`; const own = sysOwner(L.sys);
@@ -8814,11 +9087,99 @@ const UI = (() => {
         : pick(['Wind und Wetter werden Ihnen im Anflug angezeigt.', 'Halten Sie Abstand zum Kontrollturm.', 'Bitte langsam sinken, die Pads sind frisch versiegelt.']);
       const text = `<p>„${hello} ${esc(L.name)}${own ? ` (${FACTIONS[own].icon} ${FACTIONS[own].name})` : ''}. Willkommen, <b>${esc(call)}</b>.</p><p>✅ <b>Landegenehmigung erteilt.</b> ${via ? `Einflug über <b class="green">${via}</b>${via.startsWith('Space Gate') ? ' – die anderen Gates sind geschlossen' : via.startsWith('Dachluke') ? ' von oben' : ''}. Dann ` : ''}${via ? 'zu' : 'Fliegen Sie zu'} <b class="green">${dockName}</b>${manual ? ' – grün markiert' : ''}.</p><p>${extra}${G.wanted > 0 && !isAnarchy(L.sys) ? ' Und benehmen Sie sich – wir haben Sie im Blick.' : ' Angenehmen Aufenthalt.'}“</p>`;
       sfx('click'); const pm = mode; mode = 'dialog';
-      let ok = false; const go = () => { if (ok) return; ok = true; window.removeEventListener('keydown', key, true); closeModal(); mode = pm; res(); };
+      const C = { person, kind: 'tower', name: `${st ? '🛰' : '🗼'} ${person.name} · Tower ${L.name}` };
+      let ok = false; const go = () => { if (ok) return; ok = true; window.removeEventListener('keydown', key, true); closeModal(); mode = pm; res(true); };
       const key = e => { if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); go(); } };
-      window.addEventListener('keydown', key, true);
-      modal({ comm: { person, kind: 'tower', name: `${st ? '🛰' : '🗼'} ${person.name} · Tower ${L.name}` }, text, choices: [{ t: `✔ Verstanden – Anflug auf ${dockName} <small>(Leertaste)</small>`, fx: go }] });
+      const grant = pre => { window.addEventListener('keydown', key, true); modal({ comm: C, text: (pre ? `<p>„${pre}“</p>` : '') + text, choices: [{ t: `✔ Verstanden – Anflug auf ${dockName} <small>(Leertaste)</small>`, fx: go }] }); };
+      // Befragung: nicht überall, aber immer wieder mal
+      const q = towerQuestion(L, id);
+      if (!q) return grant();
+      const ms = q.ms; const safe = ms.length > 0;
+      const deny = (why) => {
+        if (safe) return grant(`Eigentlich würde ich Sie abweisen. Aber Ihr Auftrag hier ist registriert – landen Sie, und keine Dummheiten.`);
+        G.towerDeny = G.towerDeny || {}; G.towerDeny[id] = G.day; sfx('alarm');
+        modal({ comm: C, text: `<p>„${why}“</p><p class="red">✖ <b>Landegenehmigung verweigert.</b> Heute bekommst du hier keine Landeerlaubnis mehr.</p><p class="muted"><small>💡 Nach dem nächsten Sprung (neuer Tag) kannst du es erneut versuchen. Mit einem Auftrag für diesen Ort wirst du nie abgewiesen.</small></p>`, choices: [{ t: '↩ Abdrehen', cls: 'danger', fx: () => { closeModal(); mode = pm; msg(`🛑 ${L.name}: Landung verweigert.`, '#ff5a5a'); res(false); } }] });
+      };
+      const follow = (reason) => {
+        const ill = q.illegal && !q.lawless;
+        if (reason === 'rude') return modal({ comm: C, text: '<p>„Wie bitte? Ich frage noch einmal: Was wollen Sie hier?“</p>', choices: [
+          { t: '🙏 „Entschuldigung – ich will nur handeln.“', fx: () => grant('Geht doch. Höflichkeit kostet nichts.') },
+          { t: '😏 „Hab ich doch gesagt: Geht Sie nichts an.“', fx: () => deny('Wer die Auskunft verweigert, landet hier nicht. Drehen Sie ab.') }] });
+        if (reason === 'trade') {
+          const bribe = 150 + G.pilot.level * 30; const pB = q.lawless ? 0.95 : q.sec >= 3 ? 0.25 : 0.6;
+          return modal({ comm: C, text: '<p>„Handel, soso. Was genau haben Sie geladen?“</p>', choices: [
+            { t: '📄 Frachtliste ehrlich übermitteln', fx: () => ill ? deny('Mit dieser Ladung landen Sie hier nicht. Illegale Ware – und ich habe es schwarz auf weiß.') : grant('Danke für die Offenheit. Alles in Ordnung.') },
+            { t: `🎭 „Nur das Übliche.“ <small>[Charisma]</small>`, fx: () => (ill && Math.random() > 0.35 + sk('charisma') * 0.07) ? deny('„Das Übliche“? Unser Fernscan sagt etwas anderes. Abgelehnt.') : grant('Na gut. Willkommen.') },
+            { t: `💰 „Vielleicht hilft das hier …“ <small>(${fmt(bribe)} Cr)</small>`, disabled: G.credits < bribe ? 'Zu wenig Geld' : '', fx: () => { if (Math.random() < pB) { G.credits -= bribe; grant('Ich habe nichts gesehen. Willkommen.'); } else { G.wanted += 5; deny('Bestechung eines Beamten? Das wird gemeldet! (Fahndung +5)'); } } }] });
+        }
+        return modal({ comm: C, text: '<p>„Wie lange bleiben Sie? Und liegt gegen Sie irgendetwas vor?“</p>', choices: [
+          { t: '😇 „Nur kurz – alles sauber.“', fx: () => (G.wanted >= 20 && !q.lawless && Math.random() < 0.55) ? deny(`Alles sauber? Sie stehen auf der Fahndungsliste (Fahndung ${Math.round(G.wanted)}). Abgelehnt.`) : grant('Gut. Halten Sie sich an die Regeln.') },
+          ...(G.wanted > 0 ? [{ t: '🙋 Ehrlich: „Ich werde gesucht – ich will das klären.“', fx: () => grant('Ehrlichkeit rechne ich Ihnen an. Melden Sie sich bei der Behörde.') }] : []),
+          { t: '⏱ „Ein, zwei Tage. Landurlaub.“', fx: () => grant('Genießen Sie den Aufenthalt.') }] });
+      };
+      const ans = (reason, line) => () => { if (safe || Math.random() >= q.follow) return grant(line); follow(reason); };
+      const ch = [];
+      for (const m of ms.slice(0, 3)) ch.push({ t: `📋 Auftrag: ${esc(m.title)}`, cls: 'primary', title: 'Mit einem Auftrag für diesen Ort wirst du nie abgewiesen', fx: () => grant(pick(['Ihr Auftrag ist bei uns registriert. Willkommen!', 'Ah, Sie werden erwartet. Freie Bahn!', 'Bestätigt – der Auftraggeber hat Sie angekündigt.'])) });
+      ch.push({ t: '📦 Handel', fx: ans('trade', 'Handel ist immer willkommen.') });
+      ch.push({ t: '🔧 Reparatur & Ausrüstung', fx: ans('stay', 'Die Werft ist offen. Willkommen.') });
+      ch.push({ t: '📋 Auf der Suche nach Aufträgen', fx: ans('stay', 'Das Auftragsbrett ist gut gefüllt. Viel Glück.') });
+      ch.push({ t: '🍸 Landurlaub', fx: ans('stay', 'Erholen Sie sich gut.') });
+      ch.push({ t: '😏 „Das geht Sie nichts an.“', title: 'Unhöflich – der Tower fragt eher nach oder lehnt ab', fx: () => { if (safe) return grant('Unhöflich, aber Ihr Auftrag ist registriert. Landen Sie.'); if (Math.random() < 0.15) return grant('Pff. Von mir aus.'); follow('rude'); } });
+      modal({ comm: C, text: `<p>„${hello} ${esc(L.name)}. Bevor ich Ihnen eine Landegenehmigung erteile, <b>${esc(call)}</b>: Was ist der Grund Ihres Besuchs?“</p>${safe ? '<p class="muted"><small>💡 Du hast einen Auftrag für diesen Ort – damit wirst du nicht abgewiesen.</small></p>' : ''}`, choices: ch });
     });
+  }
+  // Landung verweigert: Funkspruch mit Begründung und Überredungsversuch (Ergebnis: true = vorübergehend erlaubt)
+  function towerRefuse(L, id, why) {
+    return new Promise(res => {
+      const person = rolePerson('tower', seeded(L.name + 'tower')); const st = L.type === 'station'; const own = sysOwner(L.sys); const F = own ? FACTIONS[own] : null;
+      const C = { person, kind: 'police', name: `${st ? '🛰' : '🗼'} ${person.name} · Tower ${L.name}` };
+      const pm = mode; mode = 'dialog'; sfx('alarm');
+      const done = okk => { closeModal(); mode = pm; if (!okk) msg(`🛑 ${L.name}: Landung verweigert.`, '#ff5a5a'); res(okk); };
+      const tempOK = line => { G.tempLand = G.tempLand || {}; G.tempLand[id] = G.day; modal({ comm: C, text: `<p>„${line}“</p><p class="green">✔ <b>Vorübergehende Landeerlaubnis</b> – gilt nur heute (bis zum nächsten Sprung).</p>`, choices: [{ t: '✔ Danke – Anflug beginnen', cls: 'primary', fx: () => done(true) }] }); };
+      const deny = line => { G.towerDeny = G.towerDeny || {}; G.towerDeny[id] = G.day; modal({ comm: C, text: `<p>„${line}“</p><p class="red">✖ Heute brauchst du es hier nicht mehr zu versuchen.</p>`, choices: [{ t: '↩ Abdrehen', cls: 'danger', fx: () => done(false) }] }); };
+      const st0 = shipStats(); const hullP = G.ship.hull / st0.hull; const ch = []; let text = '';
+      // Überreden: generell geringe Chance, je nach Argument etwas höher (höchstens 25 %)
+      const argue = (args, mul, noLines) => { for (const [t, p0, yes] of args) { const pc = clamp(p0 * mul, 0.01, 0.25); ch.push({ t: `${t} <small>(${Math.round(pc * 100)} %)</small>`, title: 'Überreden: geringe Chance. Scheitert es, bekommst du heute hier keine Landeerlaubnis mehr.', fx: () => Math.random() < pc ? tempOK(yes) : deny(pick(noLines)) }); } };
+      if (why === 'wanted') {
+        text = `<p>„Hier ${esc(L.name)}. Ihr Schiff steht auf unserer <b>Fahndungsliste</b> (Fahndung ${Math.round(G.wanted)}). Ich darf Ihnen keine Landeerlaubnis geben.“</p><p class="muted"><small>💡 Grund: Ab Fahndung 50 verweigern Orte mit Gesetz die Landung. Fahndung senkst du in der Behörde eines anderen Ortes oder in einem Anarchie-System.</small></p>`;
+        const wm = Math.max(0.4, 1 - (G.wanted - 50) / 150); const hasMed = (G.ship.cargo.medizin || 0) > 0;
+        argue([
+          ['🙋 „Ich will mich stellen und alles klären.“', 0.08 + sk('charisma') * 0.02, 'Na schön. Sie landen – und melden sich direkt bei der Behörde.'],
+          ['🎭 „Das muss eine Verwechslung sein!“', 0.03 + sk('charisma') * 0.015, 'Hm … die Kennung ist wirklich unscharf. Eine Landung, unter Vorbehalt.'],
+          hasMed ? ['💊 „Ich habe dringend benötigte Medizin an Bord!“', 0.14 + sk('charisma') * 0.02, 'Medizin? Dann landen Sie. Die Kranken gehen vor.'] : null,
+        ].filter(Boolean), wm, ['Das sagen alle. Abgelehnt.', 'Netter Versuch. Nein.', 'Sparen Sie sich die Märchen. Abgelehnt.']);
+        const fine = Math.round(G.wanted * 40 + 400);
+        ch.push({ t: `💰 Kaution hinterlegen (${fmt(fine)} Cr)`, disabled: G.credits < fine ? 'Zu wenig Geld' : '', title: 'Fahndung sinkt unter 50 und du darfst heute landen', fx: () => { G.credits -= fine; G.wanted = Math.min(G.wanted, 45); tempOK('Kaution ist eingegangen. Ihre Fahndung wurde herabgestuft.'); } });
+      } else {
+        const war = own && atWar(G.faction, own);
+        text = `<p>„Hier ${esc(L.name)}${F ? ` (${F.icon} ${esc(F.name)})` : ''}. ${war ? `Ihre Fraktion befindet sich im <b>Krieg</b> mit uns.` : `Ihr Ruf bei uns ist <b>miserabel</b> (${Math.round(G.rep[own] || 0)}).`} Landung abgelehnt.“</p><p class="muted"><small>💡 Grund: ${war ? 'Krieg zwischen deiner Fraktion und dem Systembesitzer.' : 'Ruf −50 oder schlechter beim Systembesitzer.'} Aufträge für diese Fraktion verbessern deinen Ruf.</small></p>`;
+        const cargoT = Object.values(G.ship.cargo).reduce((x, y) => x + y, 0);
+        argue([
+          ['🕊 „Ich komme in friedlicher Absicht.“', 0.04 + sk('charisma') * 0.015, 'Hm … Sie klingen ehrlich. Eine Landung. Keine Dummheiten.'],
+          cargoT > 0 ? ['📦 „Ich bringe Waren, die Sie gut gebrauchen können.“', 0.08 + sk('trade') * 0.02, 'Waren? Na gut, der Markt kann es gebrauchen. Eine Landung.'] : null,
+          ['🤝 „Ich will meinen Ruf bei Ihnen wiedergutmachen.“', 0.06 + sk('charisma') * 0.02, 'Taten zählen, nicht Worte. Aber gut – beweisen Sie es.'],
+          ['🎭 Bluff: „Ihr Kommandant hat mich persönlich eingeladen.“', 0.02 + sk('charisma') * 0.02, 'Ach … wirklich? Dann will ich keinen Ärger. Landen Sie.'],
+        ].filter(Boolean), war ? 0.5 : 1, ['Netter Versuch. Nein.', 'Darauf falle ich nicht herein.', 'Abgelehnt. Drehen Sie ab.']);
+        const fee = Math.round((war ? 2500 : 900) + G.pilot.level * 120);
+        ch.push({ t: `💰 Sondergenehmigung kaufen (${fmt(fee)} Cr)`, disabled: G.credits < fee ? 'Zu wenig Geld' : '', title: 'Teuer, aber sicher', fx: () => { G.credits -= fee; tempOK('Die Gebühr ist bezahlt. Sondergenehmigung erteilt.'); } });
+      }
+      if (hullP < 0.3) ch.push({ t: '🆘 Notlandung erbitten <small>(Hülle unter 30 %)</small>', cls: 'primary', title: 'Bei schweren Schäden darf niemand abgewiesen werden', fx: () => tempOK('Notfall bestätigt. Rettungsteams stehen bereit – landen Sie.') });
+      ch.push({ t: '↩ Abdrehen', fx: () => done(false) });
+      modal({ comm: C, text, choices: ch });
+    });
+  }
+  // Fragt der Tower nach dem Grund? (gelegentlich; nie an der Heimatbasis)
+  function towerQuestion(L, id) {
+    if (!id || L.home) return null;
+    G.towerAsked = G.towerAsked || {}; if (G.towerAsked[id] === G.day || (G.tempLand && G.tempLand[id] === G.day)) return null;
+    const sec = sysSec(L.sys); const lawless = L.look === 'pirate' || L.sys === 'tortuga' || isAnarchy(L.sys);
+    const illegal = Object.keys(G.ship.cargo).some(g => G.ship.cargo[g] > 0 && GOODS[g] && GOODS[g].illegal);
+    const ms = G.missions.filter(m => m.to === id);
+    const chance = lawless ? 0.12 : 0.2 + (sec >= 2 ? 0.08 : 0) + (G.wanted > 0 ? 0.15 : 0) + (illegal ? 0.1 : 0) + (ms.length ? 0.1 : 0);
+    if (!(window._towerAskForce || Math.random() < chance)) return null;
+    G.towerAsked[id] = G.day;
+    const follow = clamp((lawless ? 0.08 : 0.18) + (illegal ? 0.2 : 0) + (G.wanted > 0 ? 0.15 : 0) + (sec >= 2 ? 0.08 : 0) - sk('charisma') * 0.02, 0.05, 0.6);
+    return { sec, lawless, illegal, ms, follow: window._towerFollowForce ? 1 : follow };
   }
   // ---------- Skillbaum ----------
   function skillTree(body) {
@@ -8982,6 +9343,10 @@ const UI = (() => {
     </div>`;
     const ch = [];
     if (accept) ch.push({ t: err ? `✖ ${err}` : '✔ Auftrag annehmen', disabled: err || '', fx: () => { closeModal(); accept(); } });
+    if (!accept && G.missions.includes(m)) {
+      if (mode === 'docked' && G.docked) ch.push({ t: '🧭 Route festlegen und starten', cls: 'primary', title: 'Setzt diesen Auftrag als aktive Mission, legt die Route fest und startet sofort ins All', fx: () => { setMissionNav(m); msg(`🧭 Aktive Mission: ${m.title}`, '#ffd700'); closeModal(); takeoff(); } });
+      else ch.push({ t: '🧭 Route festlegen', cls: 'primary', title: 'Setzt diesen Auftrag als aktive Mission und legt die Route fest', fx: () => { setMissionNav(m); msg(`🧭 Aktive Mission: ${m.title}`, '#ffd700'); closeModal(); } });
+    }
     ch.push({ t: '🗺 Auf der Karte zeigen', fx: () => { closeModal(); openMap('galaxy', m.sys, { label: 'Zurück zu den Missionsdetails', fx: () => missionDetail(m, accept) }); } });
     ch.push({ t: 'Schließen', fx: closeModal });
     modal({ title: `${(MICON[m.type] || '◆')} ${esc(m.title)}`, text: html, wide: true, choices: ch });
@@ -9007,6 +9372,52 @@ const UI = (() => {
     sfx(r.stars >= 5 ? 'level' : 'cash');
     modal({ title: '✅ Auftrag abgeschlossen', text: html, wide: true, choices: [{ t: total ? `Nächster Bericht (${total} weitere) ▶` : 'Weiter', fx: () => { closeModal(); if (total) setTimeout(() => showReports(after), 150); else { renderStation(); after && after(); } } }] });
     const c = document.querySelector('.rp-count'); if (c) { const v = +c.dataset.v, t0 = performance.now(); const step = () => { const k = Math.min(1, (performance.now() - t0) / 1200); c.textContent = fmt(Math.round(v * (1 - Math.pow(1 - k, 3)))) + ' Cr'; if (k < 1 && document.body.contains(c)) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  }
+  // ---------- Funkruf nach Beschuss eines freundlichen/neutralen Schiffs ----------
+  function hitHail(n) {
+    if (n.dead) return;
+    mode = 'dialog'; sfx('alarm');
+    const person = n.kind === 'police' ? scanPerson(n) : npcPerson(n); const C = { person, kind: n.kind, name: n.name };
+    const sec = sysSec(G.sys); const again = (n.sorryCnt || 0) > 0; const hurt = commHurt(n);
+    const back = () => { closeModal(); if (mode === 'dialog') mode = 'space'; };
+    const end = (html, cls) => modal({ comm: C, text: html, choices: [{ t: 'Funk beenden', fx: back, cls: cls || '' }] });
+    const fac = n.fac && FACTIONS[n.fac] ? FACTIONS[n.fac].name : '';
+    const who = { trader: 'Frachter', police: 'Polizeischiff', patrol: fac ? `Schiff von ${fac}` : 'Patrouille', pirate: 'Piratenschiff' }[n.kind] || 'Schiff';
+    let text = again ? '<p>„Schon WIEDER?! ' : '<p>„';
+    text += n.kind === 'police' ? `Hier ${esc(n.name)}, Systempolizei. Sie haben gerade auf ein Polizeischiff gefeuert! Erklären Sie sich – sofort!“</p>`
+      : n.kind === 'patrol' ? `Hier ${esc(n.name)}${fac ? ` von ${esc(fac)}` : ''}. Feuer einstellen! Was soll dieser Angriff?“</p>`
+      : n.kind === 'pirate' ? `Hey, Kumpel! Hast du sie noch alle? Wir sind nicht deine Zielscheibe!“</p>`
+      : `Hier ${esc(n.name)} – Sie haben auf uns geschossen! Was soll das?!“</p>`;
+    text += `<p class="muted"><small>Du hast ein ${who} getroffen. Deine Antwort entscheidet, ob es friedlich bleibt.${G.ship.fit.m && G.ship.fit.m.some(id => id && ITEMS[id] && ITEMS[id].turret) ? ' Solange die Sache nicht geklärt ist, dürfen deine Geschütztürme auf dieses Schiff feuern.' : ''}</small></p>`;
+    const calm = line => { forgiveNPC(n); n.sorryCnt = (n.sorryCnt || 0) + 1; if (n.kind === 'trader') n.flee = 0; end(`<p>„${line}“</p><p class="green">✔ Die Lage hat sich beruhigt.</p>`); };
+    const angry = (line, extra) => { provokeNPC(n); n.manualHit = true; if (n.kind === 'trader') n.flee = 20; end(`<p>„${line}“</p><p class="red">${extra || (n.kind === 'trader' ? '✖ Der Frachter flieht und meldet den Angriff.' : '✖ Das Schiff greift dich an!')}</p>`, 'danger'); };
+    const ch = [];
+    const pS = clamp(0.75 + sk('charisma') * 0.04 - (n.sorryCnt || 0) * 0.35 - (n.hitBy === 'player' ? 0.3 : 0), 0.05, 0.97);
+    ch.push({ t: `😔 „Tut mir leid, war ein Versehen!“ <small>(${Math.round(pS * 100)} %)</small>`, title: 'Chance steigt mit Charisma, sinkt bei Wiederholung', fx: () => Math.random() < pS ? calm(pick(['Schon gut. Passen Sie nächstes Mal auf, wohin Sie zielen.', 'Na schön … kann passieren. Aber nicht noch einmal!', 'Akzeptiert. Kalibrieren Sie mal Ihre Zielerfassung.'])) : angry(pick(['Versehen? Das glaube ich Ihnen nicht!', 'Erzählen Sie das jemand anderem!'])) });
+    const fee = Math.round(150 + G.pilot.level * 40 + hurt * 900);
+    ch.push({ t: `💰 ${n.kind === 'police' ? 'Bußgeld' : 'Schaden'} bezahlen (${fmt(fee)} Cr)`, disabled: G.credits < fee ? 'Zu wenig Geld' : '', title: 'Klappt immer', fx: () => { G.credits -= fee; calm(n.kind === 'police' ? 'Bußgeld ist eingegangen. Damit ist die Sache erledigt.' : 'Geld ist angekommen. Dann vergessen wir das.'); } });
+    const pE = clamp(0.35 + sk('tech') * 0.07 - (n.sorryCnt || 0) * 0.2, 0.05, 0.9);
+    ch.push({ t: `🔧 Ausrede: „Fehlfunktion im Waffensystem!“ <small>(${Math.round(pE * 100)} %)</small>`, title: 'Chance steigt mit Technik', fx: () => { if (Math.random() < pE) calm(pick(['Hm, klingt plausibel. Lassen Sie das in der nächsten Werft prüfen.', 'Fehlfunktion, ja? Na gut. Schalten Sie das Ding ab, bis es repariert ist.'])); else if (n.kind === 'police') { G.wanted += 5; n.manualHit = false; n.ff = 0; end('<p>„Netter Versuch. Ich trage das in Ihre Akte ein.“</p><p class="red">✖ Fahndung +5 – aber die Polizei greift nicht an.</p>'); } else angry('Fehlfunktion? Ich habe gesehen, wie Sie gezielt haben!'); } });
+    // Drohen
+    if (n.kind === 'trader') {
+      const hasCargo = n.cargo && Object.values(n.cargo).some(q => q > 0);
+      const pT = clamp(0.25 + sk('charisma') * 0.05 + sk('combat') * 0.04 + hurt * 0.8, 0.05, 0.95);
+      ch.push({ t: hasCargo ? `😠 Drohen: „Ladung abwerfen, oder der nächste Schuss sitzt!“ <small>(${Math.round(pT * 100)} %)</small>` : '😠 Drohen: „Verschwinde, bevor ich es zu Ende bringe!“', title: 'Erpressung ist eine Straftat', fx: () => {
+        n.threatened = true;
+        if (!hasCargo) { n.flee = 25; G.wanted += sec > 0 ? 3 : 1; return end('<p>„Schon gut, schon gut, wir sind weg!“</p><p class="muted">Der Frachter flieht.</p>'); }
+        if (Math.random() < pT) { for (const g in n.cargo) W.drops.push({ x: n.x + rand(-40, 40), y: n.y + rand(-40, 40), good: g, qty: n.cargo[g], life: 90 }); n.cargo = {}; n.flee = 25; n.hitBy = n.hitBy || 'extort'; G.wanted += sec > 0 ? 8 : 2; G.rep.pirates += 2; G.rep.guild -= 2; addXP(15); end('<p>„Nimm es und lass uns in Ruhe!“</p><p class="green">📦 Der Frachter wirft seine Ladung ab und flieht.</p>'); }
+        else { const pc = sec >= 1 ? policeCalled(sec, n.x, n.y) : 'none'; angry('Vergiss es! Wir rufen die Polizei!', pc === 'near' ? '✖ Eine Streife in der Nähe greift sofort ein!' : pc === 'coming' ? '✖ Die Polizei ist unterwegs – der Frachter flieht.' : '✖ Der Frachter flieht.'); }
+      } });
+    } else {
+      const pT = clamp((n.kind === 'pirate' ? 0.3 : 0.06) + sk('combat') * 0.04 + hurt * 0.5, 0.03, 0.9);
+      ch.push({ t: `😠 Drohen: „Haut ab, oder ihr seid die Nächsten!“ <small>(${Math.round(pT * 100)} %)</small>`, title: 'Gelingt es, zieht sich das Schiff zurück. Sonst greift es an.', fx: () => {
+        if (Math.random() < pT) { n.flee = 25; n.manualHit = false; if (n.kind !== 'pirate') G.wanted += 8; end(`<p>„${n.kind === 'pirate' ? 'Schon gut, schon gut … dein Revier.' : 'Das wird ein Nachspiel haben! Rückzug!'}“</p><p class="green">Das Schiff dreht ab.</p>${n.kind !== 'pirate' ? '<p class="red"><small>Fahndung +8 wegen Bedrohung.</small></p>' : ''}`); }
+        else angry(n.kind === 'pirate' ? 'Große Worte für so ein kleines Schiff! Feuer frei!' : 'Das war ein Fehler. Alle Einheiten: Ziel bekämpfen!');
+      } });
+    }
+    ch.push({ t: '⚔ „Das war Absicht!“', cls: 'danger', title: 'Offener Kampf – deine Türme feuern auf dieses Schiff', fx: () => angry(pick(['Dann eben auf die harte Tour!', 'Wie du willst. Schilde hoch!']), n.kind === 'trader' ? '✖ Der Frachter flieht und meldet den Angriff.' : undefined) });
+    ch.push({ t: '📵 Nicht antworten', title: 'Funk ignorieren – das Schiff bleibt misstrauisch', fx: () => { closeModal(); mode = 'space'; if (n.kind === 'trader') n.flee = 15; msg(`📡 ${n.name} bekommt keine Antwort und bleibt misstrauisch.`, '#ffb04a'); } });
+    modal({ comm: C, text, choices: ch });
   }
   function hailDialog(n) {
     mode = 'dialog';
@@ -9127,6 +9538,92 @@ const UI = (() => {
   }
 
   // ---------- Pausenmenü ----------
+  // ---------- Traktorstrahl-Menü (Taste T) ----------
+  let tractorTab = 'beam', tractorIsOpen = false;
+  function tractorSkip() { return getTractorSkip(); }
+  function tractorRemember() { try { localStorage.setItem('ksa_tractor', JSON.stringify(G.tractorSkip || {})); } catch (e) {} }
+  function tractorMenu(tab) {
+    const wasOpen = tractorIsOpen && modalEl.style.display === 'flex', prevTab = tractorTab;
+    if (tab) tractorTab = tab;
+    mode = 'dialog'; tractorIsOpen = true; tractorRemember();
+    const box = el('div', 'tm');
+    const tabs = el('div', 'tm-tabs');
+    const mk = (id, label, tip) => { const b = btn(label, () => tractorMenu(id), 'tm-tab' + (tractorTab === id ? ' on' : ''), false, tip); tabs.appendChild(b); };
+    mk('beam', '🧲 Traktorstrahl', 'Ein-/Ausschalten und festlegen, was eingesammelt wird');
+    mk('cargo', '📦 Fracht', 'Deine aktuelle Ladung ansehen und bei Bedarf abwerfen');
+    box.appendChild(tabs);
+    const body = el('div', 'tm-body'); box.appendChild(body);
+    const sk = tractorSkip();
+    if (tractorTab === 'beam') {
+      const on = !G.tractorOff;
+      const st = el('div', 'tm-state ' + (on ? 'on' : 'off'), `<span>${on ? '🟢 Traktorstrahl ist <b>AN</b>' : '🔴 Traktorstrahl ist <b>AUS</b> – nichts wird eingesammelt'}</span>`);
+      st.appendChild(btn(on ? '⏻ Ausschalten' : '⏻ Einschalten', () => { G.tractorOff = !G.tractorOff; sfx('click'); tractorMenu(); }, on ? 'danger small' : 'primary small', false, on ? 'Traktorstrahl abschalten' : 'Traktorstrahl wieder einschalten'));
+      body.appendChild(st);
+      body.appendChild(el('p', 'muted', 'Lege fest, welche Waren der Strahl einsammeln soll. Grün = wird eingesammelt, grau = wird ignoriert. Die Einstellung wird mit deinem Spielstand gespeichert.'));
+      const pre = el('div', 'tm-presets');
+      const setAll = f => { for (const g in GOODS) { if (f(g)) delete sk[g]; else sk[g] = 1; } sfx('click'); tractorMenu(); };
+      pre.appendChild(btn('✅ Alles einsammeln', () => setAll(() => true), 'small', false, 'Jede Ware wird eingesammelt'));
+      pre.appendChild(btn('⚖ Nur legale Waren', () => setAll(g => !GOODS[g].illegal), 'small', false, 'Illegale Waren bleiben liegen – sicher bei Polizeikontrollen'));
+      pre.appendChild(btn('💎 Nur wertvolle (ab 100 Cr)', () => setAll(g => GOODS[g].base >= 100), 'small', false, 'Nur Waren mit Grundpreis ab 100 Credits pro Tonne'));
+      pre.appendChild(btn('🚫 Nichts', () => setAll(() => false), 'small', false, 'Alle Waren abwählen'));
+      body.appendChild(pre);
+      const n = Object.keys(GOODS).filter(g => !sk[g]).length;
+      body.appendChild(el('div', 'tm-count', `Sammelt <b>${n}</b> von ${Object.keys(GOODS).length} Waren`));
+      for (const c in GOOD_CATS) {
+        const gs = Object.keys(GOODS).filter(g => GOODS[g].cat === c); if (!gs.length) continue;
+        const allOn = gs.every(g => !sk[g]);
+        const grp = el('div', 'tm-cat');
+        const h = btn(`${allOn ? '☑' : gs.some(g => !sk[g]) ? '◩' : '☐'} ${GOOD_CATS[c][0]} ${GOOD_CATS[c][1]}`, () => { for (const g of gs) { if (allOn) sk[g] = 1; else delete sk[g]; } sfx('click'); tractorMenu(); }, 'tm-cat-h', false, allOn ? 'Ganze Kategorie abwählen' : 'Ganze Kategorie auswählen');
+        grp.appendChild(h);
+        const chips = el('div', 'tm-chips');
+        for (const g of gs) chips.appendChild(btn(`${GOODS[g].icon || ''} ${GOODS[g].name}`, () => { if (sk[g]) delete sk[g]; else sk[g] = 1; sfx('click'); tractorMenu(); }, 'tm-chip' + (sk[g] ? ' off' : ' on'), false, (sk[g] ? 'Wird ignoriert – klicken zum Einsammeln' : 'Wird eingesammelt – klicken zum Ignorieren') + (GOODS[g].illegal ? ' (illegal!)' : '')));
+        grp.appendChild(chips); body.appendChild(grp);
+      }
+    } else {
+      const st = shipStats(); const used = cargoUsed();
+      body.appendChild(el('div', 'tm-count', `Laderaum: <b>${used}</b> / ${st.cargo} t belegt · ${Math.max(0, st.cargo - used)} t frei`));
+      const keysC = Object.keys(G.ship.cargo).filter(k => G.ship.cargo[k] > 0 && GOODS[k]);
+      if (!keysC.length) body.appendChild(el('p', 'muted', 'Dein Laderaum ist leer.'));
+      for (const k of keysC) {
+        const q = G.ship.cargo[k]; const r = el('div', 'row tm-row');
+        r.innerHTML = `<label>${GOODS[k].icon || ''} ${esc(GOODS[k].name)}${GOODS[k].illegal ? ' <span class="bad">☠ illegal</span>' : ''}${sk[k] ? ' <small class="muted">(Strahl ignoriert)</small>' : ''}</label><span>${q} t</span>`;
+        r.appendChild(btn('⬇ 1 t', () => jettison(k, 1), 'small', false, `1 t ${GOODS[k].name} abwerfen`));
+        if (q > 1) r.appendChild(btn('⬇ Alles', () => askConfirm('📦 Fracht abwerfen', `Alle ${q} t ${esc(GOODS[k].name)} ins All abwerfen?`, 'Abwerfen', () => jettison(k, q), () => tractorMenu()), 'small danger', false, `Alle ${q} t abwerfen`));
+        body.appendChild(r);
+      }
+      const ms = G.missions.filter(m => m.cargo > 0);
+      if (ms.length) {
+        body.appendChild(el('div', 'mc-hdr', '📋 Auftragsfracht'));
+        for (const m of ms) { const r = el('div', 'row tm-row'); r.innerHTML = `<label>${esc(m.title || 'Auftrag')}</label><span>${m.cargo} t</span>`; r.title = 'Auftragsfracht kann nicht abgeworfen werden'; body.appendChild(r); }
+      }
+      body.appendChild(el('p', 'muted', 'Abgeworfene Fracht treibt im All. Dein Traktorstrahl holt sie erst wieder, wenn du dich entfernt hast und zurückkommst.'));
+    }
+    modal({ title: '🧲 Traktorstrahl & Fracht', text: box, wide: true, choices: [{ t: '▶ Weiter fliegen', fx: closeTractor, cls: 'primary', title: `Schließen (auch mit [${kn1('tractor')}] oder Esc)` }] });
+    if ((!wasOpen || prevTab !== tractorTab) && localStorage.getItem('ksa_tabanim') !== 'off') tractorIntro(body);
+  }
+  function tractorIntro(body) {
+    body.style.position = 'relative'; body.scrollTop = 0;
+    const ov = el('div', 'tab-intro ti-tractor'); ov.style.top = '0px'; ov.style.height = Math.max(260, body.clientHeight) + 'px';
+    const T = (icon, title, sub) => `<div class="ti-head"><div class="ti-ico">${icon}</div><div class="ti-title" data-t="${esc(title)}">${esc(title)}</div><div class="ti-sub">${sub}</div></div>`;
+    if (tractorTab === 'beam') {
+      const sk = getTractorSkip(); const n = Object.keys(GOODS).filter(g => !sk[g]).length;
+      ov.innerHTML = T('🧲', 'TRAKTORSTRAHL', G.tractorOff ? 'Emitter im Standby …' : `Emitter wird kalibriert · ${n} Warenarten im Filter`) + `<div class="ti-beam${G.tractorOff ? ' off' : ''}"><b>🛸</b>${[0, 1, 2, 3].map(i => `<i style="animation-delay:${i * 0.18}s"></i>`).join('')}${['📦', '💎', '⛏', '📦'].map((c, i) => `<u style="--x:${(i - 1.5) * 70}px;animation-delay:${0.15 + i * 0.12}s">${c}</u>`).join('')}</div>`;
+    } else {
+      const ks = Object.keys(G.ship.cargo).filter(k => G.ship.cargo[k] > 0 && GOODS[k]).slice(0, 10);
+      ov.innerHTML = T('📦', 'FRACHTRAUM', `${cargoUsed()} / ${shipStats().cargo} t · Ladung wird erfasst …`) + `<div class="ti-crates">${(ks.length ? ks.map(k => GOODS[k].icon || '📦') : ['▫', '▫', '▫']).map((c, i) => `<i style="animation-delay:${0.1 + i * 0.07}s">${c}</i>`).join('')}</div>`;
+    }
+    body.appendChild(ov); sfx('click', { vol: 0.35 });
+    const close = () => { if (!ov.isConnected || ov.classList.contains('out')) return; ov.classList.add('out'); setTimeout(() => ov.remove(), 450); };
+    ov.addEventListener('click', close); setTimeout(close, 1150);
+  }
+  function jettison(k, q) {
+    q = Math.min(q, G.ship.cargo[k] || 0); if (q <= 0) return tractorMenu();
+    G.ship.cargo[k] -= q; if (G.ship.cargo[k] <= 0) delete G.ship.cargo[k];
+    const a = (G.ang || 0) + Math.PI + rand(-0.5, 0.5);
+    W.drops.push({ x: G.pos.x + Math.cos(a) * 50, y: G.pos.y + Math.sin(a) * 50, vx: Math.cos(a) * 40 + (G.vel.x || 0), vy: Math.sin(a) * 40 + (G.vel.y || 0), good: k, qty: q, life: 120, jett: true });
+    sfx('click'); toast(`⬇ ${q} t ${GOODS[k].name} abgeworfen`); tractorMenu();
+  }
+  function closeTractor() { tractorIsOpen = false; closeModal(); if (mode === 'dialog') mode = 'space'; }
   function pauseMenu() {
     mode = 'dialog'; const back = () => { closeModal(); mode = 'space'; };
     modal({ title: `Pause <small class="ver">v${GAME_VERSION}</small>`, choices: [
@@ -9499,7 +9996,7 @@ const UI = (() => {
         c.font = 'bold 14px sans-serif'; c.textAlign = 'center'; const tw = c.measureText(mapFocus.name).width + 24; c.fillStyle = 'rgba(4,14,28,.9)'; c.fillRect(p.x - tw / 2, p.y - 78, tw, 24); c.strokeStyle = '#4affff'; c.lineWidth = 1.5; c.strokeRect(p.x - tw / 2, p.y - 78, tw, 24); c.fillStyle = '#bff'; c.fillText('🔍 ' + mapFocus.name, p.x, p.y - 61); c.textAlign = 'left'; c.restore(); } }
   }
   function tick(dt) { barT += dt; if (stationId && hdrCanvas && document.body.contains(hdrCanvas)) { const x = hdrCanvas.getContext('2d'); x.drawImage(hdrBase, 0, 0); drawHeaderLife(x, LOCS[stationId], 1200, 200, barT); } if (barCanvas && document.body.contains(barCanvas.c)) drawBar(barCanvas.c.getContext('2d'), barCanvas.L, 1100, 260, barT); }
-  return { showShipInfo, towerComm, showGuide, showControls, capturing: () => !!capturing, init, showTitle, showCreator, openStation, closeStation, closeAll, closeModal, renderStation, runEvent, hailDialog, commToast, scanFound, showReports, pauseMenu, showDeath, openMap, closeMap, renderMap, tick, showHelp, get mapOpen() { return mapOpen; }, modalOpen: () => modalEl.style.display === 'flex' };
+  return { showShipInfo, towerComm, towerRefuse, showGuide, showControls, capturing: () => !!capturing, init, showTitle, showCreator, openStation, closeStation, closeAll, closeModal, renderStation, runEvent, hailDialog, hitHail, commToast, scanFound, showReports, pauseMenu, tractorMenu, closeTractor, get tractorOpen() { return tractorIsOpen && modalEl.style.display === 'flex'; }, showDeath, openMap, closeMap, renderMap, tick, showHelp, get mapOpen() { return mapOpen; }, modalOpen: () => modalEl.style.display === 'flex' };
 })();
 
 // ===================== SPIELANLEITUNG (mit Stichwortsuche) =====================
@@ -9565,7 +10062,7 @@ const GUIDE = [
       <li><b>Linke Maustaste / F:</b> Feuer links · <b>Rechte Maustaste / G:</b> Feuer rechts – welche Waffe wo liegt, stellst du in der Werft ein (Standard: Kanonen links, Raketen rechts)</li>
       <li><b>Q:</b> Sekundärwaffe wechseln</li>
       <li><b>Klick auf Schiff oder Asteroid:</b> Ziel erfassen · <b>R:</b> nächster Feind · <b>Tab:</b> nächstes <b>Schiff</b> (Asteroiden nur per <b>Mausklick</b>) · <b>X</b> oder <b>Doppelklick ins Leere:</b> Ziel lösen</li>
-      <li><b>H:</b> Polizei um Hilfe rufen (wenn du angegriffen wirst) · <b>T:</b> Traktorstrahl an/aus</li>
+      <li><b>H:</b> Polizei um Hilfe rufen (wenn du angegriffen wirst) · <b>T:</b> Traktorstrahl- &amp; Fracht-Menü</li>
       <li><b>L:</b> landen · <b>J:</b> springen · <b>V:</b> Funk – erfasstes Ziel (oder nächstes Schiff) anfunken</li>
       <li><b>M:</b> Galaxiekarte · <b>N:</b> Systemkarte · <b>B:</b> Wegpunkt löschen</li>
       <li><b>Mausrad:</b> Zoom · <b>Esc:</b> Pausemenü</li>
@@ -9591,6 +10088,7 @@ const GUIDE = [
       <li><b>Sekundärwaffen</b> (Munition): Raketen (geradeaus), Zielsuchraketen (folgen dem Ziel), Schwarmraketen, Torpedos (riesiger Schaden), Minen (werden hinter dir abgelegt).</li>
       <li><b>🛡 Geschütz- und Lasertürme (Modul-Slot):</b> Drehbare Türme auf dem Rumpf, die <b>selbst Feinde erfassen und schießen</b>, auch nach hinten und zur Seite. Ein erfasstes feindliches Ziel wird bevorzugt. Neutrale Schiffe und Polizei greifen sie nie an.
         <ul><li>Geschützturm (700 m, 9.000 Cr) · Schwerer Geschützturm (800 m, 21.000 Cr)</li><li>Laserturm (Dauerstrahl, 520 m, 15.000 Cr) · Schwerer Laserturm (640 m, 33.000 Cr)</li><li>Zu kaufen u. a. auf Ägis, Bollwerk, Aurora, Helion, Tortuga, Drachenhort, Polaris.</li></ul></li>
+      <li><b>🎯 Türme und neutrale Schiffe:</b> Türme schießen von selbst nur auf <b>Feinde</b>. Auf freundliche oder neutrale Schiffe (Frachter, Polizei, Fraktionen, nicht feindliche Piraten) feuern sie erst, wenn <b>du selbst</b> das Schiff vorher von Hand angeschossen hast. Klärst du den Vorfall per Funk friedlich, hören die Türme wieder auf.</li>
       <li><b>Module:</b> Schild, Panzerung, Triebwerk, Fracht, Passagierkabine, Traktorstrahl, Waffenkühler (schnelleres Feuer), Munitionsmagazin, Nano-Reparatur, Erzraffinerie und 📵 Störsender (blockiert Notrufe, siehe Fahndung & Polizei).</li>
       <li><b>🖱 Feuertasten:</b> In der Werft hat jede eingebaute Waffe die Knöpfe <b>◧ Links</b> und <b>◨ Rechts</b>. So legst du fest, ob sie mit der linken oder rechten Maustaste feuert – z. B. Laser links und Railgun rechts. Auch die Raketen kannst du auf links legen.</li>
       <li>Liegt auf der rechten Maustaste keine Waffe, dreht sich dein Schiff beim Halten zur Maus.</li>
@@ -9618,6 +10116,16 @@ const GUIDE = [
       <li><b>Pilotenbonus:</b> Selbst landen und starten bringt Credits und Erfahrung. Extra: <b>Perfekte Landung</b> (genau in der Mitte, ohne Kratzer) und <b>Serie</b> (mehrmals hintereinander selbst geflogen = bis ×2).</li>
       <li>Wände, Kisten und geparkte Schiffe rammen kostet Hülle.</li>
       <li><b>📡 Funkspruch vom Tower:</b> Vor jeder Landung meldet sich die Flugkontrolle mit Bild: Du bekommst die <b>Landegenehmigung</b> und erfährst, zu welchem <b>Dock</b> (Station) bzw. <b>Landeplatz</b> (Planet) du fliegen sollst. Mit „✔ Verstanden“ oder der <b>Leertaste</b> (auch Enter) geht es los.</li>
+      <li><b>❓ Grund des Besuchs:</b> Nicht überall, aber immer wieder fragt der Tower, warum du landen willst. Häufiger in strengen Systemen, wenn du gesucht wirst oder illegale Ware geladen hast.
+        <ul><li>Antworten: 📦 Handel · 🔧 Reparatur · 📋 Aufträge suchen · 🍸 Landurlaub · 😏 „Geht Sie nichts an“ – und bei passenden Aufträgen <b>📋 Auftrag: …</b>.</li>
+        <li>Selten fragt der Funker genauer nach (z. B. „Was haben Sie geladen?“). Dann kannst du ehrlich sein, flunkern [Charisma] oder bestechen.</li>
+        <li>Bei <b>triftigem Grund</b> (illegale Ladung, Fahndung, Bestechungsversuch, Auskunft verweigert) wird die Landung abgelehnt – für den Rest des Tages. Nach dem nächsten Sprung kannst du es erneut versuchen.</li>
+        <li><b>Hast du einen Auftrag für diesen Ort, wird dir die Landung nie verweigert.</b></li></ul></li>
+      <li><b>🛑 Landung abgelehnt (Fahndung ab 50 oder schlechter Ruf / Krieg):</b> Der Tower meldet sich per Funk mit Bild und sagt dir den Grund. Deine Möglichkeiten:
+        <ul><li><b>Überreden</b> mit verschiedenen Argumenten – die Chance ist <b>gering</b> (höchstens 25 %), je nach Argument etwas höher (z. B. mit Medizin an Bord oder passenden Waren). Im Krieg sinkt sie weiter.</li>
+        <li><b>💰 Kaution</b> (bei Fahndung) oder <b>💰 Sondergenehmigung</b> (bei schlechtem Ruf) – teuer, aber sicher.</li>
+        <li><b>🆘 Notlandung</b> – wird bei Hülle unter 30 % immer gewährt.</li>
+        <li>Klappt es, gilt eine <b>vorübergehende Landeerlaubnis</b> bis zum nächsten Sprung. Scheitert das Überreden, bekommst du dort heute keine Erlaubnis mehr.</li></ul></li>
       <li><b>Große, belebte Stationen:</b> Die Hangarhalle ist doppelt so groß und hat <b>9 Docks</b>. Gabelstapler fahren auf den gelben Spuren, Personal läuft herum, Drohnen schweben unter der Decke, in den Galerien brennt Licht. Ein anderes Schiff <b>startet regelmäßig</b> von einem Dock und fliegt durchs Tor hinaus – nicht im Weg stehen!</li>
       <li><b>📡 Radar</b> unten rechts: zeigt dein Dock bzw. Space Gate oder Landehangar (Pfeil in Flugrichtung), Windrichtung und rechts einen Balken für Höhe und Sinkrate.</li>
       <li>Beim Start vom Planeten steigst du einfach auf über 40 m Höhe.</li>
@@ -9665,6 +10173,7 @@ const GUIDE = [
       <li><b>Minimap</b> (unten rechts): Du bist der grüne Pfeil „DU“. Gold = Missionsziele, Rot = Feinde, Blau-Raute = Polizei, ☠ = Boss. Klick öffnet die Systemkarte.</li>
       <li><b>Sprungtore</b> verbinden die Systeme. Am Tor <b>Leertaste</b> oder <b>J</b> drücken.</li>
       <li><b>📋 Meine Missionen:</b> Oben in der rechten Leiste der Karte stehen alle deine Missionen. Mit <b>„▶ Aktiv setzen“</b> machst du eine Mission zur aktiven – die Route dorthin wird sofort gesetzt (gelber Pfeil im All). Nochmal klicken schaltet sie aus. Ein Klick auf die Mission zeigt ihr System auf der Karte.</li>
+      <li><b>🧭 Route festlegen und starten:</b> Öffnest du auf einer Station die <b>🔍 Details</b> eines angenommenen Auftrags, findest du unten den Knopf <b>„🧭 Route festlegen und starten“</b>. Er macht den Auftrag zur aktiven Mission, legt die Route fest und du hebst sofort ab. Im All heißt der Knopf „🧭 Route festlegen“.</li>
       <li><b>Systemgrößen:</b> 🔹 Klein, 🔷 Mittel, 💠 Sehr groß. In großen Systemen liegen Planeten weit auseinander (mehr Platz, mehr Verkehr), kleine sind eng und schnell durchflogen. Die Größe steht in der Karte bei jedem System; der Sternpunkt ist entsprechend groß.</li>
       <li><b>Mehrere Galaxien:</b> Ein regenbogenfarbener 🌌-Knoten zeigt, wo das Portal in die andere Galaxie liegt.</li>
       <li><b>Rechte Leiste mit 3 Reitern</b> – immer nur einer offen, damit es übersichtlich bleibt:
@@ -9709,7 +10218,13 @@ const GUIDE = [
       <li><b>🎯 Kopfgeldziele:</b> Kapitulation fordern, Provozieren oder ein <b>Schmiergeld-Angebot</b> anhören (Geld nehmen und laufen lassen kostet Ruf bei der Föderation).</li>
       <li><b>Bosse:</b> Sie verhöhnen dich. <b>„Provozieren“</b> (Charisma-Probe) schwächt ihre Schilde, <b>„Um Gnade bitten“</b> klappt selten.</li>
       <li>Riskante Optionen (Drohen, Bluffen, Bestechen …) gehen pro Schiff nur <b>einmal</b>.</li>
-    </ul>` },
+    </ul><h4>💥 Versehentlich getroffen?</h4><p>Schießt du von Hand auf ein freundliches oder neutrales Schiff, <b>funkt es dich sofort an</b> und fragt, was los ist. Das Spiel pausiert, du wählst deine Antwort:</p><ul>
+      <li>😔 <b>„Tut mir leid, war ein Versehen!“</b> – klappt meistens (Charisma hilft), beim zweiten Mal deutlich seltener.</li>
+      <li>💰 <b>Schaden / Bußgeld bezahlen</b> – klappt immer.</li>
+      <li>🔧 <b>Ausrede „Fehlfunktion im Waffensystem“</b> – Chance mit Technik.</li>
+      <li>😠 <b>Drohen</b> – Frachter werfen vielleicht ihre Ladung ab (Straftat!), andere ziehen sich zurück oder greifen an.</li>
+      <li>⚔ <b>„Das war Absicht!“</b> – offener Kampf, deine Türme feuern mit.</li>
+      <li>📵 <b>Nicht antworten</b> – das Schiff bleibt misstrauisch.</li></ul>` },
   { t: '🎬 Reiter-Animationen', k: 'animation reiter station menü abschalten intro', h: `<p>Jeder Reiter einer Station startet mit einer kurzen Animation, passend zum Thema:</p><ul><li>📦 Handel: Marktterminal mit Kursbalken und Laufband</li><li>🔧 Werft: Bauplan-Scan deines Schiffs mit Schweißfunken</li><li>🍸 Bar: flackerndes Neonschild</li><li>📋 Aufträge: Holo-Auftragsbrett</li><li>👮 Behörde: Identitätsscan (bzw. Fälscherwerkstatt)</li><li>🏛 Politik: Fraktionen kreisen um die Galaxis</li><li>👤 Pilot: Pilotenakte mit Biometrie-Scan</li><li>📜 Logbuch: letzter Eintrag wird getippt</li><li>🏡 Heimatbasis: Hangartore öffnen sich</li><li>📡 G-Net: Verbindungsaufbau zum Relais</li></ul><p>Ein Klick überspringt die Animation. Unter ⚙ Menü kannst du sie mit <b>🎬 Reiter-Animationen</b> ein- und ausschalten.</p>` },
   { t: '🏠 Stationsmenü: Übersicht', k: 'menü station übersicht hub', h: `<p>Die Startseite jeder Station. Große Kacheln führen in alle Bereiche und zeigen, was gerade wichtig ist (z. B. „Hülle 40 % – Reparatur empfohlen“ oder „Gut verkaufen: Erz“). Orange umrandete Kacheln verdienen deine Aufmerksamkeit.</p>` },
   { t: '📋 Stationsmenü: Aufträge', k: 'menü aufträge missionen missionsboard annehmen belohnung frist details fraktion premium auftraggeber ruf', h: `
@@ -9744,7 +10259,7 @@ const GUIDE = [
     <p><b>Handel ist einer der Kernpunkte des Spiels.</b> Billig kaufen, teuer verkaufen – und dabei Lager, Nachfrage und Frische im Blick behalten.</p>
     <ul>
       <li><b>⚖ Handelsrang:</b> Dein gesamter Handelsgewinn bestimmt deinen Rang: Krämer → Händler (15.000 Cr) → Kaufmann (60.000) → Großhändler (180.000) → Handelsfürst (450.000) → Handelsmagnat (1 Mio.). Jeder Rang bringt <b>1 % bessere Preise</b> (bis 5 %).</li>
-      <li><b>🖥 Handelscomputer:</b> zeigt die lohnendsten Routen ab hier (bis 5 Sprünge): Ware, Ziel, Gewinn pro Tonne und Gewinn bei voller Ladung. <b>🧭 Kurs setzen</b> plottet die Route sofort.</li>
+      <li><b>🖥 Handelscomputer:</b> zeigt die lohnendsten Routen ab hier (bis 5 Sprünge): Ware, Ziel, Gewinn pro Tonne und Gewinn bei voller Ladung. <b>🧭 Kurs setzen</b> plottet die Route sofort. Ein zweiter Klick auf <b>✔ Kurs gesetzt</b> löscht sie wieder.</li>
       <li><b>Warengruppen:</b> 🍞 Grundbedarf, ⛏ Rohstoffe, ⚙ Industrie, 💡 Technik, 💊 Medizin, 💎 Luxus, ⭐ Spezialitäten, ☠ Illegal. Mit den Filtern oben zeigst du nur eine Gruppe oder nur <b>📦 An Bord</b>.</li>
       <li>Jede Zeile zeigt Symbol, Beschreibung, <b>Kaufpreis</b>, <b>Verkaufspreis</b>, <b>Lager</b> und eine Kurve mit dem <b>Preisverlauf der letzten 7 Tage</b>.</li>
       <li><span class="tag cheap">BILLIG</span> = unter dem Galaxie-Durchschnitt → gut zum <b>Einkaufen</b>. <span class="tag dear">TEUER</span> = darüber → gut zum <b>Verkaufen</b>. <b>▲/▼</b> = Änderung seit gestern.</li>
@@ -9798,7 +10313,9 @@ const GUIDE = [
       <li>Deine Belegung wird im Browser gemerkt und <b>mit jedem Spielstand gespeichert und exportiert</b>. Beim Laden wird sie wieder übernommen.</li>
       <li>Die Steuerung beim manuellen Andocken (3D) bleibt fest.</li>
     </ul>` },
-  { t: '🍸 Stationsmenü: Bar', k: 'menü bar gerüchte leute gäste poker drink anwalt mechaniker informant', h: `
+  { t: '🍸 Stationsmenü: Bar', k: 'menü bar gerüchte leute gäste poker drink anwalt mechaniker informant', h: `<p>Jede Bar sieht anders aus: eigene Fensterform (Panorama, Bullaugen, Bogenfenster), eigene Lampen (Pendelleuchten, Laternen, Neonröhren, Kronleuchter), ein eigenes Schild und eine eigene Theke – passend zum Ort und zur Ausstattung.</p>
+<p><b>🎵 Musikbox:</b> In der Bar läuft eigene Musik. Es gibt sechs Stile: 🎷 Lounge-Jazz, 🪕 Cantina-Folk, 🌆 Synthwave, 🎸 Dive-Blues, 🤘 Hallen-Rock und 🌌 Sphären-Klänge. Jede Bar hat ihren Lieblingsstil, an manchen Tagen läuft etwas anderes. Mit <b>⏭ Anderer Song</b> wechselst du selbst.</p>
+
     <ul>
       <li>Bars reichen von <b>abgeranzt</b> bis <b>nobel</b> – und jede Bar ist einzigartig: eigenes Aussehen, eigener Blick aus dem Panoramafenster (Aquarium, Lava, Schneesturm, Skyline, Galaxie-Portal …).</li>
       <li><b>Wirt/Wirtin:</b> Jede Bar hat eine eigene Person hinter dem Tresen. Anklicken → Gespräch mit Gerücht.</li>
@@ -9951,10 +10468,16 @@ const GUIDE = [
       <li><b>🎬 Kinosequenz:</b> <i>Manchmal</i> (Zufall, etwa jedes zweite Mal) folgt eine filmische 3D-Szene, die zeigt, wie du den Boss erledigst. Überspringen mit Leertaste.</li>
       <li>Belohnung und Beute kommen nach der Explosion.</li>
     </ul>` },
-  { t: '🧲 Traktorstrahl & Beute', k: 'traktorstrahl fracht beute einsammeln kisten gestein brocken strahlen', h: `
+  { t: '🧲 Traktorstrahl & Beute', k: 'traktorstrahl fracht beute einsammeln kisten gestein brocken strahlen filter abwerfen menü ladung', h: `
     <ul>
       <li><b>Wie viel Fracht fällt heraus?</b> Frachter verlieren ihre <b>ganze Ladung</b>. Alle anderen Schiffe (Piraten, Polizei, Polizeikreuzer, Fraktionsschiffe) werfen nur <b>1–3 Kisten</b> ab, Kreuzer bis zu 5.</li>
-      <li><b>🧲 Traktor an/aus (T):</b> Im Flug kannst du den Traktorstrahl abschalten – dann wird nichts eingesammelt (unten links steht „Traktor AUS“). Beim nächsten Landen schaltet er sich automatisch wieder ein.</li>
+      <li><b>🧲 Traktor-Menü (T):</b> Im Flug öffnet <b>T</b> ein Fenster mit kurzer Animation (abschaltbar mit 🎬 Reiter-Animationen, Klick überspringt sie). Das Spiel pausiert solange. Schließen mit <b>T</b>, <b>Esc</b> oder „▶ Weiter fliegen“.</li>
+      <li><b>Reiter „🧲 Traktorstrahl“:</b> Strahl ein- oder ausschalten (aus = nichts wird eingesammelt, unten links steht „Traktor AUS“; beim Landen schaltet er sich wieder ein). Darunter wählst du, <b>was eingesammelt wird</b>:
+        <ul><li>Schnellwahl: ✅ Alles · ⚖ Nur legale Waren · 💎 Nur wertvolle (ab 100 Cr) · 🚫 Nichts</li>
+        <li>Ganze Kategorie per Klick auf die Überschrift, einzelne Waren per Klick auf die Kachel (grün = sammeln, grau = ignorieren).</li>
+        <li>Das Spiel merkt sich deine Auswahl: im Spielstand und zusätzlich im Browser. Ein neues Spiel übernimmt also deine letzte Einstellung. Ignorierte Kisten bleiben einfach im All liegen.</li></ul></li>
+      <li><b>Reiter „📦 Fracht“:</b> Zeigt deine Ladung und den freien Laderaum. Mit <b>⬇ 1 t</b> oder <b>⬇ Alles</b> wirfst du Waren ab – praktisch, um Platz zu schaffen oder vor einer Polizeikontrolle illegale Ware loszuwerden. Auftragsfracht wird nur angezeigt und kann nicht abgeworfen werden.</li>
+      <li><b>Abgeworfene Fracht</b> treibt hinter dir ins All. Der Traktorstrahl holt sie erst wieder, wenn du dich etwas entfernt hast und zurückfliegst.</li>
       <li>Zerstörte Schiffe hinterlassen <b>Frachtkisten</b>, abgebaute Asteroiden <b>Gesteinsbrocken</b>. Dein Traktorstrahl holt beides automatisch an Bord, wenn keine Feinde in der Nähe sind.</li>
       <li><b>So sieht es aus:</b> Erst <b>erfasst</b> eine Zielklammer das Teil, dann zieht ein grüner Strahlkegel mit wandernden Wellen es sichtbar heran.</li>
       <li><b>Reichweite:</b> Grundwert 450 m. Traktorstrahl-Verstärker +220 m, Gravitonen-Traktor +500 m.</li>
@@ -10110,13 +10633,14 @@ window.addEventListener('load', () => {
     if (isKey(e.code, 'map') && (mode === 'space' || mode === 'map' || mode === 'docked') && !UI.modalOpen()) { UI.mapOpen ? UI.closeMap() : UI.openMap(); return; }
     if (isKey(e.code, 'sysmap') && (mode === 'space' || mode === 'map' || mode === 'docked') && !UI.modalOpen()) { UI.mapOpen ? UI.closeMap() : UI.openMap('system', G.docked ? LOCS[G.docked].sys : G.sys); return; }
     if (e.code === 'Escape' && UI.mapOpen) { UI.closeMap(); return; }
+    if (mode === 'dialog' && UI.tractorOpen && !e.repeat && (e.code === 'Escape' || isKey(e.code, 'tractor'))) { UI.closeTractor(); return; }
     if (mode !== 'space' || e.repeat) return;
     if (isKey(e.code, 'action') && spaceAction()) return;
     const it = nearestInteract();
     if (isKey(e.code, 'land')) { if (it && it.kind === 'loc') tryLand(it.id); else msg('Kein Landeplatz in der Nähe. Flieg näher an einen Planeten oder eine Station.', '#ffb04a'); }
     if (isKey(e.code, 'jump')) { if (it && it.kind === 'gate') jump(it.g); else msg('Kein Sprungtor in der Nähe.', '#ffb04a'); }
     if (isKey(e.code, 'help') && mode === 'space' && !UI.modalOpen()) callPolice();
-    if (isKey(e.code, 'tractor') && mode === 'space' && !UI.modalOpen() && !e.repeat) { G.tractorOff = !G.tractorOff; msg(G.tractorOff ? `🧲 Traktorstrahl AUS – nichts wird eingesammelt. [${kn1('tractor')}] schaltet ihn wieder an.` : '🧲 Traktorstrahl AN', G.tractorOff ? '#ffb04a' : '#7affb8'); sfx('click'); }
+    if (isKey(e.code, 'tractor') && mode === 'space' && !UI.modalOpen() && !e.repeat) { sfx('click'); UI.tractorMenu(); }
     if (isKey(e.code, 'hail')) { let best = W.target && !W.target.dead && !W.target.ast && Math.hypot(W.target.x - G.pos.x, W.target.y - G.pos.y) < 3000 ? W.target : null, bd = 1500; if (!best) for (const n of W.npcs) { if (n.dead) continue; const d = Math.hypot(n.x - G.pos.x, n.y - G.pos.y); if (d < bd) { bd = d; best = n; } } if (best) hail(best); else msg(`Kein Schiff in Funkreichweite. Tipp: Ziel anklicken und ${kn('hail')} drücken.`, '#ffb04a'); }
     if (e.code === 'Escape' && !(window._fsExitT && performance.now() - window._fsExitT < 400)) UI.pauseMenu();
     if (isKey(e.code, 'target')) targetNearest(true);
