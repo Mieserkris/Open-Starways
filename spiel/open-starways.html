@@ -609,7 +609,8 @@ mark{background:#ffd700;color:#000;border-radius:2px}
 .gnd-sys{margin:3px 0}
 
 .ep-line{margin-top:10px;color:#c9a0ff}.ep-line a{color:#e0c8ff}
-.st-head{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.st-thead{display:flex;gap:16px;align-items:center;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:rgba(120,90,255,.08);border:1px solid rgba(140,110,255,.25)}
+.st-thead .st-info{color:#e4ecf8}.st-thead .st-info b{color:#fff}.st-thead .st-info small,.st-thead .st-info .muted{color:#b8c6da !important;font-size:12.5px}
 .st-ep{display:flex;flex-direction:column;align-items:center;min-width:110px;padding:10px;border-radius:12px;background:radial-gradient(circle,#3a1f6a,#120a24);border:1px solid #7a4aff;box-shadow:0 0 20px rgba(140,90,255,.35)}
 .st-ep span{font-size:22px}.st-ep b{font-size:26px;color:#e8d8ff}.st-ep small{color:#b9a0e8}
 .st-info{font-size:13px;line-height:1.5}
@@ -682,7 +683,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.55.0';
+const GAME_VERSION = '0.55.1';
+// Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
+const GAME_CHANNEL = 'L';
+function verLabel() { return `v${GAME_VERSION}${GAME_CHANNEL === 'B' ? ' Beta' : ''}`; }
 const COPYRIGHT = '© 2026 Krzysztof Przybycin';
 
 const GOODS = {
@@ -1691,6 +1695,10 @@ function logoSVG(w = 760) {
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.55.1', t: 'Skillbaum besser lesbar', g: [
+    ['Verbessert', ['Titelbild und Pausenmenü zeigen an, ob du eine Beta-Version spielst.']],
+    ['Fehler behoben', ['Die Kopfzeile des Skillbaums (EP-Anzeige und Erklärtext) war zu dunkel und ist jetzt gut lesbar.']],
+  ] },
   { v: '0.55.0', t: 'Dank nach dem Gefecht & Traktor-Standard', g: [
     ['Neue Inhalte', ['Hilfst du Polizei, Händlern oder Fraktionsschiffen gegen Piraten, bedanken sie sich nach dem Kampf per Funk – manchmal mit Credits, Ware oder weniger Fahndung.', 'Traktor-Menü: eigener Schalter für Asteroiden-Gestein und Knopf „↺ Standard“.']],
     ['Verbessert', ['Versehentliche Treffer auf Polizei und neutrale Schiffe während eines Piratengefechts werden toleriert.', 'Der Traktorstrahl sammelt standardmäßig keine illegale Ware und kein Asteroiden-Gestein mehr. Sammeldrohnen halten sich ebenfalls an die Auswahl.']],
@@ -7962,7 +7970,7 @@ const UI = (() => {
     { let pop = ''; try { pop = localStorage.getItem('ksa_pn_popup') || pnSeen; } catch (e) { } if (cmpVer(GAME_VERSION, pop) > 0) setTimeout(() => { if (mode === 'title') showUpdateNews(pop); }, 600); }
     d.appendChild(fsBtn('fs-corner'));
     d.appendChild(btn('⏻ Spiel beenden', () => quitGame(false), 'quit-corner danger', false, 'Beendet das Spiel und schließt den Browser-Tab (falls der Browser das erlaubt).'));
-    d.appendChild(m); d.appendChild(el('div', '', `<div id="title-copy"><b>${COPYRIGHT}</b> · ${GAME_NAME} v${GAME_VERSION} · Alle Rechte vorbehalten.</div>`)); root.appendChild(d);
+    d.appendChild(m); d.appendChild(el('div', '', `<div id="title-copy"><b>${COPYRIGHT}</b> · ${GAME_NAME} ${verLabel()} · Alle Rechte vorbehalten.</div>`)); root.appendChild(d);
   }
   // Eigene Bestätigung (Browser-confirm() ist in manchen Umgebungen gesperrt)
   function askConfirm(title, text, yes, onYes, onNo) {
@@ -9299,7 +9307,7 @@ const UI = (() => {
   function skillTree(body) {
     const s = section(body, '🌳 Skillbaum'); s.id = 'skilltree'; s.classList.add('st-sec');
     const owned = Object.keys(G.pilot.perks || {}).length, total = Object.keys(PERKS).length;
-    s.appendChild(el('div', 'st-head', `<div class="st-ep"><span>✨</span><b>${fmt(G.pilot.ep || 0)}</b><small>EP verfügbar</small></div><div class="st-info"><b>Erfahrungspunkte (EP)</b> bekommst du für fast alles: Aufträge, Abschüsse, Handelsgewinne, neue Systeme, manuelles Landen, Polizeiscans, Ereignisse und die Bar. Mit EP kaufst du hier dauerhafte Skills frei.<br><small class="muted">Freigeschaltet: ${owned}/${total} · insgesamt verdient: ${fmt(G.stats.epTotal || 0)} EP · Kosten je Stufe: ${PERK_COST.slice(1).join(' / ')} EP</small></div>`));
+    s.appendChild(el('div', 'st-thead', `<div class="st-ep"><span>✨</span><b>${fmt(G.pilot.ep || 0)}</b><small>EP verfügbar</small></div><div class="st-info"><b>Erfahrungspunkte (EP)</b> bekommst du für fast alles: Aufträge, Abschüsse, Handelsgewinne, neue Systeme, manuelles Landen, Polizeiscans, Ereignisse und die Bar. Mit EP kaufst du hier dauerhafte Skills frei.<br><small class="muted">Freigeschaltet: ${owned}/${total} · insgesamt verdient: ${fmt(G.stats.epTotal || 0)} EP · Kosten je Stufe: ${PERK_COST.slice(1).join(' / ')} EP</small></div>`));
     const grid = el('div', 'st-grid');
     for (const bk in PERK_BRANCHES) { const B = PERK_BRANCHES[bk]; const col = el('div', 'st-col'); col.style.setProperty('--bc', B.color);
       const n = Object.keys(PERKS).filter(id => PERKS[id].br === bk && perkHas(id)).length;
@@ -9744,7 +9752,7 @@ const UI = (() => {
   function closeTractor() { tractorIsOpen = false; closeModal(); if (mode === 'dialog') mode = 'space'; }
   function pauseMenu() {
     mode = 'dialog'; const back = () => { closeModal(); mode = 'space'; };
-    modal({ title: `Pause <small class="ver">v${GAME_VERSION}</small>`, choices: [
+    modal({ title: `Pause <small class="ver">${verLabel()}</small>`, choices: [
       { t: '▶ Weiter', fx: back, cls: 'primary' },
       { hdr: '💾 Speichern & Laden' },
       { t: '💾 Autosave erzwingen', fx: () => quickSave(pauseMenu) },
@@ -10649,6 +10657,7 @@ const GUIDE = [
       <li><b>EP (Erfahrungspunkte)</b> bekommst du für fast alles: Aufträge (je nach Lohn und Sternen), Abschüsse, <b>Handelsgewinne</b> (Verkauf über deinem Einkaufspreis), jedes <b>neu entdeckte System</b> (+40), jeden Sprung (+3), neue Galaxien (+100), manuelles Landen, saubere Polizeiscans, Ereignisse und die Bar.</li>
       <li>EP zählen weiter für deine <b>Stufe</b> (wie bisher, mit Fähigkeitspunkten). Zusätzlich sammeln sie sich als <b>✨ EP-Guthaben</b>, das du ausgeben kannst.</li>
       <li>Der <b>🌳 Skillbaum</b> steht im Stationsmenü <b>👤 Pilot & Schiff</b>. Vier Zweige: <b>✈ Flug</b>, <b>⚔ Kampf</b>, <b>💰 Handel</b>, <b>🗣 Charisma</b> – je 6 Skills in 4 Stufen.</li>
+      <li><b>Kopfzeile des Skillbaums:</b> Links stehen deine verfügbaren EP. Rechts siehst du, wie viele Skills freigeschaltet sind, wie viele EP du insgesamt verdient hast und was die Stufen kosten (100 / 250 / 500 / 1000 EP).</li>
       <li>Kosten: Stufe 1 = 100 EP, Stufe 2 = 250, Stufe 3 = 500, Stufe 4 = 1.000. Für eine höhere Stufe brauchst du einen Skill der Stufe darüber (Linie im Baum).</li>
       <li>Leuchtende Felder kannst du sofort kaufen, 🔒 = noch gesperrt, grün = schon freigeschaltet. Skills wirken dauerhaft, auch nach einem Schiffswechsel.</li>
       <li>Beispiele: Nachbrenner-Training (+6 % Tempo), Präzisionslandung (+30 % Pilotenbonus), Geheimfächer (Scan übersieht Schmuggelware), Schiffsmakler (Rabatt auf Schiffe), Schneller Lerner (+15 % EP).</li>
@@ -10695,7 +10704,7 @@ const GUIDE = [
     </ul>` },
   { t: 'ℹ Version & Änderungen', k: 'version update änderungen neu changelog copyright', h: `
     <p><b>Open Starways</b> (früher „Kris Space Adventure“) · © 2026 Krzysztof Przybycin. Die aktuelle Version steht im Hauptmenü, im Pausemenü und auf Stationen unter ⚙ Menü.</p>
-    <p>Im Hauptmenü begrüßen dich ein blauer Abfangjäger und ein Zerstörer vor dem Planeten.</p><p>Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
+    <p>Im Hauptmenü begrüßen dich ein blauer Abfangjäger und ein Zerstörer vor dem Planeten.</p><p>Unten im Hauptmenü steht die Versionsnummer. Steht dort <b>„Beta“</b>, spielst du eine Testversion mit den neuesten Änderungen. Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
   { t: '📅 Zeit, Tage & Fristen', k: 'tag tage zeit frist fristen deadline sprung sprünge puffer kalender datum', h: `<ul><li><b>Spielzeit:</b> Oben links und unten im Stationsmenü steht der aktuelle Tag (📅 Tag X).</li><li><b>Was kostet Zeit?</b> Jeder <b>Sprung durch ein Tor = 1 Tag</b>. Fliegen im System, Landen, Handeln und Kämpfen kosten <b>keine</b> Zeit.</li><li><b>Ausnahmen:</b> Untertauchen (3 Tage), Gemeinnützige Arbeit (2 Tage) und die Versicherung nach einem Abschuss (1 Tag).</li><li><b>Frist bei Aufträgen:</b> „⏳ noch 4 Tage“ heißt: Du musst das Ziel bis einschließlich Tag (heute + 4) erreichen, sonst scheitert der Auftrag.</li><li><b>Puffer:</b> Tage übrig minus Sprünge bis zum Ziel. Die Farbe zeigt es dir: <span class="dl green">✅ genug Zeit</span>, <span class="dl warn">⚠ knapp</span>, <span class="dl red">❌ nicht mehr zu schaffen</span>.</li><li>Fährst du mit der Maus über eine Frist, siehst du den genauen Tag und die nötigen Sprünge.</li><li><b>Karte:</b> Bei einer Route steht, an welchem Tag du frühestens ankommst.</li><li><b>Nach jedem Sprung</b> warnt dich das Spiel, wenn eine Frist knapp wird oder nicht mehr zu schaffen ist.</li><li>Auch Waren mit Frische (⏳ frisch) und Sonderangebote in der Werft richten sich nach den Tagen.</li></ul>` },
   { t: '⏻ Spiel beenden', k: 'beenden schließen quit exit speichern und beenden tab browser', h: `<ul><li><b>Hauptmenü:</b> Knopf <b>⏻ Spiel beenden</b> oben rechts.</li><li><b>Im Spiel:</b> <b>💾 Speichern und beenden</b> im Pausemenü (Esc) und auf Stationen unter ⚙ Menü. Es wird automatisch gespeichert (Autosave), dann beendet sich das Spiel.</li><li>Viele Browser erlauben einer Seite nicht, ihren eigenen Tab zu schließen. Dann erscheint der Bildschirm <b>„Spiel beendet“</b> – schließ den Tab einfach mit <b>Strg + W</b> (Mac: <b>Cmd + W</b>) oder dem ✕ am Tab.</li></ul>` },
   { t: '🌫 Galaktische Nebel', k: 'nebel galaktisch polizei abhängen flucht verstecken sensoren scan wolke', h: `<ul><li>In manchen Systemen bilden sich zufällig <b>galaktische Nebel</b> – bunte, leuchtende Wolken. Bei jedem Besuch können sie woanders liegen (oder fehlen).</li><li><b>Im Nebel sind die Sensoren gestört:</b> Polizei und Fraktionspatrouillen verlieren deine Spur, solange sie nicht ganz nah an dir dran sind. So kannst du Verfolger <b>abhängen</b>.</li><li>Eine laufende <b>Polizeikontrolle (Frachtscan)</b> bricht ab, wenn du in den Nebel abtauchst – ohne Strafe.</li><li>Schiffe im Nebel siehst du auf der Minikarte nicht. Die Nebel selbst sind dort als farbige Flecken eingezeichnet.</li><li>Beim Ein- und Ausfliegen erscheint ein Hinweis.</li></ul>` },
