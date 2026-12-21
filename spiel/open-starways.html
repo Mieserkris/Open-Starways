@@ -86,6 +86,20 @@ small{opacity:.8}
 .ti-crates{display:grid;grid-template-columns:repeat(5,52px);gap:8px}
 .ti-crates i{font-style:normal;font-size:24px;height:46px;display:flex;align-items:center;justify-content:center;border:1px solid #ffb04a;border-radius:6px;background:rgba(255,176,74,.08);box-shadow:0 0 10px rgba(255,176,74,.25);animation:tiDrop .4s cubic-bezier(.3,1.5,.6,1) both}
 @keyframes tiDrop{0%{opacity:0;transform:translateY(-40px)}100%{opacity:1;transform:none}}
+.ti-arrive{background:#020810}
+.ti-arrive .ta-cv{position:absolute;inset:0;width:100%;height:100%}
+.ta-center{position:relative;z-index:2;text-align:center}
+.ta-ico{font-size:46px;animation:tiPop .5s .35s cubic-bezier(.2,.9,.3,1.4) both;filter:drop-shadow(0 0 12px var(--acc))}
+.ta-name{font:900 42px/1.1 'Segoe UI',sans-serif;letter-spacing:9px;color:#fff;text-shadow:0 0 18px var(--acc),0 2px 0 rgba(0,0,0,.6);margin-top:4px}
+.ta-name span{display:inline-block;animation:taLet .45s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes taLet{from{opacity:0;transform:translateY(-18px) scale(1.6);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.ta-sub{color:#cfe8ff;font:14px monospace;margin-top:8px;opacity:.9;animation:gnin .4s .9s both}
+.ta-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.ta-chips span{font-size:12px;padding:3px 9px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid var(--acc);color:#e8f4ff;animation:gnin .35s both}
+.ta-hud{position:absolute;left:16px;top:14px;z-index:2;font:bold 11px monospace;color:var(--acc);text-align:left}
+.ta-hud div{opacity:0;animation:taHud .3s forwards}
+.ta-hud div:last-child{font-size:13px;color:#fff;text-shadow:0 0 8px var(--acc)}
+@keyframes taHud{from{opacity:0;transform:translateX(-10px)}to{opacity:.95;transform:none}}
 .jukebox{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;padding:6px 12px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);font-size:13px;color:#cfe8ff}
 .tm-tabs{display:flex;gap:6px;margin-bottom:10px;border-bottom:1px solid #2a4a6a}
 .tm-tabs button.tm-tab{border-radius:8px 8px 0 0;opacity:.7}
@@ -668,7 +682,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.53.2';
+const GAME_VERSION = '0.54.1';
 const COPYRIGHT = '© 2026 Krzysztof Przybycin';
 
 const GOODS = {
@@ -1677,6 +1691,13 @@ function logoSVG(w = 760) {
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.54.1', t: 'Autopilot im Hangar', g: [
+    ['Verbessert', ['Beim Start fliegt der Autopilot immer vorwärts aus dem Hangar statt rückwärts.', 'Landest du mit Autopilot, kommt die Polizeistreife schneller und der Autopilot wartet meistens auf ihren Scan. Schmuggler landen besser von Hand.']],
+  ] },
+  { v: '0.54.0', t: 'Ankunfts-Animation', g: [
+    ['Neue Inhalte', ['Nach jeder Landung öffnet sich die Übersicht mit einer eigenen Ankunfts-Animation: Hangartore und Andockklammern auf Stationen, aufreißende Wolken und Höhenanzeige auf Planeten.', 'Die Animation zeigt Name, Typ, Fraktion, Gesetz, Werft, Bar und Auftragszahl des Ortes.']],
+    ['Verbessert', ['Ereignisse am Landeplatz erscheinen erst nach der Ankunfts-Animation.']],
+  ] },
   { v: '0.53.2', t: 'Übersicht nach der Landung', g: [
     ['Verbessert', ['Nach jeder Landung öffnet sich wieder zuerst die Übersicht.']],
   ] },
@@ -4664,12 +4685,14 @@ const Dock3D = (() => {
       dbgSt = st; dbgEnv = env; dbgT = target;
       const pol = opts.police && kind === 'dock' && env.kind === 'bay' ? { at: opts.policeAt || 10 + Math.random() * 8, on: false, prog: 0, done: false } : null;
       function col(c) { return new THREE.Color(c); }
-      const keys = {}; const kd = e => { keys[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (e.code === 'KeyP') { st.auto = !st.auto; if (st.auto) st.usedAuto = true; say(st.auto ? 'Autopilot AN' : 'Autopilot AUS'); } if (e.code === 'KeyV') { st.cam = { chase: 'far', far: 'top', top: 'chase' }[st.cam] || 'chase'; say({ chase: '🎥 Verfolger', far: '🎥 Weitwinkel', top: '🎥 Von oben' }[st.cam]); } e.stopPropagation(); };
+      const keys = {}; const kd = e => { keys[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (e.code === 'KeyP') toggleAuto(); if (e.code === 'KeyV') { st.cam = { chase: 'far', far: 'top', top: 'chase' }[st.cam] || 'chase'; say({ chase: '🎥 Verfolger', far: '🎥 Weitwinkel', top: '🎥 Von oben' }[st.cam]); } e.stopPropagation(); };
       const ku = e => { keys[e.code] = false; e.stopPropagation(); };
       window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true);
       hud = document.createElement('div'); hud.id = 'dockhud'; wrap.appendChild(hud); wrap.style.display = 'block'; wrap.style.cursor = 'default'; capEl.innerHTML = '';
-      const btnAuto = document.createElement('button'); btnAuto.textContent = '🤖 Autopilot (P)'; btnAuto.className = 'dock-auto'; btnAuto.onclick = e => { e.stopPropagation(); st.auto = !st.auto; if (st.auto) st.usedAuto = true; say(st.auto ? 'Autopilot AN' : 'Autopilot AUS'); }; wrap.appendChild(btnAuto);
+      const btnAuto = document.createElement('button'); btnAuto.textContent = '🤖 Autopilot (P)'; btnAuto.className = 'dock-auto'; btnAuto.onclick = e => { e.stopPropagation(); toggleAuto(); }; wrap.appendChild(btnAuto);
       function say(t) { st.msg = t; st.msgT = 2.5; }
+      // Autopilot meldet das Schiff beim Raumhafen an: Die Polizei kommt schneller und erwischt dich meistens beim Scan
+      function toggleAuto() { st.auto = !st.auto; if (st.auto) { st.usedAuto = true; if (pol && !pol.done && pol.waitAuto == null) { pol.waitAuto = Math.random() < 0.85; pol.at = Math.min(pol.at, st.t + 1.5); } } say(st.auto ? 'Autopilot AN' : 'Autopilot AUS'); }
       // Polizei-Funk (mit Porträt) und Scan-Banner
       const polUI = { box: document.createElement('div'), bar: document.createElement('div'), t: 0, barT: 0 }; polUI.box.className = 'dock-comm'; polUI.bar.className = 'dock-scan'; wrap.appendChild(polUI.box); wrap.appendChild(polUI.bar);
       const copN = { id: 'dockpol' + L.name + G.day, kind: 'police' }; const cop = scanPerson(copN);
@@ -4697,6 +4720,7 @@ const Dock3D = (() => {
           const fx = -Math.sin(st.yaw), fz = -Math.cos(st.yaw); const along = dx * fx + dz * fz; const lat = dx * Math.cos(st.yaw) - dz * Math.sin(st.yaw);
           const vAlong = st.vx * fx + st.vz * fz; const vLat = st.vx * Math.cos(st.yaw) - st.vz * Math.sin(st.yaw);
           fwd = clamp(along * 0.12 - vAlong * 0.25, -1, 1); side = clamp(lat * 0.15 - vLat * 0.3, -1, 1); up = clamp((gy - st.y) * 0.25 - st.vy * 0.3, -1, 1);
+          if (kind === 'undock' && dh > 3) { const ad = Math.abs(angDiff(st.yaw, wantYaw)); if (ad > 0.45) { fwd = clamp(-vAlong * 0.4, -0.4, 0.4); side = clamp(-vLat * 0.4, -0.6, 0.6); turn = clamp(angDiff(st.yaw, wantYaw) * 3, -1, 1); } else fwd = Math.max(fwd, along > 0 ? 0.15 : 0); }
         } else {
           if (keys.KeyW || keys.ArrowUp) fwd += 1; if (keys.KeyS || keys.ArrowDown) fwd -= 1;
           if (keys.KeyA || keys.ArrowLeft) turn -= 1; if (keys.KeyD || keys.ArrowRight) turn += 1;
@@ -4768,7 +4792,7 @@ const Dock3D = (() => {
             if (!env.hatch && pol.p.z > env.HD - 12 && st.z < env.HD) { goal = new THREE.Vector3(env.gx, 15, env.HD - 20); wp = true; }
             if (env.hatch && pol.p.y > env.HH - 8 && st.y < env.HH) { const dH = Math.hypot(pol.p.x - env.hatch.x, pol.p.z - env.hatch.z); goal = dH > 2 ? new THREE.Vector3(env.hatch.x, Math.max(pol.p.y, env.HH + 10), env.hatch.z) : new THREE.Vector3(env.hatch.x, env.HH - 14, env.hatch.z); wp = true; }
             const d = pol.p.distanceTo(me); const gd = pol.p.distanceTo(goal);
-            if (wp || d > 20) { const step = Math.min((d > 80 ? 26 : 14) * dt, wp ? gd : d - 20); if (step > 0) pol.p.add(goal.clone().sub(pol.p).normalize().multiplyScalar(step)); }
+            if (wp || d > 20) { const step = Math.min((d > 80 ? 26 : 14) * (pol.waitAuto ? 1.8 : 1) * dt, wp ? gd : d - 20); if (step > 0) pol.p.add(goal.clone().sub(pol.p).normalize().multiplyScalar(step)); }
             pol.ship.position.copy(pol.p); pol.ship.lookAt(me); pol.ship.rotateY(Math.PI); pol.ship.setThrust(0.5); const fl = Math.sin(st.t * 10) > 0; pol.siren.material.opacity = fl ? 1 : 0.15; pol.siren2.material.opacity = fl ? 0.15 : 1; pol.siren.scale.setScalar(fl ? 6 : 3); pol.siren2.scale.setScalar(fl ? 3 : 6); pol.lite.color.set(fl ? '#ff3a3a' : '#3a6aff');
             pol.search.visible = !pol.scanning && !wp; if (pol.search.visible) { const mid = pol.p.clone().lerp(me, 0.5); pol.search.position.copy(mid); pol.search.scale.set(1, d, 1); pol.search.lookAt(me); pol.search.rotateX(Math.PI / 2); }
             const wasScan = pol.scanning; pol.scanning = !wp && d < 26; if (pol.scanning) { pol.prog += dt / 4; if (!pol.beam) { pol.beam = new THREE.Mesh(new THREE.ConeGeometry(4, 1, 24, 1, true), h.glow('#5ad8ff', 0.18)); scene.add(pol.beam); pol.ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 6, 64), h.glow('#5affff', 0.95)); scene.add(pol.ring); pol.ring2 = new THREE.Mesh(new THREE.TorusGeometry(1, 0.025, 6, 64), h.glow('#ffffff', 0.7)); scene.add(pol.ring2); copSay('🔍 <b>Scanner aktiv.</b> Keine hektischen Manöver, bitte.', '#5ad8ff'); } }
@@ -4784,6 +4808,7 @@ const Dock3D = (() => {
           if (kind === 'dock') {
             const landed = info.onPad && st.y - info.onPad.top <= restH + 0.4;
             if (landed && info.onPad !== target && sp < 4) { if (st.msgT < 0) say(`Falsches Pad! Dir wurde Pad ${target.n} zugewiesen.`); st.hold = 0; }
+            else if (overTarget && landed && sp < 3.5 && st.auto && pol && pol.waitAuto && !pol.done) { st.hold = 0; if (st.msgT < 0) say('🤖 Autopilot wartet auf die Freigabe der Raumhafenpolizei …'); }
             else if (overTarget && landed && sp < 3.5) { st.hold += dt; if (st.hold >= 1) { lastRes = { police: pol ? (pol.done ? 'scanned' : pol.on ? 'escaped' : null) : null, kind, auto: !!st.usedAuto, hits: st.hits || [], dmg: st.dmg, prec: Math.hypot(st.x - target.x, st.z - target.z), speed: sp, rings: st.rings || 0, ringsN: rings.length, express: !!C.timer && !st.timeOut, conds: conds.length }; st.done = true; st.finishing = true; st.vx = st.vy = st.vz = 0; say(st.usedAuto ? '✅ Angedockt! (Autopilot)' : '✅ Angedockt! Manuelle Landung – Bonus!'); sfx('cash'); finish('ok'); } }
             else st.hold = Math.max(0, st.hold - dt * 2);
           } else {
@@ -4849,7 +4874,7 @@ const Dock3D = (() => {
     });
   }
   let lastRes = null; let dbgSt = null, dbgEnv = null, dbgT = null;
-  return { run, manualOn, setManual, layoutFor, layoutText, padRange, dockLabel, hasInner, get last() { return lastRes; }, get _dbg() { return dbgSt && { x: +dbgSt.x.toFixed(1), y: +dbgSt.y.toFixed(1), z: +dbgSt.z.toFixed(1), msg: dbgSt.msg, S: null, t: [dbgT.x, dbgT.z] }; }, clearLast() { lastRes = null; } };
+  return { run, manualOn, setManual, layoutFor, layoutText, padRange, dockLabel, hasInner, get last() { return lastRes; }, get _dbg() { return dbgSt && { x: +dbgSt.x.toFixed(1), y: +dbgSt.y.toFixed(1), z: +dbgSt.z.toFixed(1), msg: dbgSt.msg, yaw: dbgSt.yaw, vx: dbgSt.vx, vz: dbgSt.vz, S: null, t: [dbgT.x, dbgT.z] }; }, clearLast() { lastRes = null; } };
 })();
 
 // ===================== SPIELZUSTAND & WELT =====================
@@ -7336,7 +7361,7 @@ function dock(id) {
   UI.openStation(id, notes);
   // Ereignis?
   let ev = null; if (G.lastEventDay[id] !== G.day && Math.random() < 0.45) { G.lastEventDay[id] = G.day; ev = pickEvent(id); }
-  const runEv = () => { if (ev) setTimeout(() => UI.runEvent(ev, id), 400); };
+  const runEv = () => { if (ev) setTimeout(() => UI.runEvent(ev, id), localStorage.getItem('ksa_tabanim') !== 'off' ? 2900 : 400); };
   if (G.pendingReports && G.pendingReports.length) setTimeout(() => UI.showReports(runEv), 500); else runEv();
 }
 function insuranceRespawn() {
@@ -8173,7 +8198,7 @@ const UI = (() => {
 
   // ---------- Station ----------
   function openStation(id, notes = []) { const ct = document.getElementById('commtoast'); if (ct) ct.className = '';
-    root.innerHTML = ''; stationId = id; tab = 'overview'; mode = 'docked'; barMusOff = 0;
+    root.innerHTML = ''; stationId = id; tab = 'overview'; mode = 'docked'; barMusOff = 0; if (localStorage.getItem('ksa_tabanim') !== 'off') tabIntroK = 'overview';
     const L = LOCS[id];
     const s = el('div', 'station'); s.id = 'station';
     const head = el('div', 'st-head'); const bg = el('canvas'); bg.width = 1200; bg.height = 200; hdrBase = document.createElement('canvas'); hdrBase.width = 1200; hdrBase.height = 200; drawLocBackdrop(hdrBase.getContext('2d'), L, 1200, 200); bg.getContext('2d').drawImage(hdrBase, 0, 0); hdrCanvas = bg; head.appendChild(bg);
@@ -8212,8 +8237,54 @@ const UI = (() => {
     if (W.autoSaved === stationId) foot.appendChild(el('div', 'foot-save', '💾 Automatisch gespeichert'));
     foot.appendChild(btn('🚀 Starten', () => takeoff(), 'big primary', false, 'Abheben und zurück ins All fliegen'));
   }
+  // ---------- Ankunfts-Animation (Übersicht nach der Landung) ----------
+  const ARRIVE_ICON = { ocean: '🌊', desert: '🏜', jungle: '🌴', industrial: '🏭', lava: '🌋', swamp: '🐊', city: '🏙', ice: '❄', barren: '🪨', earth: '🌍', mercury: '☀', venus: '☁', moon: '🌕', pluto: '💗', hub: '🛰', farm: '🌾', outpost: '📡', pirate: '☠', luxury: '💎', lab: '🔬', military: '🛡', asteroid: '⛏', shipyard: '🔧' };
+  function arrivalIntro(body, L) {
+    const st = L.type === 'station'; const own = sysOwner(L.sys); const F = own ? FACTIONS[own] : null; const acc = (F && F.color) || (st ? '#4ad8ff' : '#7affb0');
+    const ov = el('div', 'tab-intro ti-arrive ' + (st ? 'station' : 'planet')); ov.style.top = body.scrollTop + 'px'; ov.style.height = Math.max(300, body.clientHeight) + 'px'; ov.style.setProperty('--acc', acc);
+    const cv = el('canvas', 'ta-cv'); ov.appendChild(cv);
+    const name = L.name.toUpperCase(); const letters = [...name].map((c, i) => `<span style="animation-delay:${0.55 + i * 0.035}s">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
+    const chips = [F ? `${F.icon} ${esc(F.name)}` : '🏴 Anarchie', `⚖ ${isAnarchy(L.sys) ? 'Gesetzlos' : sysSec(L.sys) >= 2 ? 'Strenge Gesetze' : 'Gesetz'}`, L.yard ? '🔧 Werft' : null, `🍸 ${esc(L.barName)}`, `📋 ${boardFor(L.id).length} Aufträge`, `📅 Tag ${G.day}`].filter(Boolean);
+    const hud = st ? ['ANDOCKKLAMMERN … OK', 'DRUCKAUSGLEICH … 100 %', 'ANDOCKEN BESTÄTIGT'] : ['ATMOSPHÄRE … DURCHFLOGEN', 'LANDEBEINE … AUSGEFAHREN', 'AUFGESETZT'];
+    ov.insertAdjacentHTML('beforeend', `<div class="ta-hud">${hud.map((h, i) => `<div style="animation-delay:${0.25 + i * 0.4}s">▸ ${h}</div>`).join('')}</div>
+      <div class="ta-center"><div class="ta-ico">${ARRIVE_ICON[L.look] || (st ? '🛰' : '🪐')}</div><div class="ta-name">${letters}</div>
+      <div class="ta-sub">${esc(LOC_TYPE_NAMES[L.look] || (st ? 'Station' : 'Planet'))} · ⭐ ${esc(SYSTEMS[L.sys].name)} · ${esc(GALAXIES[SYSTEMS[L.sys].gal].name)}</div>
+      <div class="ta-chips">${chips.map((c, i) => `<span style="animation-delay:${1.05 + i * 0.08}s">${c}</span>`).join('')}</div></div>`);
+    body.appendChild(ov); sfx('click', { vol: 0.4 });
+    const W = cv.width = ov.clientWidth || 900, H = cv.height = ov.clientHeight || 300; const c = cv.getContext('2d'); const t0 = performance.now(); const DUR = 2.6;
+    const img = hdrBase; const R = seeded(L.id + 'arr'); const clouds = Array.from({ length: 16 }, () => ({ x: R() * W, y: R() * H, r: 60 + R() * 120, dx: R() < 0.5 ? -1 : 1 }));
+    const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+    (function frame() {
+      if (!cv.isConnected) return; const t = (performance.now() - t0) / 1000;
+      c.clearRect(0, 0, W, H);
+      // Hintergrund: Bild des Ortes, langsam herangezoomt
+      if (img) { const z = st ? 1.15 - 0.1 * ease(t / DUR) : 1.7 - 0.6 * ease(t / 1.6); const iw = W * z, ih = iw * img.height / img.width; const hh = Math.max(ih, H * z); const iw2 = hh * img.width / img.height; c.globalAlpha = st ? 0.55 : 0.9; c.drawImage(img, (W - iw2) / 2, (H - hh) / 2 + (st ? 0 : (1 - ease(t / 1.6)) * 60), iw2, hh); c.globalAlpha = 1; }
+      const dk = c.createLinearGradient(0, 0, 0, H); dk.addColorStop(0, 'rgba(2,8,16,0.55)'); dk.addColorStop(0.5, 'rgba(2,8,16,0.25)'); dk.addColorStop(1, 'rgba(2,8,16,0.8)'); c.fillStyle = dk; c.fillRect(0, 0, W, H);
+      if (st) {
+        // Hangartore öffnen sich, Andockklammern schnappen zu
+        const o = ease((t - 0.15) / 0.9); const half = W / 2 * (1 - o);
+        for (const s of [-1, 1]) { const x0 = s < 0 ? 0 : W - half; c.fillStyle = '#1a2230'; c.fillRect(x0, 0, half, H); c.fillStyle = '#263246'; for (let y = 20; y < H; y += 46) c.fillRect(x0, y, half, 3);
+          const ex = s < 0 ? half : W - half; c.save(); c.beginPath(); c.rect(s < 0 ? ex - 22 : ex, 0, 22, H); c.clip(); for (let y = -40; y < H + 40; y += 28) { c.fillStyle = '#e8b020'; c.beginPath(); c.moveTo(s < 0 ? ex - 22 : ex, y); c.lineTo(s < 0 ? ex : ex + 22, y + 14); c.lineTo(s < 0 ? ex : ex + 22, y + 28); c.lineTo(s < 0 ? ex - 22 : ex, y + 14); c.fill(); } c.restore(); }
+        if (o > 0 && o < 1) { c.fillStyle = `rgba(255,255,255,${0.25 * (1 - o)})`; c.fillRect(W / 2 - half - 2, 0, 4, H); c.fillRect(W / 2 + half - 2, 0, 4, H); }
+        const k = ease((t - 1.0) / 0.25); if (t > 1.0) { c.strokeStyle = acc; c.lineWidth = 4; c.shadowColor = acc; c.shadowBlur = 12; const m = 26 + (1 - k) * 60, L2 = 40;
+          for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) { c.beginPath(); c.moveTo(x, y + sy * L2); c.lineTo(x, y); c.lineTo(x + sx * L2, y); c.stroke(); } c.shadowBlur = 0; }
+        if (t > 1.0 && t < 1.35) { c.fillStyle = `rgba(255,255,255,${0.35 * (1 - (t - 1.0) / 0.35)})`; c.fillRect(0, 0, W, H); }
+        const sy = ((t * 0.5) % 1) * H; const sg = c.createLinearGradient(0, sy - 40, 0, sy); sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(1, hexA(acc, 0.18)); c.fillStyle = sg; c.fillRect(0, sy - 40, W, 40);
+      } else {
+        // Wolkendecke reißt auf, Landestrahlen, Staub beim Aufsetzen
+        const o = ease(t / 1.2); for (const cl of clouds) { const a = 0.75 * (1 - o); if (a <= 0.01) continue; const x = cl.x + cl.dx * o * W * 0.6, g = c.createRadialGradient(x, cl.y, 4, x, cl.y, cl.r); g.addColorStop(0, `rgba(235,240,250,${a})`); g.addColorStop(1, 'rgba(235,240,250,0)'); c.fillStyle = g; c.fillRect(x - cl.r, cl.y - cl.r, cl.r * 2, cl.r * 2); }
+        if (t > 1.2) { const d = ease((t - 1.2) / 0.8); for (let i = 0; i < 2; i++) { const s = i ? 1 : -1; const g = c.createRadialGradient(W / 2 + s * d * W * 0.35, H - 10, 4, W / 2 + s * d * W * 0.35, H - 10, 60 + d * 80); g.addColorStop(0, `rgba(200,180,150,${0.35 * (1 - d)})`); g.addColorStop(1, 'rgba(200,180,150,0)'); c.fillStyle = g; c.fillRect(0, H - 200, W, 200); } }
+        if (t > 1.15 && t < 1.4) { c.fillStyle = `rgba(255,240,210,${0.3 * (1 - (t - 1.15) / 0.25)})`; c.fillRect(0, 0, W, H); }
+        const alt = Math.max(0, Math.round(12000 * (1 - ease(t / 1.2)))); c.font = 'bold 13px monospace'; c.fillStyle = hexA(acc, 0.9); c.fillText(`HÖHE ${fmt(alt)} m`, 18, H - 18);
+      }
+      if (t < DUR + 0.6) requestAnimationFrame(frame);
+    })();
+    const close = () => { if (!ov.isConnected || ov.classList.contains('out')) return; ov.classList.add('out'); setTimeout(() => ov.remove(), 450); };
+    ov.addEventListener('click', close); setTimeout(close, DUR * 1000);
+  }
   // ---------- Themen-Animationen beim Öffnen eines Reiters ----------
   function tabIntro(k, body, L) {
+    if (k === 'overview') return arrivalIntro(body, L);
     const ov = el('div', 'tab-intro ti-' + k); ov.style.top = body.scrollTop + 'px'; ov.style.height = Math.max(260, body.clientHeight) + 'px';
     const T = (icon, title, sub) => `<div class="ti-head"><div class="ti-ico">${icon}</div><div class="ti-title" data-t="${esc(title)}">${esc(title)}</div><div class="ti-sub">${sub}</div></div>`;
     let html = '', dur = 1150; const r = seeded(stationId + k + G.day);
@@ -9270,6 +9341,7 @@ const UI = (() => {
 
   // ---------- Ereignisse ----------
   function runEvent(ev, locId) {
+    if (stationId !== locId || mode !== 'docked') return;
     if (stationId !== locId) return;
     G.eventsSeen[ev.id] = true; const L = LOCS[locId];
     modal({ title: '⚡ ' + ev.title, text: `<p>${ev.text(L)}</p>`, choices: ev.choices.map(c => { const ok = c.ok ? c.ok() : true; return { t: c.t, disabled: ok === true ? '' : ok, fx: () => { const res = c.fx(); logEvent(`${ev.title}: ${c.t}`); modal({ title: ev.title, text: `<p>${res}</p>`, choices: [{ t: 'Weiter', fx: () => { closeModal(); renderStation(); } }] }); } }; }) });
@@ -10112,7 +10184,8 @@ const GUIDE = [
       <li>Nach der Landeanimation steuerst du selbst auf das <b>grün markierte Landepad</b>: <b>W/S</b> vor/zurück, <b>A/D</b> drehen, <b>Q/E</b> seitwärts, <b>Leertaste/R</b> steigen, <b>C</b> sinken, <b>Shift</b> boosten (gleiche Boost-Leiste wie im All, sichtbar im Infokasten), <b>V</b> Kamera.</li>
       <li>Über dem Pad langsam sinken, bis der Ring unter dir grün leuchtet, und kurz stehen bleiben.</li>
       <li>Beim Start fliegst du selbst aus dem Hangar (Station) bzw. steigst über dem Landeplatz auf über 40 m Höhe (Planet).</li>
-      <li><b>P</b> = Autopilot. Er erledigt alles, aber dann gibt es <b>keinen Bonus</b>.</li>
+      <li><b>P</b> = Autopilot. Er erledigt alles, aber dann gibt es <b>keinen Bonus</b>. Beim Start dreht er das Schiff zuerst und fliegt immer <b>vorwärts</b> hinaus.</li>
+      <li><b>🚓 Autopilot und Polizei:</b> Der Autopilot meldet dein Schiff beim Raumhafen an. Die Polizeistreife kommt dann schneller, und der Autopilot <b>wartet meistens auf ihre Freigabe</b>, bevor er aufsetzt – du wirst also fast immer gescannt. <b>Schmuggler mit illegaler Fracht landen besser von Hand</b> und sind fertig, bevor die Streife da ist.</li>
       <li><b>Pilotenbonus:</b> Selbst landen und starten bringt Credits und Erfahrung. Extra: <b>Perfekte Landung</b> (genau in der Mitte, ohne Kratzer) und <b>Serie</b> (mehrmals hintereinander selbst geflogen = bis ×2).</li>
       <li>Wände, Kisten und geparkte Schiffe rammen kostet Hülle.</li>
       <li><b>📡 Funkspruch vom Tower:</b> Vor jeder Landung meldet sich die Flugkontrolle mit Bild: Du bekommst die <b>Landegenehmigung</b> und erfährst, zu welchem <b>Dock</b> (Station) bzw. <b>Landeplatz</b> (Planet) du fliegen sollst. Mit „✔ Verstanden“ oder der <b>Leertaste</b> (auch Enter) geht es los.</li>
@@ -10225,7 +10298,7 @@ const GUIDE = [
       <li>😠 <b>Drohen</b> – Frachter werfen vielleicht ihre Ladung ab (Straftat!), andere ziehen sich zurück oder greifen an.</li>
       <li>⚔ <b>„Das war Absicht!“</b> – offener Kampf, deine Türme feuern mit.</li>
       <li>📵 <b>Nicht antworten</b> – das Schiff bleibt misstrauisch.</li></ul>` },
-  { t: '🎬 Reiter-Animationen', k: 'animation reiter station menü abschalten intro', h: `<p>Jeder Reiter einer Station startet mit einer kurzen Animation, passend zum Thema:</p><ul><li>📦 Handel: Marktterminal mit Kursbalken und Laufband</li><li>🔧 Werft: Bauplan-Scan deines Schiffs mit Schweißfunken</li><li>🍸 Bar: flackerndes Neonschild</li><li>📋 Aufträge: Holo-Auftragsbrett</li><li>👮 Behörde: Identitätsscan (bzw. Fälscherwerkstatt)</li><li>🏛 Politik: Fraktionen kreisen um die Galaxis</li><li>👤 Pilot: Pilotenakte mit Biometrie-Scan</li><li>📜 Logbuch: letzter Eintrag wird getippt</li><li>🏡 Heimatbasis: Hangartore öffnen sich</li><li>📡 G-Net: Verbindungsaufbau zum Relais</li></ul><p>Ein Klick überspringt die Animation. Unter ⚙ Menü kannst du sie mit <b>🎬 Reiter-Animationen</b> ein- und ausschalten.</p>` },
+  { t: '🎬 Reiter-Animationen', k: 'animation reiter station menü abschalten intro', h: `<p>Jeder Reiter einer Station startet mit einer kurzen Animation, passend zum Thema:</p><ul><li>🛬 <b>Ankunft (Übersicht nach jeder Landung):</b> Auf Stationen öffnen sich die Hangartore, Andockklammern schnappen zu und das Bild blitzt kurz auf. Auf Planeten reißt die Wolkendecke auf, die Höhe zählt herunter und beim Aufsetzen wirbelt Staub. Danach erscheinen Name, Fraktion, Gesetz, Werft, Bar und Aufträge des Ortes. Ereignisse am Landeplatz warten, bis die Animation vorbei ist.</li><li>📦 Handel: Marktterminal mit Kursbalken und Laufband</li><li>🔧 Werft: Bauplan-Scan deines Schiffs mit Schweißfunken</li><li>🍸 Bar: flackerndes Neonschild</li><li>📋 Aufträge: Holo-Auftragsbrett</li><li>👮 Behörde: Identitätsscan (bzw. Fälscherwerkstatt)</li><li>🏛 Politik: Fraktionen kreisen um die Galaxis</li><li>👤 Pilot: Pilotenakte mit Biometrie-Scan</li><li>📜 Logbuch: letzter Eintrag wird getippt</li><li>🏡 Heimatbasis: Hangartore öffnen sich</li><li>📡 G-Net: Verbindungsaufbau zum Relais</li></ul><p>Ein Klick überspringt die Animation. Unter ⚙ Menü kannst du sie mit <b>🎬 Reiter-Animationen</b> ein- und ausschalten.</p>` },
   { t: '🏠 Stationsmenü: Übersicht', k: 'menü station übersicht hub', h: `<p>Die Startseite jeder Station. Große Kacheln führen in alle Bereiche und zeigen, was gerade wichtig ist (z. B. „Hülle 40 % – Reparatur empfohlen“ oder „Gut verkaufen: Erz“). Orange umrandete Kacheln verdienen deine Aufmerksamkeit.</p>` },
   { t: '📋 Stationsmenü: Aufträge', k: 'menü aufträge missionen missionsboard annehmen belohnung frist details fraktion premium auftraggeber ruf', h: `
     <p><b>Auftraggeber sind Fraktionen.</b> Jeder Auftrag zeigt, wer ihn vergibt (farbiges Abzeichen). Oben siehst du deinen Stand bei allen Fraktionen:</p>
