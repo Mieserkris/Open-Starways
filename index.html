@@ -48,6 +48,32 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
 @media (max-width:600px){.sublogo{font-size:10px;letter-spacing:3px;gap:5px}.sublogo::before{width:18px}.sublogo .stern{font-size:9px}}
 .feedback-link{color:#ffd27a;font-weight:700;text-decoration:none;border-bottom:2px solid #ffd27a;text-shadow:0 0 12px #ffd27a66;white-space:nowrap}
 .feedback-link:hover{color:#ffe7b0;border-color:#ffe7b0}
+
+/* ---------- Feedback-Formular ---------- */
+.fb-form{max-width:760px;margin:0 auto;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:22px 24px;text-align:left}
+.fb-label{display:block;width:100%;color:var(--muted);font-size:15px;margin-bottom:2px}
+.fb-arten{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.fb-arten label{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px;font-size:15px;cursor:pointer;user-select:none}
+.fb-arten input{accent-color:var(--gold);margin-right:4px}
+.fb-arten label:has(input:checked){border-color:var(--gold);color:#ffe7b0;background:#2a2108}
+.fb-feld{display:block;color:#c3d4e6;font-size:15px;margin-bottom:12px;flex:1}
+.fb-feld textarea,.fb-feld input,.fb-ausweg textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;background:#061022;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:15px;resize:vertical}
+.fb-feld textarea:focus,.fb-feld input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 2px #4ad8ff33}
+.fb-zeile{display:flex;gap:12px;flex-wrap:wrap}
+.fb-zeile .fb-feld{min-width:220px}
+.fb-knoepfe{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.fb-hinweis{color:var(--muted);font-size:14px;text-align:center;margin:14px 0 0}
+.fb-ausweg{margin-top:16px;padding:14px 16px;border:1px solid var(--gold);border-radius:10px;background:#1d1706;color:#ffe7b0;font-size:15px}
+.fb-ausweg textarea{margin:10px 0 0;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+#fb-status{text-align:center;font-size:15px;min-height:1.2em;margin-top:10px;color:var(--green)}
+#fb-status.fehler{color:var(--red)}
+.fb-dialog{width:min(820px,94vw);max-height:92vh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--text);box-shadow:0 20px 80px #000c}
+.fb-dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
+.fb-dialog h3{margin:20px 24px 12px;color:var(--gold);font-size:22px}
+.fb-dialog .fb-form{max-width:none;margin:0 16px 16px}
+.fb-zu{position:sticky;top:10px;float:right;margin:10px 12px 0 0;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;cursor:pointer;z-index:2}
+.fb-zu:hover{border-color:var(--cyan)}
+
 </style>
 </head>
 <body>
@@ -105,9 +131,41 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
   <section id="kontakt">
     <div class="wrap">
       <h2>Kontakt &amp; Feedback</h2>
-      <p class="unter">Feedback, Fragen, Ideen oder einen Fehler gefunden? Schreib mir gern eine E-Mail.</p>
-      <div class="start-unten"><a class="btn zweit" href="mailto:krisp85@outlook.com?subject=Open%20Starways">✉ krisp85@outlook.com</a></div>
-      <p class="unter" style="margin-top:18px">Bei einem Fehlerbericht hilft es, kurz zu beschreiben, was du gemacht hast, was passiert ist und welchen Browser du benutzt.</p>
+      <p class="unter">Was gefällt dir, was nicht, was könnte besser werden, oder hast du einen Fehler gefunden? Ich freue mich über jede Rückmeldung.</p>
+      <div class="start-unten"><button class="btn" type="button" id="fb-oeffnen">💬 Feedback senden</button></div>
+      <dialog id="fb-dialog" class="fb-dialog" aria-labelledby="fb-titel">
+        <button type="button" class="fb-zu" id="fb-zu" aria-label="Schließen">✕</button>
+        <h3 id="fb-titel">💬 Feedback an Kris</h3>
+        <form id="fb-form" class="fb-form" method="dialog" novalidate data-adresse="krisp85@outlook.com">
+          <div class="fb-arten" role="group" aria-label="Worum geht es?">
+            <span class="fb-label">Worum geht es? (mehrere möglich)</span>
+            <label><input type="checkbox" name="art" value="Lob"> 👍 Lob</label>
+            <label><input type="checkbox" name="art" value="Kritik"> 👎 Kritik</label>
+            <label><input type="checkbox" name="art" value="Verbesserungsidee"> 💡 Idee</label>
+            <label><input type="checkbox" name="art" value="Fehler (Bug)"> 🐞 Fehler melden</label>
+            <label><input type="checkbox" name="art" value="Frage"> ❓ Frage</label>
+          </div>
+          <label class="fb-feld">Was gefällt dir gut?<textarea name="gut" rows="3"></textarea></label>
+          <label class="fb-feld">Was gefällt dir nicht?<textarea name="schlecht" rows="3"></textarea></label>
+          <label class="fb-feld">Was könnte man besser machen?<textarea name="besser" rows="3"></textarea></label>
+          <label class="fb-feld">Fehler melden: Was hast du gemacht, und was ist passiert?<textarea name="bug" rows="3" placeholder="z. B. „Auf einer Station angedockt, dann ‚Handel‘ geklickt, das Fenster bleibt leer.“"></textarea></label>
+          <div class="fb-zeile">
+            <label class="fb-feld">Spielversion (steht unten im Hauptmenü)<input name="version" type="text" placeholder="z. B. 0.55.2"></label>
+            <label class="fb-feld">Browser und Gerät<input name="geraet" type="text"></label>
+          </div>
+          <label class="fb-feld">Dein Name oder Spitzname (freiwillig)<input name="name" type="text"></label>
+          <div class="fb-knoepfe">
+            <button class="btn" type="submit">✉ Feedback senden</button>
+            <button class="btn zweit" type="button" id="fb-kopieren">📋 Text kopieren</button>
+          </div>
+          <p class="fb-hinweis">„Feedback senden“ öffnet dein E-Mail-Programm mit fertigem Text an <a href="mailto:krisp85@outlook.com">krisp85@outlook.com</a>. Du musst sie dort nur noch absenden. Diese Seite selbst verschickt und speichert nichts.</p>
+          <div id="fb-ausweg" class="fb-ausweg" hidden>
+            <div><b>Kein E-Mail-Programm aufgegangen?</b> Kopiere den Text und schick ihn über dein Webmail (z. B. Outlook.com, Gmail, GMX) an <b>krisp85@outlook.com</b>.</div>
+            <textarea id="fb-text" rows="8" readonly></textarea>
+          </div>
+          <div id="fb-status" role="status"></div>
+        </form>
+      </dialog>
     </div>
   </section>
 </main>
@@ -120,5 +178,63 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
 </footer>
 
 <script>document.getElementById('jahr').textContent = new Date().getFullYear();</script>
+<script>
+(function () {
+  const form = document.getElementById('fb-form');
+  if (!form) return;
+  const ADRESSE = form.dataset.adresse;
+  const ausweg = document.getElementById('fb-ausweg');
+  const textfeld = document.getElementById('fb-text');
+  const status = document.getElementById('fb-status');
+
+  const dlg = document.getElementById('fb-dialog');
+  const oeffnen = () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
+  document.getElementById('fb-oeffnen').onclick = oeffnen;
+  document.getElementById('fb-zu').onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute('open');
+  dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });   // Klick neben das Fenster schließt
+  document.querySelectorAll('.feedback-link').forEach(a => a.onclick = (ev) => { ev.preventDefault(); oeffnen(); });
+  const ua = navigator.userAgent;
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+  form.geraet.value = br + (os ? ' auf ' + os : '');
+  function melde(t, fehler) { status.textContent = t; status.classList.toggle('fehler', !!fehler); }
+  function leer() { return !['gut', 'schlecht', 'besser', 'bug'].some(n => form[n].value.trim()) && !form.querySelector('input[name=art]:checked'); }
+  function baue() {
+    const arten = [...form.querySelectorAll('input[name=art]:checked')].map(c => c.value);
+    const teile = [];
+    const add = (titel, wert) => { wert = (wert || '').trim(); if (wert) teile.push(titel + ':\n' + wert); };
+    if (arten.length) teile.push('Worum geht es: ' + arten.join(', '));
+    add('Was mir gut gefällt', form.gut.value);
+    add('Was mir nicht gefällt', form.schlecht.value);
+    add('Was man besser machen könnte', form.besser.value);
+    add('Fehler (Bug)', form.bug.value);
+    const info = [];
+    const name = form.name.value.trim();
+    if (form.version.value.trim()) info.push('Spielversion: ' + form.version.value.trim());
+    if (form.geraet.value.trim()) info.push('Browser/Gerät: ' + form.geraet.value.trim());
+    if (info.length) teile.push(info.join('\n'));
+    const betreff = 'Open Starways Feedback' + (arten.length ? ': ' + arten.join(', ') : '');
+    return { betreff, text: 'Hallo Kris,\n\n' + teile.join('\n\n') + '\n\nViele Grüße' + (name ? '\n' + name : '') };
+  }
+  function zeigeAusweg(t) { textfeld.value = 'An: ' + ADRESSE + '\nBetreff: ' + t.betreff + '\n\n' + t.text; ausweg.hidden = false; }
+  const LEER = 'Bitte schreib zuerst etwas in mindestens ein Feld oder wähle oben aus, worum es geht.';
+  form.onsubmit = (ev) => {
+    ev.preventDefault();
+    if (leer()) { melde(LEER, true); return; }
+    const t = baue();
+    zeigeAusweg(t);
+    const link = 'mailto:' + ADRESSE + '?subject=' + encodeURIComponent(t.betreff) + '&body=' + encodeURIComponent(t.text);
+    if (link.length > 1900) { melde('Dein Text ist sehr lang. Bitte kopiere ihn oben und schick ihn per Webmail.', true); return; }
+    melde('E-Mail wird geöffnet. Bitte dort nur noch auf „Senden“ klicken. Danke!');
+    location.href = link;
+  };
+  document.getElementById('fb-kopieren').onclick = async () => {
+    if (leer()) { melde(LEER, true); return; }
+    zeigeAusweg(baue());
+    try { await navigator.clipboard.writeText(textfeld.value); melde('✓ Text kopiert. Jetzt in dein Webmail einfügen und abschicken.'); }
+    catch (e) { textfeld.focus(); textfeld.select(); melde('Text ist markiert. Mit Strg+C (Mac: Cmd+C) kopieren.'); }
+  };
+})();
+</script>
 </body>
 </html>
