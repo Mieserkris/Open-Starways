@@ -38,6 +38,16 @@ section .unter{text-align:center;color:var(--muted);margin:0 auto 28px;max-width
 .schritt span{color:#c3d4e6;font-size:15.5px}
 .start-unten{text-align:center;margin-top:34px}
 kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-radius:5px;padding:0 6px;font-size:14px;font-family:inherit}
+
+/* ---------- Unterlogo „by Kris“ und Feedback-Link ---------- */
+.logowrap{position:relative;display:inline-block;width:100%;max-width:760px}
+.sublogo{position:absolute;right:13%;top:73%;display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;line-height:1;letter-spacing:5px;text-transform:uppercase;
+  background:linear-gradient(90deg,#ffd27a,#4ad8ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px #4ad8ff66)}
+.sublogo::before{content:'';width:34px;height:2px;background:linear-gradient(90deg,transparent,#ffd27a)}
+.sublogo .stern{color:#ffd27a;-webkit-text-fill-color:#ffd27a;font-size:13px;letter-spacing:0}
+@media (max-width:600px){.sublogo{font-size:10px;letter-spacing:3px;gap:5px}.sublogo::before{width:18px}.sublogo .stern{font-size:9px}}
+.feedback-link{color:#ffd27a;font-weight:700;text-decoration:none;border-bottom:2px solid #ffd27a;text-shadow:0 0 12px #ffd27a66;white-space:nowrap}
+.feedback-link:hover{color:#ffe7b0;border-color:#ffe7b0}
 </style>
 </head>
 <body>
@@ -46,7 +56,10 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
 <main id="inhalt">
   <div class="wrap">
     <header class="held">
-      <img class="logo" src="bilder/logo.svg" alt="Open Starways">
+      <div class="logowrap">
+        <img class="logo" src="bilder/logo.svg" alt="Open Starways">
+        <div class="sublogo">by Kris <span class="stern">✦</span></div>
+      </div>
       <p class="slogan">Dein eigenes Weltraum-Abenteuer, direkt im Browser. Fliege, handle, kämpfe und schreib deine eigene Geschichte zwischen den Sternen.</p>
       <div class="chips">
         <span class="chip">🚀 Offene Spielwelt</span><span class="chip">🌌 Mehrere Galaxien</span><span class="chip">🛸 Über 100 Schiffe</span>
@@ -54,7 +67,7 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
       </div>
       <a class="btn spiel-start" href="spiel/open-starways.html">▶ Spiel starten</a>
       <div class="hinweis">Am besten am PC oder Laptop mit Tastatur spielen.</div>
-      <div class="hinweis">🚧 Das Spiel befindet sich noch in der Entwicklung und wird laufend weiterentwickelt. <a href="#kontakt">Feedback ist willkommen!</a></div>
+      <div class="hinweis">🚧 Das Spiel befindet sich noch in der Entwicklung und wird laufend weiterentwickelt. <a class="feedback-link" href="#kontakt">Feedback ist willkommen →</a></div>
     </header>
   </div>
 
