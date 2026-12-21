@@ -93,7 +93,7 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
       </div>
       <a class="btn spiel-start" href="spiel/open-starways.html">▶ Spiel starten</a>
       <div class="hinweis">Am besten am PC oder Laptop mit Tastatur spielen.</div>
-      <div class="hinweis">🚧 Das Spiel befindet sich noch in der Entwicklung und wird laufend weiterentwickelt. <a class="feedback-link" href="#kontakt">Feedback ist willkommen →</a></div>
+      <div class="hinweis">🚧 Das Spiel befindet sich noch in der Entwicklung und wird laufend weiterentwickelt. <a class="feedback-link" href="#fb-dialog">Feedback ist willkommen →</a></div>
     </header>
   </div>
 
@@ -124,15 +124,11 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
         <div class="schritt"><b>Losfliegen</b><span>Steuerung mit <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, die Tastenbelegung lässt sich im Spiel ändern.</span></div>
         <div class="schritt"><b>Weiterspielen</b><span>Dein Spielstand wird automatisch in diesem Browser auf diesem Gerät gespeichert. Dazu gibt es drei eigene Speicherplätze.</span></div>
       </div>
-      <div class="start-unten"><a class="btn spiel-start" href="spiel/open-starways.html">▶ Spiel starten</a></div>
     </div>
   </section>
 
-  <section id="kontakt">
-    <div class="wrap">
-      <h2>Kontakt &amp; Feedback</h2>
-      <p class="unter">Was gefällt dir, was nicht, was könnte besser werden, oder hast du einen Fehler gefunden? Ich freue mich über jede Rückmeldung.</p>
-      <div class="start-unten"><button class="btn" type="button" id="fb-oeffnen">💬 Feedback senden</button></div>
+
+  <!-- Feedback-Popup (öffnet über den Link „Feedback ist willkommen“) -->
       <dialog id="fb-dialog" class="fb-dialog" aria-labelledby="fb-titel">
         <button type="button" class="fb-zu" id="fb-zu" aria-label="Schließen">✕</button>
         <h3 id="fb-titel">💬 Feedback an Kris</h3>
@@ -166,8 +162,6 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
           <div id="fb-status" role="status"></div>
         </form>
       </dialog>
-    </div>
-  </section>
 </main>
 
 <footer>
@@ -189,7 +183,6 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
 
   const dlg = document.getElementById('fb-dialog');
   const oeffnen = () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
-  document.getElementById('fb-oeffnen').onclick = oeffnen;
   document.getElementById('fb-zu').onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute('open');
   dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });   // Klick neben das Fenster schließt
   document.querySelectorAll('.feedback-link').forEach(a => a.onclick = (ev) => { ev.preventDefault(); oeffnen(); });
