@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Open Starways Beta – Weltraum-Abenteuer im Browser</title>
+<meta name="description" content="Open Starways: ein offenes Weltraum-Abenteuer im Browser. Fliegen, handeln, Aufträge erfüllen und die Galaxie erkunden.">
+<link rel="icon" href="../bilder/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../stil.css">
+<style>
+
+/* ---------- Kopfbereich ---------- */
+.held{text-align:center;padding:30px 0 40px}
+.held img.logo{width:100%;max-width:760px;filter:drop-shadow(0 0 30px #4ad8ff30)}
+.held .slogan{font-size:22px;color:#bfe6ff;margin:-4px auto 26px;max-width:700px}
+.held .hinweis{color:var(--muted);font-size:15px;margin-top:14px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 30px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 14px;font-size:14px;color:#bcd}
+
+/* ---------- Abschnitte ---------- */
+section{padding:34px 0}
+section h2{font-size:30px;margin:0 0 6px;text-align:center}
+section .unter{text-align:center;color:var(--muted);margin:0 auto 28px;max-width:700px}
+.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.karte{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:20px}
+.karte .ic{font-size:30px}
+.karte h3{margin:6px 0 4px;color:var(--cyan);font-size:19px}
+.karte p{margin:0;color:#c3d4e6;font-size:15.5px}
+
+
+/* Schritte */
+.schritte{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;counter-reset:s}
+.schritt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 18px 64px;position:relative}
+.schritt::before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:18px;width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(var(--cyan),var(--violet));color:#021;font-weight:800;display:flex;align-items:center;justify-content:center}
+.schritt b{display:block;margin-bottom:2px}
+.schritt span{color:#c3d4e6;font-size:15.5px}
+.start-unten{text-align:center;margin-top:34px}
+kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-radius:5px;padding:0 6px;font-size:14px;font-family:inherit}
+
+/* ---------- Unterlogo „by Kris“ und Feedback-Link ---------- */
+.logowrap{position:relative;display:inline-block;width:100%;max-width:760px}
+.sublogo{position:absolute;right:13%;top:73%;display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;line-height:1;letter-spacing:5px;text-transform:uppercase;
+  background:linear-gradient(90deg,#ffd27a,#4ad8ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px #4ad8ff66)}
+.sublogo::before{content:'';width:34px;height:2px;background:linear-gradient(90deg,transparent,#ffd27a)}
+.sublogo .stern{color:#ffd27a;-webkit-text-fill-color:#ffd27a;font-size:13px;letter-spacing:0}
+@media (max-width:600px){.sublogo{font-size:10px;letter-spacing:3px;gap:5px}.sublogo::before{width:18px}.sublogo .stern{font-size:9px}}
+.feedback-link{color:#ffd27a;font-weight:700;text-decoration:none;border-bottom:2px solid #ffd27a;text-shadow:0 0 12px #ffd27a66;white-space:nowrap}
+.feedback-link:hover{color:#ffe7b0;border-color:#ffe7b0}
+
+/* ---------- Feedback-Formular ---------- */
+.fb-form{max-width:760px;margin:0 auto;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:22px 24px;text-align:left}
+.fb-label{display:block;width:100%;color:var(--muted);font-size:15px;margin-bottom:2px}
+.fb-arten{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.fb-arten label{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px;font-size:15px;cursor:pointer;user-select:none}
+.fb-arten input{accent-color:var(--gold);margin-right:4px}
+.fb-arten label:has(input:checked){border-color:var(--gold);color:#ffe7b0;background:#2a2108}
+.fb-feld{display:block;color:#c3d4e6;font-size:15px;margin-bottom:12px;flex:1}
+.fb-feld textarea,.fb-feld input,.fb-ausweg textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;background:#061022;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:15px;resize:vertical}
+.fb-feld textarea:focus,.fb-feld input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 2px #4ad8ff33}
+.fb-zeile{display:flex;gap:12px;flex-wrap:wrap}
+.fb-zeile .fb-feld{min-width:220px}
+.fb-knoepfe{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.fb-hinweis{color:var(--muted);font-size:14px;text-align:center;margin:14px 0 0}
+.fb-ausweg{margin-top:16px;padding:14px 16px;border:1px solid var(--gold);border-radius:10px;background:#1d1706;color:#ffe7b0;font-size:15px}
+.fb-ausweg textarea{margin:10px 0 0;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+#fb-status{text-align:center;font-size:15px;min-height:1.2em;margin-top:10px;color:var(--green)}
+#fb-status.fehler{color:var(--red)}
+.fb-dialog{width:min(820px,94vw);max-height:92vh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--text);box-shadow:0 20px 80px #000c}
+.fb-dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
+.fb-dialog h3{margin:20px 24px 12px;color:var(--gold);font-size:22px}
+.fb-dialog .fb-form{max-width:none;margin:0 16px 16px}
+.fb-zu{position:sticky;top:10px;float:right;margin:10px 12px 0 0;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;cursor:pointer;z-index:2}
+.fb-zu:hover{border-color:var(--cyan)}
+
+
+/* ---------- Beta ---------- */
+.beta-band{display:inline-block;margin:6px auto 4px;padding:6px 26px;border:2px solid #ff9a3c;border-radius:99px;background:#2a1606;color:#ffb46a;font-weight:900;font-size:26px;letter-spacing:10px;text-transform:uppercase;box-shadow:0 0 26px #ff9a3c55;text-shadow:0 0 10px #ff9a3c88}
+.pw-feld input{font-size:18px;letter-spacing:1px}
+.pw-merken{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px;margin:4px 0 0}
+#pw-status{text-align:center;font-size:15px;min-height:1.2em;margin-top:10px;color:var(--red)}
+#pw-status.ok{color:var(--green)}
+</style>
+</head>
+<body>
+
+<!-- ======================= HOMEPAGE ======================= -->
+<main id="inhalt">
+  <div class="wrap">
+    <header class="held">
+      <div class="logowrap">
+        <img class="logo" src="../bilder/logo.svg" alt="Open Starways">
+        <div class="sublogo">by Kris <span class="stern">✦</span></div>
+      </div>
+      <div><span class="beta-band">Beta</span></div>
+      <p class="slogan">Dein eigenes Weltraum-Abenteuer, direkt im Browser. Fliege, handle, kämpfe und schreib deine eigene Geschichte zwischen den Sternen.</p>
+      <div class="chips">
+        <span class="chip">🚀 Offene Spielwelt</span><span class="chip">🌌 Mehrere Galaxien</span><span class="chip">🛸 Über 100 Schiffe</span>
+        <span class="chip">💾 Speichert automatisch im Browser</span><span class="chip">🆓 Kostenlos, ohne Anmeldung</span>
+      </div>
+      <a class="btn spiel-start" href="#pw-dialog" id="beta-start">▶ Spiel starten</a>
+      <div class="hinweis">Für PC und Laptop entwickelt. Auf Handy und Tablet wird das Spiel derzeit nicht richtig dargestellt.</div>
+      <div class="hinweis">🚧 Das Spiel befindet sich noch in der Entwicklung und wird laufend weiterentwickelt. <a class="feedback-link" href="#fb-dialog">Feedback ist willkommen →</a></div>
+    </header>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Was ist Open Starways?</h2>
+      <p class="unter">Ein offenes Weltraumspiel ohne festen Weg. Du erstellst deinen Piloten, bekommst ein kleines Schiff und entscheidest selbst, ob du Händler, Kopfgeldjäger, Bergarbeiter oder Schmuggler wirst.</p>
+      <div class="raster">
+        <div class="karte"><div class="ic">🧑‍🚀</div><h3>Eigener Pilot</h3><p>Gesicht, Hautton, Frisur, Brille, Implantate, Kleidung, Herkunft und Fähigkeiten: Gestalte deinen Charakter genau so, wie du willst.</p></div>
+        <div class="karte"><div class="ic">🛸</div><h3>Selbst fliegen</h3><p>Steuere dein Schiff durch Sonnensysteme, weiche Asteroiden, Schiffen und Stationen aus, docke von Hand an oder lass den Autopiloten ran.</p></div>
+        <div class="karte"><div class="ic">📦</div><h3>Handeln</h3><p>Kaufe günstig, verkaufe teuer. Lokale Spezialitäten, verderbliche Ware, Schmuggelgüter, ein Handelscomputer und Handelsränge.</p></div>
+        <div class="karte"><div class="ic">📜</div><h3>Aufträge</h3><p>Fracht, Passagiere, Eskorten, Rettungen, Eilkuriere und Jagd auf die Most Wanted. Verhandle die Bezahlung und steige in deinen Berufsrängen auf.</p></div>
+        <div class="karte"><div class="ic">🏛️</div><h3>Fraktionen</h3><p>Föderation, Händlergilde, die Piraten der Roten Klinge und weitere Mächte. Dein Ruf entscheidet, wo du landen darfst und wer dich jagt.</p></div>
+        <div class="karte"><div class="ic">⛏️</div><h3>Bergbau</h3><p>Schieße Asteroiden in Feldern und Gürteln auseinander, sammle das Erz ein und verkaufe es dort, wo es am meisten wert ist.</p></div>
+        <div class="karte"><div class="ic">🚨</div><h3>Polizei &amp; Schmuggel</h3><p>Die Hafenpolizei scannt dein Schiff. Mit Schmuggelware an Bord wird jedes Andocken spannend.</p></div>
+        <div class="karte"><div class="ic">🗺️</div><h3>Riesige Karte</h3><p>Galaxien, Systeme, Planeten und Monde, und jede Galaxie hat ihre eigene Besonderheit. Plane Routen über mehrere Sprünge und durch Portale.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>So geht's los</h2>
+      <p class="unter">Keine Installation, kein Konto. Nur ein aktueller Browser.</p>
+      <div class="schritte">
+        <div class="schritt"><b>Spiel starten</b><span>Auf „Spiel starten“ klicken. Das Spiel lädt kurz (ca. 2 MB).</span></div>
+        <div class="schritt"><b>Pilot erstellen</b><span>Charakter gestalten und „Abenteuer beginnen“ drücken.</span></div>
+        <div class="schritt"><b>Losfliegen</b><span>Steuerung mit <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, die Tastenbelegung lässt sich im Spiel ändern.</span></div>
+        <div class="schritt"><b>Weiterspielen</b><span>Dein Spielstand wird automatisch in diesem Browser auf diesem Gerät gespeichert. Dazu gibt es drei eigene Speicherplätze.</span></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Feedback-Popup (öffnet über den Link „Feedback ist willkommen“) -->
+      <dialog id="fb-dialog" class="fb-dialog" aria-labelledby="fb-titel">
+        <button type="button" class="fb-zu" id="fb-zu" aria-label="Schließen">✕</button>
+        <h3 id="fb-titel">💬 Feedback an Kris</h3>
+        <form id="fb-form" class="fb-form" method="dialog" novalidate data-adresse="krisp85@outlook.com">
+          <div class="fb-arten" role="group" aria-label="Worum geht es?">
+            <span class="fb-label">Worum geht es? (mehrere möglich)</span>
+            <label><input type="checkbox" name="art" value="Lob"> 👍 Lob</label>
+            <label><input type="checkbox" name="art" value="Kritik"> 👎 Kritik</label>
+            <label><input type="checkbox" name="art" value="Verbesserungsidee"> 💡 Idee</label>
+            <label><input type="checkbox" name="art" value="Fehler (Bug)"> 🐞 Fehler melden</label>
+            <label><input type="checkbox" name="art" value="Frage"> ❓ Frage</label>
+          </div>
+          <label class="fb-feld">Was gefällt dir gut?<textarea name="gut" rows="3"></textarea></label>
+          <label class="fb-feld">Was gefällt dir nicht?<textarea name="schlecht" rows="3"></textarea></label>
+          <label class="fb-feld">Was könnte man besser machen?<textarea name="besser" rows="3"></textarea></label>
+          <label class="fb-feld">Fehler melden: Was hast du gemacht, und was ist passiert?<textarea name="bug" rows="3" placeholder="z. B. „Auf einer Station angedockt, dann ‚Handel‘ geklickt, das Fenster bleibt leer.“"></textarea></label>
+          <div class="fb-zeile">
+            <label class="fb-feld">Spielversion (steht unten im Hauptmenü)<input name="version" type="text" placeholder="z. B. 0.55.2"></label>
+            <label class="fb-feld">Browser und Gerät<input name="geraet" type="text"></label>
+          </div>
+          <label class="fb-feld">Dein Name oder Spitzname (freiwillig)<input name="name" type="text"></label>
+          <div class="fb-knoepfe">
+            <button class="btn" type="submit">✉ Feedback senden</button>
+            <button class="btn zweit" type="button" id="fb-kopieren">📋 Text kopieren</button>
+          </div>
+          <p class="fb-hinweis">„Feedback senden“ öffnet dein E-Mail-Programm mit fertigem Text an <a href="mailto:krisp85@outlook.com">krisp85@outlook.com</a>. Du musst sie dort nur noch absenden. Diese Seite selbst verschickt und speichert nichts.</p>
+          <div id="fb-ausweg" class="fb-ausweg" hidden>
+            <div><b>Kein E-Mail-Programm aufgegangen?</b> Kopiere den Text und schick ihn über dein Webmail (z. B. Outlook.com, Gmail, GMX) an <b>krisp85@outlook.com</b>.</div>
+            <textarea id="fb-text" rows="8" readonly></textarea>
+          </div>
+          <div id="fb-status" role="status"></div>
+        </form>
+      </dialog>
+
+      <dialog id="pw-dialog" class="fb-dialog" aria-labelledby="pw-titel" style="width:min(460px,94vw)">
+        <button type="button" class="fb-zu" id="pw-zu" aria-label="Schließen">✕</button>
+        <h3 id="pw-titel">🔒 Beta-Version</h3>
+        <form id="pw-form" class="fb-form" novalidate>
+          <label class="fb-feld pw-feld">Passwort<input type="password" id="pw-eingabe" autocomplete="current-password" required></label>
+          <label class="pw-merken"><input type="checkbox" id="pw-merken"> Auf diesem Gerät merken</label>
+          <div class="fb-knoepfe"><button type="submit" class="btn" id="pw-ok">▶ Beta starten</button></div>
+          <div id="pw-status" role="status"></div>
+        </form>
+      </dialog>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>© 2026 Krzysztof Przybycin</b> · Open Starways · Alle Rechte vorbehalten.</div>
+    <div><a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutzerklärung</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const form = document.getElementById('fb-form');
+  if (!form) return;
+  const ADRESSE = form.dataset.adresse;
+  const ausweg = document.getElementById('fb-ausweg');
+  const textfeld = document.getElementById('fb-text');
+  const status = document.getElementById('fb-status');
+
+  const dlg = document.getElementById('fb-dialog');
+  const oeffnen = () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
+  document.getElementById('fb-zu').onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute('open');
+  dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });   // Klick neben das Fenster schließt
+  document.querySelectorAll('.feedback-link').forEach(a => a.onclick = (ev) => { ev.preventDefault(); oeffnen(); });
+  const ua = navigator.userAgent;
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+  form.geraet.value = br + (os ? ' auf ' + os : '');
+  function melde(t, fehler) { status.textContent = t; status.classList.toggle('fehler', !!fehler); }
+  function leer() { return !['gut', 'schlecht', 'besser', 'bug'].some(n => form[n].value.trim()) && !form.querySelector('input[name=art]:checked'); }
+  function baue() {
+    const arten = [...form.querySelectorAll('input[name=art]:checked')].map(c => c.value);
+    const teile = [];
+    const add = (titel, wert) => { wert = (wert || '').trim(); if (wert) teile.push(titel + ':\n' + wert); };
+    if (arten.length) teile.push('Worum geht es: ' + arten.join(', '));
+    add('Was mir gut gefällt', form.gut.value);
+    add('Was mir nicht gefällt', form.schlecht.value);
+    add('Was man besser machen könnte', form.besser.value);
+    add('Fehler (Bug)', form.bug.value);
+    const info = [];
+    const name = form.name.value.trim();
+    if (form.version.value.trim()) info.push('Spielversion: ' + form.version.value.trim());
+    if (form.geraet.value.trim()) info.push('Browser/Gerät: ' + form.geraet.value.trim());
+    if (info.length) teile.push(info.join('\n'));
+    const betreff = 'Open Starways Feedback' + (arten.length ? ': ' + arten.join(', ') : '');
+    return { betreff, text: 'Hallo Kris,\n\n' + teile.join('\n\n') + '\n\nViele Grüße' + (name ? '\n' + name : '') };
+  }
+  function zeigeAusweg(t) { textfeld.value = 'An: ' + ADRESSE + '\nBetreff: ' + t.betreff + '\n\n' + t.text; ausweg.hidden = false; }
+  const LEER = 'Bitte schreib zuerst etwas in mindestens ein Feld oder wähle oben aus, worum es geht.';
+  form.onsubmit = (ev) => {
+    ev.preventDefault();
+    if (leer()) { melde(LEER, true); return; }
+    const t = baue();
+    zeigeAusweg(t);
+    const link = 'mailto:' + ADRESSE + '?subject=' + encodeURIComponent(t.betreff) + '&body=' + encodeURIComponent(t.text);
+    if (link.length > 1900) { melde('Dein Text ist sehr lang. Bitte kopiere ihn oben und schick ihn per Webmail.', true); return; }
+    melde('E-Mail wird geöffnet. Bitte dort nur noch auf „Senden“ klicken. Danke!');
+    location.href = link;
+  };
+  document.getElementById('fb-kopieren').onclick = async () => {
+    if (leer()) { melde(LEER, true); return; }
+    zeigeAusweg(baue());
+    try { await navigator.clipboard.writeText(textfeld.value); melde('✓ Text kopiert. Jetzt in dein Webmail einfügen und abschicken.'); }
+    catch (e) { textfeld.focus(); textfeld.select(); melde('Text ist markiert. Mit Strg+C (Mac: Cmd+C) kopieren.'); }
+  };
+})();
+</script>
+
+<script>
+(function () {
+  const MERK = 'osb_beta_pw';
+  const dlg = document.getElementById('pw-dialog'), form = document.getElementById('pw-form'), ein = document.getElementById('pw-eingabe'),
+    merk = document.getElementById('pw-merken'), status = document.getElementById('pw-status'), ok = document.getElementById('pw-ok');
+  let daten = null;
+  const laden = async () => { if (!daten) { const r = await fetch('spiel.bin', { cache: 'no-cache' }); if (!r.ok) throw new Error('fehlt'); daten = new Uint8Array(await r.arrayBuffer()); } return daten; };
+  async function entschluesseln(pw) {
+    const d = await laden();
+    if (String.fromCharCode(...d.slice(0, 4)) !== 'OSB1') throw new Error('format');
+    const salz = d.slice(4, 20), iv = d.slice(20, 32), ct = d.slice(32);
+    const basis = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salz, iterations: 310000, hash: 'SHA-256' }, basis, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    return await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+  function starten(html) { document.open(); document.write(html); document.close(); }
+  async function versuchen(pw, still) {
+    ok.disabled = true; status.className = 'ok'; status.textContent = '⏳ Beta wird geladen …';
+    try { const html = await entschluesseln(pw); if (merk.checked) localStorage.setItem(MERK, pw); starten(html); return true; }
+    catch (e) {
+      ok.disabled = false; status.className = '';
+      if (e && e.message === 'fehlt') status.textContent = 'Die Beta-Datei wurde nicht gefunden.';
+      else { status.textContent = still ? 'Das gemerkte Passwort passt nicht mehr. Bitte neu eingeben.' : 'Falsches Passwort.'; try { localStorage.removeItem(MERK); } catch (x) { } }
+      return false;
+    }
+  }
+  const oeffnen = () => { status.textContent = ''; status.className = ''; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); ein.focus(); };
+  document.getElementById('beta-start').addEventListener('click', async (e) => {
+    e.preventDefault();
+    let gemerkt = null; try { gemerkt = localStorage.getItem(MERK); } catch (x) { }
+    oeffnen();
+    if (gemerkt) { merk.checked = true; ein.value = gemerkt; await versuchen(gemerkt, true); }
+  });
+  document.getElementById('pw-zu').addEventListener('click', () => dlg.close());
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (!ein.value) { status.textContent = 'Bitte Passwort eingeben.'; return; } versuchen(ein.value, false); });
+})();
+</script>
+</body>
+</html>
