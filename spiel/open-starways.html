@@ -698,23 +698,25 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.55.5';
+const GAME_VERSION = '0.55.7';
 // Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
 const GAME_CHANNEL = 'L';
 // Speicher: Live nutzt die Schlüssel „ksa_…“. Die Beta speichert getrennt unter „ksab_…“
 // und startet leer (übernimmt nichts aus Live). Live-Schlüssel werden von der Beta nie gelesen oder verändert.
+// Testmodus (nur Beta): Start über „Testmodus starten“ auf der Beta-Seite. Viel Geld, alle Schiffe auf der Erde, eigene Spielstände („ksat_…“).
+const TEST_MODE = GAME_CHANNEL === 'B' && typeof window !== 'undefined' && !!window.OS_TESTMODUS;
 const STORE = (() => {
   let ls = null; try { ls = window.localStorage; } catch (e) { }
   if (!ls) { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; }
   if (GAME_CHANNEL !== 'B') return ls;
-  const P = 'ksa_', BP = 'ksab_', map = k => k.startsWith(P) ? BP + k.slice(P.length) : k;
+  const P = 'ksa_', BP = TEST_MODE ? 'ksat_' : 'ksab_', map = k => k.startsWith(P) ? BP + k.slice(P.length) : k;
   const own = () => { const ks = []; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.startsWith(BP)) ks.push(P + k.slice(BP.length)); } return ks; };
   return {
     getItem: k => ls.getItem(map(k)), setItem: (k, v) => ls.setItem(map(k), v), removeItem: k => ls.removeItem(map(k)),
     key: i => own()[i] ?? null, get length() { return own().length; },
   };
 })();
-function verLabel() { return `v${GAME_VERSION}${GAME_CHANNEL === 'B' ? ' Beta' : ''}`; }
+function verLabel() { return `v${GAME_VERSION}${GAME_CHANNEL === 'B' ? ' Beta' : ''}${TEST_MODE ? ' · 🧪 Testmodus' : ''}`; }
 const COPYRIGHT = '© 2026 Krzysztof Przybycin';
 
 const GOODS = {
@@ -1086,6 +1088,8 @@ const SHOP = {
   oedland: { ships: ['sperling', 'wespe', 'kurier'], items: ['js1', 'js2', 'ak1', 'ak2', 'rk1', 'mn1', 'ar1', 'tr1', 'ml1'] },
 };
 function shopOf(id) {
+  // Testmodus: Die Erde verkauft automatisch alles aus SHIPS und ITEMS – neue Inhalte erscheinen dort ohne Extra-Schritt.
+  if (TEST_MODE && id === 'terra') return Object.assign({}, SHOP[id] || {}, { ships: Object.keys(SHIPS), items: Object.keys(ITEMS) });
   if (SHOP[id]) return SHOP[id];
   const y = (LOCS[id] && LOCS[id].yard) || 0; if (!y) return { ships: [], items: [] };
   return { ships: y >= 2 ? ['sperling', 'wespe', 'pendler', 'kurier', 'falke', 'lastesel'] : ['sperling', 'wespe', 'kurier'], items: ['ak1', 'ak2', 'rk1', 'ar1', 'sh1', 'cg1', 'tr1'] };
@@ -1727,14 +1731,9 @@ function logoWithSub(w = 760) {
 // ===================== PATCHNOTES =====================
 // Neueste Version oben. Bei JEDEM Update hier einen neuen Eintrag ergänzen (v = GAME_VERSION).
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
+// Beta-/Testmodus-Hinweise nur zwischen „// <BETA>“ und „// </BETA>“ – der Live-Build entfernt sie (build.js).
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
-  { v: '0.55.5', t: 'Beta-Kennzeichnung', g: [
-    ['Verbessert', ['In der Beta-Version steht „Beta“ jetzt auch im Hauptmenü direkt hinter der Versionsnummer.']],
-  ] },
-  { v: '0.55.4', t: 'Getrennte Beta-Spielstände', g: [
-    ['Verbessert', ['Die Beta-Version speichert Spielstände und Einstellungen getrennt von der Live-Version und startet ohne Live-Spielstände.', 'Spieldaten löschen in der Beta betrifft nur Beta-Daten – deine Live-Spielstände bleiben erhalten.']],
-  ] },
   { v: '0.55.3', t: 'Logo „by Kris“', g: [
     ['Verbessert', ['Das Logo im Hauptmenü trägt jetzt wie auf der Homepage den Schriftzug „by Kris ✦“.']],
   ] },
@@ -1742,7 +1741,6 @@ const PATCHNOTES = [
     ['Neue Inhalte', ['Im Fenster „Spiel laden“ lassen sich Spielstände und Einstellungen zum Anhaken aus dem Browser löschen – auf Wunsch alles, sodass vom Spiel nichts zurückbleibt.', 'Vor dem Löschen steht genau, was danach weg ist. Zur Sicherheit muss man „Löschen“ eintippen und mit OK bestätigen.']],
   ] },
   { v: '0.55.1', t: 'Skillbaum besser lesbar', g: [
-    ['Verbessert', ['Titelbild und Pausenmenü zeigen an, ob du eine Beta-Version spielst.']],
     ['Fehler behoben', ['Die Kopfzeile des Skillbaums (EP-Anzeige und Erklärtext) war zu dunkel und ist jetzt gut lesbar.']],
   ] },
   { v: '0.55.0', t: 'Dank nach dem Gefecht & Traktor-Standard', g: [
@@ -4946,7 +4944,7 @@ let cv, ctx;
 
 function newGame(pilot, shipColor) {
   G = {
-    v: VERSION, pilot: Object.assign(pilot, { level: 1, xp: 0, skillPoints: 0 }), credits: 6000, day: 1, clock: 0,
+    v: VERSION, pilot: Object.assign(pilot, { level: 1, xp: 0, skillPoints: 0 }), credits: TEST_MODE ? 10000000 : 6000, day: 1, clock: 0,
     ship: { type: 'sperling', color: shipColor, hull: 0, shield: 0, fit: defaultFit('sperling'), parts: [], ammo: {}, cargo: {}, buyPrices: {} },
     sys: 'sol', docked: 'terra', lastDock: 'terra', home: { slots: 2, ships: [] }, pos: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, ang: 0,
     missions: [], rep: { fed: 0, guild: 0, pirates: 0 }, wantedSys: {}, waypoint: null,
@@ -8000,20 +7998,20 @@ const UI = (() => {
   function showTitle() {
     mode = 'title'; closeAll();
     const d = el('div', 'title-screen');
-    d.innerHTML = `<div class="title-logo">${logoWithSub(Math.min(620, window.innerWidth - 40))}</div><p class="sub">Ein offenes Universum. Dein Schiff. Deine Regeln.</p><p class="ver">Version ${GAME_VERSION}${GAME_CHANNEL === 'B' ? ' Beta' : ''}</p>`;
+    d.innerHTML = `<div class="title-logo">${logoWithSub(Math.min(620, window.innerWidth - 40))}</div><p class="sub">Ein offenes Universum. Dein Schiff. Deine Regeln.</p><p class="ver">Version ${GAME_VERSION}${GAME_CHANNEL === 'B' ? ' Beta' : ''}${TEST_MODE ? ' · <b style="color:#ffb46a">🧪 Testmodus</b>' : ''}</p>`;
     const m = el('div', 'menu');
     m.appendChild(btn('🚀 Neues Spiel', () => showCreator(), 'big'));
     const anySave = ['auto', 1, 2, 3].some(s => slotInfo(s));
     m.appendChild(btn('📂 Spiel laden', () => showLoad(), 'big', !anySave && false));
     m.appendChild(btn('📁 Spielstand-Datei öffnen', () => importSave(), 'big'));
     let pnSeen = ''; try { pnSeen = STORE.getItem('ksa_pn_seen') || ''; if (!pnSeen) { STORE.setItem('ksa_pn_seen', GAME_VERSION); STORE.setItem('ksa_pn_popup', GAME_VERSION); pnSeen = GAME_VERSION; } } catch (e) { }
-    { const pnNew = cmpVer(GAME_VERSION, pnSeen) > 0;
+    { const pnNew = PATCHNOTES.some(p => cmpVer(p.v, pnSeen) > 0);
       m.appendChild(btn(`📝 Patchnotes${pnNew ? ' <span class="pn-new">NEU</span>' : ''}`, () => showPatchnotes(), 'big')); }
     m.appendChild(btn('📖 Spielanleitung', () => showGuide(), 'big'));
     m.appendChild(btn('⌨ Steuerung anpassen', () => showControls(), 'big'));
     m.appendChild(btn(soundOn ? '🔊 Ton: an' : '🔇 Ton: aus', e => { soundOn = !soundOn; audioInit(); audioApply(); e.target.innerHTML = soundOn ? '🔊 Ton: an' : '🔇 Ton: aus'; }, 'big'));
     m.appendChild(btn(musicOn ? '🎵 Musik: an' : '🎵 Musik: aus', e => { musicOn = !musicOn; audioInit(); audioApply(); e.target.innerHTML = musicOn ? '🎵 Musik: an' : '🎵 Musik: aus'; }, 'big'));
-    { let pop = ''; try { pop = STORE.getItem('ksa_pn_popup') || pnSeen; } catch (e) { } if (cmpVer(GAME_VERSION, pop) > 0) setTimeout(() => { if (mode === 'title') showUpdateNews(pop); }, 600); }
+    { let pop = ''; try { pop = STORE.getItem('ksa_pn_popup') || pnSeen; } catch (e) { } if (PATCHNOTES.some(p => cmpVer(p.v, pop) > 0)) setTimeout(() => { if (mode === 'title') showUpdateNews(pop); }, 600); }
     d.appendChild(fsBtn('fs-corner'));
     d.appendChild(btn('⏻ Spiel beenden', () => quitGame(false), 'quit-corner danger', false, 'Beendet das Spiel und schließt den Browser-Tab (falls der Browser das erlaubt).'));
     d.appendChild(m); d.appendChild(el('div', '', `<div id="title-copy"><b>${COPYRIGHT}</b> · ${GAME_NAME} ${verLabel()} · Alle Rechte vorbehalten.</div>`)); root.appendChild(d);
@@ -8159,7 +8157,7 @@ const UI = (() => {
     const top = el('div', 'wipe-top'); top.appendChild(el('p', '', 'Hake an, was aus diesem Browser gelöscht werden soll:')); top.appendChild(allBtn); box.prepend(top);
     const info = el('div', 'wipe-info'); box.appendChild(info);
     function upd() { const sel = items.filter(i => i.cb.checked); const all = items.filter(i => i.has).length > 0 && items.filter(i => i.has).every(i => i.cb.checked); allBtn.innerHTML = all ? '☐ Nichts auswählen' : '☑ Alles auswählen';
-      info.innerHTML = sel.length ? `<b>Danach ist weg:</b><ul>${sel.map(i => `<li>${i.gone}</li>`).join('')}</ul>${all ? (GAME_CHANNEL === 'B' ? '<p class="green"><small>✔ Alles ausgewählt: Danach bleiben keine Beta-Daten mehr zurück. Spielstände der Live-Version bleiben unberührt.</small></p>' : '<p class="green"><small>✔ Alles ausgewählt: Danach bleibt vom Spiel nichts mehr in deinem Browser zurück.</small></p>') : ''}` : '<p class="muted"><small>Noch nichts ausgewählt. Tipp: Sichere wichtige Spielstände vorher mit „⬇ Als Datei speichern“.</small></p>';
+      info.innerHTML = sel.length ? `<b>Danach ist weg:</b><ul>${sel.map(i => `<li>${i.gone}</li>`).join('')}</ul>${all ? (GAME_CHANNEL === 'B' ? `<p class="green"><small>✔ Alles ausgewählt: Danach bleiben keine ${TEST_MODE ? 'Testmodus' : 'Beta'}-Daten mehr zurück. ${TEST_MODE ? 'Normale Beta und Live-Version bleiben' : 'Spielstände der Live-Version bleiben'} unberührt.</small></p>` : '<p class="green"><small>✔ Alles ausgewählt: Danach bleibt vom Spiel nichts mehr in deinem Browser zurück.</small></p>') : ''}` : '<p class="muted"><small>Noch nichts ausgewählt. Tipp: Sichere wichtige Spielstände vorher mit „⬇ Als Datei speichern“.</small></p>';
       const nb = modalEl.querySelector('.modal-choices button'); if (nb) nb.disabled = !sel.length; }
     modal({ title: '🗑 Spieldaten im Browser löschen', text: box, wide: true, choices: [{ t: '➡ Weiter', cls: 'danger', fx: () => { const sel = items.filter(i => i.cb.checked); if (!sel.length) return; const all = items.filter(i => i.has).every(i => i.cb.checked); wipeConfirm(sel, all); } }, { t: '↩ Zurück', fx: showLoad }] });
     upd();
@@ -8185,7 +8183,7 @@ const UI = (() => {
   // Nach dem Löschen von Einstellungen: Abschlussbild, damit das Spiel nichts sofort wieder anlegt
   function wipedScreen(all) {
     closeAll(); mode = 'title'; const d = el('div', 'title-screen quit-screen');
-    d.innerHTML = `<div class="title-logo">${logoWithSub(Math.min(480, window.innerWidth - 40))}</div><h2>🧹 Daten gelöscht</h2><p>${all ? (GAME_CHANNEL === 'B' ? 'Alle Beta-Daten wurden entfernt. Die Live-Version ist unberührt.' : 'Alle Daten von Open Starways wurden aus diesem Browser entfernt. Es bleibt nichts zurück, solange du das Spiel nicht erneut startest.') : 'Die ausgewählten Daten wurden aus diesem Browser entfernt.'}</p><p class="muted">Du kannst diesen Tab jetzt schließen (Strg+W).</p>`;
+    d.innerHTML = `<div class="title-logo">${logoWithSub(Math.min(480, window.innerWidth - 40))}</div><h2>🧹 Daten gelöscht</h2><p>${all ? (GAME_CHANNEL === 'B' ? (TEST_MODE ? 'Alle Testmodus-Daten wurden entfernt. Normale Beta und Live-Version sind unberührt.' : 'Alle Beta-Daten wurden entfernt. Die Live-Version ist unberührt.') : 'Alle Daten von Open Starways wurden aus diesem Browser entfernt. Es bleibt nichts zurück, solange du das Spiel nicht erneut startest.') : 'Die ausgewählten Daten wurden aus diesem Browser entfernt.'}</p><p class="muted">Du kannst diesen Tab jetzt schließen (Strg+W).</p>`;
     const m = el('div', 'menu'); m.appendChild(btn('↩ Zurück zum Hauptmenü', () => showTitle(), 'big primary', false, 'Startet das Spiel neu – dabei werden wieder Standard-Einstellungen angelegt')); d.appendChild(m); root.appendChild(d);
   }
   // Schneller Maus-Hinweis für Knöpfe mit Beschreibung (ersetzt den langsamen Browser-Tooltip)
@@ -10801,7 +10799,7 @@ const GUIDE = [
     </ul>` },
   { t: 'ℹ Version & Änderungen', k: 'version update änderungen neu changelog copyright', h: `
     <p><b>Open Starways</b> (früher „Kris Space Adventure“) · © 2026 Krzysztof Przybycin. Die aktuelle Version steht im Hauptmenü, im Pausemenü und auf Stationen unter ⚙ Menü.</p>
-    <p><b>Beta-Version:</b> Sie speichert getrennt von der Live-Version. Sie startet leer, ohne deine Live-Spielstände, und beide beeinflussen sich nicht. „Spieldaten löschen“ in der Beta löscht nur Beta-Daten.</p><p>Das Logo im Hauptmenü trägt den Schriftzug <b>„by Kris ✦“</b> – genau wie auf der Homepage.</p><p>Im Hauptmenü begrüßen dich ein blauer Abfangjäger und ein Zerstörer vor dem Planeten.</p><p>Unten im Hauptmenü steht die Versionsnummer. Steht dort <b>„Beta“</b>, spielst du eine Testversion mit den neuesten Änderungen. Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
+    <p>Das Logo im Hauptmenü trägt den Schriftzug <b>„by Kris ✦“</b> – genau wie auf der Homepage.</p><p>Im Hauptmenü begrüßen dich ein blauer Abfangjäger und ein Zerstörer vor dem Planeten.</p><p>Unten im Hauptmenü steht die Versionsnummer. Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
   { t: '📅 Zeit, Tage & Fristen', k: 'tag tage zeit frist fristen deadline sprung sprünge puffer kalender datum', h: `<ul><li><b>Spielzeit:</b> Oben links und unten im Stationsmenü steht der aktuelle Tag (📅 Tag X).</li><li><b>Was kostet Zeit?</b> Jeder <b>Sprung durch ein Tor = 1 Tag</b>. Fliegen im System, Landen, Handeln und Kämpfen kosten <b>keine</b> Zeit.</li><li><b>Ausnahmen:</b> Untertauchen (3 Tage), Gemeinnützige Arbeit (2 Tage) und die Versicherung nach einem Abschuss (1 Tag).</li><li><b>Frist bei Aufträgen:</b> „⏳ noch 4 Tage“ heißt: Du musst das Ziel bis einschließlich Tag (heute + 4) erreichen, sonst scheitert der Auftrag.</li><li><b>Puffer:</b> Tage übrig minus Sprünge bis zum Ziel. Die Farbe zeigt es dir: <span class="dl green">✅ genug Zeit</span>, <span class="dl warn">⚠ knapp</span>, <span class="dl red">❌ nicht mehr zu schaffen</span>.</li><li>Fährst du mit der Maus über eine Frist, siehst du den genauen Tag und die nötigen Sprünge.</li><li><b>Karte:</b> Bei einer Route steht, an welchem Tag du frühestens ankommst.</li><li><b>Nach jedem Sprung</b> warnt dich das Spiel, wenn eine Frist knapp wird oder nicht mehr zu schaffen ist.</li><li>Auch Waren mit Frische (⏳ frisch) und Sonderangebote in der Werft richten sich nach den Tagen.</li></ul>` },
   { t: '⏻ Spiel beenden', k: 'beenden schließen quit exit speichern und beenden tab browser', h: `<ul><li><b>Hauptmenü:</b> Knopf <b>⏻ Spiel beenden</b> oben rechts.</li><li><b>Im Spiel:</b> <b>💾 Speichern und beenden</b> im Pausemenü (Esc) und auf Stationen unter ⚙ Menü. Es wird automatisch gespeichert (Autosave), dann beendet sich das Spiel.</li><li>Viele Browser erlauben einer Seite nicht, ihren eigenen Tab zu schließen. Dann erscheint der Bildschirm <b>„Spiel beendet“</b> – schließ den Tab einfach mit <b>Strg + W</b> (Mac: <b>Cmd + W</b>) oder dem ✕ am Tab.</li></ul>` },
   { t: '🌫 Galaktische Nebel', k: 'nebel galaktisch polizei abhängen flucht verstecken sensoren scan wolke', h: `<ul><li>In manchen Systemen bilden sich zufällig <b>galaktische Nebel</b> – bunte, leuchtende Wolken. Bei jedem Besuch können sie woanders liegen (oder fehlen).</li><li><b>Im Nebel sind die Sensoren gestört:</b> Polizei und Fraktionspatrouillen verlieren deine Spur, solange sie nicht ganz nah an dir dran sind. So kannst du Verfolger <b>abhängen</b>.</li><li>Eine laufende <b>Polizeikontrolle (Frachtscan)</b> bricht ab, wenn du in den Nebel abtauchst – ohne Strafe.</li><li>Schiffe im Nebel siehst du auf der Minikarte nicht. Die Nebel selbst sind dort als farbige Flecken eingezeichnet.</li><li>Beim Ein- und Ausfliegen erscheint ein Hinweis.</li></ul>` },
