@@ -698,9 +698,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.55.3';
+const GAME_VERSION = '0.55.5';
 // Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
 const GAME_CHANNEL = 'L';
+// Speicher: Live nutzt die Schlüssel „ksa_…“. Die Beta speichert getrennt unter „ksab_…“
+// und startet leer (übernimmt nichts aus Live). Live-Schlüssel werden von der Beta nie gelesen oder verändert.
+const STORE = (() => {
+  let ls = null; try { ls = window.localStorage; } catch (e) { }
+  if (!ls) { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; }
+  if (GAME_CHANNEL !== 'B') return ls;
+  const P = 'ksa_', BP = 'ksab_', map = k => k.startsWith(P) ? BP + k.slice(P.length) : k;
+  const own = () => { const ks = []; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.startsWith(BP)) ks.push(P + k.slice(BP.length)); } return ks; };
+  return {
+    getItem: k => ls.getItem(map(k)), setItem: (k, v) => ls.setItem(map(k), v), removeItem: k => ls.removeItem(map(k)),
+    key: i => own()[i] ?? null, get length() { return own().length; },
+  };
+})();
 function verLabel() { return `v${GAME_VERSION}${GAME_CHANNEL === 'B' ? ' Beta' : ''}`; }
 const COPYRIGHT = '© 2026 Krzysztof Przybycin';
 
@@ -1716,6 +1729,12 @@ function logoWithSub(w = 760) {
 // Nur Inhalte für Spieler: neue Inhalte, Verbesserungen und behobene Fehler – keine Hinweise darauf, wo Menüs liegen oder was entfernt wurde.
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.55.5', t: 'Beta-Kennzeichnung', g: [
+    ['Verbessert', ['In der Beta-Version steht „Beta“ jetzt auch im Hauptmenü direkt hinter der Versionsnummer.']],
+  ] },
+  { v: '0.55.4', t: 'Getrennte Beta-Spielstände', g: [
+    ['Verbessert', ['Die Beta-Version speichert Spielstände und Einstellungen getrennt von der Live-Version und startet ohne Live-Spielstände.', 'Spieldaten löschen in der Beta betrifft nur Beta-Daten – deine Live-Spielstände bleiben erhalten.']],
+  ] },
   { v: '0.55.3', t: 'Logo „by Kris“', g: [
     ['Verbessert', ['Das Logo im Hauptmenü trägt jetzt wie auf der Homepage den Schriftzug „by Kris ✦“.']],
   ] },
@@ -3368,8 +3387,8 @@ let KEYMAP = JSON.parse(JSON.stringify(KEY_DEFAULTS));
 function setKeymap(m) { KEYMAP = JSON.parse(JSON.stringify(KEY_DEFAULTS)); if (m && typeof m === 'object') for (const a of KEY_ACTIONS) if (Array.isArray(m[a.id])) KEYMAP[a.id] = [String(m[a.id][0] || ''), String(m[a.id][1] || '')];
   // Umstellung 0.20.3: T = Traktorstrahl, R = nächster Feind (alte gespeicherte Belegungen anpassen)
   if (m && typeof m === 'object' && !m.tractor) { for (const k of [0, 1]) if (KEYMAP.target[k] === 'KeyT') KEYMAP.target[k] = 'KeyR'; } }
-try { setKeymap(JSON.parse(localStorage.getItem('ksa_keys') || 'null')); } catch (e) { }
-function saveKeys() { try { localStorage.setItem('ksa_keys', JSON.stringify(KEYMAP)); } catch (e) { } }
+try { setKeymap(JSON.parse(STORE.getItem('ksa_keys') || 'null')); } catch (e) { }
+function saveKeys() { try { STORE.setItem('ksa_keys', JSON.stringify(KEYMAP)); } catch (e) { } }
 function resetKeys() { KEYMAP = JSON.parse(JSON.stringify(KEY_DEFAULTS)); saveKeys(); }
 function kd(a) { const b = KEYMAP[a]; return !!b && ((b[0] && keys[b[0]]) || (b[1] && keys[b[1]])); }
 function isKey(code, a) { const b = KEYMAP[a]; return !!b && !!code && (b[0] === code || b[1] === code); }
@@ -4522,8 +4541,8 @@ const Anim3D = (() => {
 const Dock3D = (() => {
   const H = () => Anim3D._h;
   let hud = null;
-  function manualOn() { return localStorage.getItem('ksa_manualdock') !== 'off'; }
-  function setManual(v) { localStorage.setItem('ksa_manualdock', v ? 'on' : 'off'); }
+  function manualOn() { return STORE.getItem('ksa_manualdock') !== 'off'; }
+  function setManual(v) { STORE.setItem('ksa_manualdock', v ? 'on' : 'off'); }
 
   // ---------- Hangarhalle (Station) ----------
   // Hangar-Varianten je Station: main = ein großes Tor, gates = drei Tore (nur eins offen), roof = Einflug über die Dachluke
@@ -5005,10 +5024,10 @@ function jumpDayNote() {
     else if (di.left === 0) msg(`⚠ „${m.title}“: Heute ist der letzte Tag der Frist!`, '#ffb04a'); }
 }
 // Radar (Minikarte): Größe umschaltbar, wird im Browser gemerkt
-function miniBig() { try { return localStorage.getItem('ksa_radar') === 'big'; } catch (e) { return false; } }
+function miniBig() { try { return STORE.getItem('ksa_radar') === 'big'; } catch (e) { return false; } }
 function miniR() { return miniBig() ? Math.round(Math.max(95, Math.min(180, (cv ? cv.height : 800) * 0.27))) : 95; }
 function miniBtn() { const mr = miniR(), mx = cv.width - mr - 18, my = cv.height - mr - 18; return { x: mx - mr - 6, y: my - mr - 6, s: 24 }; }
-function toggleMini() { try { localStorage.setItem('ksa_radar', miniBig() ? 'small' : 'big'); } catch (e) { } sfx('click'); }
+function toggleMini() { try { STORE.setItem('ksa_radar', miniBig() ? 'small' : 'big'); } catch (e) { } sfx('click'); }
 function logEvent(t) { G.log.unshift(`Tag ${G.day}: ${t}`); if (G.log.length > 60) G.log.pop(); }
 function msg(text, color = '#cfe8ff') { W.msgs.push({ text, color, t: 0 }); if (W.msgs.length > 6) W.msgs.shift(); }
 
@@ -6328,9 +6347,9 @@ function minedPickup(d, q) {
 // Sammel-Filter: im Spielstand (G.tractorSkip) und zusätzlich browserweit (ksa_tractor) gemerkt
 function tractorDefaultSkip() { const v = { _rock: 1 }; for (const g in GOODS) if (GOODS[g].illegal) v[g] = 1; return v; }
 function getTractorSkip() {
-  if (!G.tractorSkip || typeof G.tractorSkip !== 'object') { let v = null; try { v = JSON.parse(localStorage.getItem('ksa_tractor') || 'null'); } catch (e) { v = null; } G.tractorSkip = v && typeof v === 'object' ? v : tractorDefaultSkip(); }
+  if (!G.tractorSkip || typeof G.tractorSkip !== 'object') { let v = null; try { v = JSON.parse(STORE.getItem('ksa_tractor') || 'null'); } catch (e) { v = null; } G.tractorSkip = v && typeof v === 'object' ? v : tractorDefaultSkip(); }
   // 0.55: Standard = kein Asteroiden-Gestein, keine illegale Ware (einmalig auch für ältere Einstellungen)
-  if ((G.tractorDefV || 0) < 2) { G.tractorDefV = 2; Object.assign(G.tractorSkip, tractorDefaultSkip()); try { localStorage.setItem('ksa_tractor', JSON.stringify(G.tractorSkip)); } catch (e) {} }
+  if ((G.tractorDefV || 0) < 2) { G.tractorDefV = 2; Object.assign(G.tractorSkip, tractorDefaultSkip()); try { STORE.setItem('ksa_tractor', JSON.stringify(G.tractorSkip)); } catch (e) {} }
   return G.tractorSkip;
 }
 function tractorSkips(d) { const s = getTractorSkip(); return !!((d.mined && s._rock) || s[d.good]); }
@@ -7439,7 +7458,7 @@ function dock(id) {
   UI.openStation(id, notes);
   // Ereignis?
   let ev = null; if (G.lastEventDay[id] !== G.day && Math.random() < 0.45) { G.lastEventDay[id] = G.day; ev = pickEvent(id); }
-  const runEv = () => { if (ev) setTimeout(() => UI.runEvent(ev, id), localStorage.getItem('ksa_tabanim') !== 'off' ? 2900 : 400); };
+  const runEv = () => { if (ev) setTimeout(() => UI.runEvent(ev, id), STORE.getItem('ksa_tabanim') !== 'off' ? 2900 : 400); };
   if (G.pendingReports && G.pendingReports.length) setTimeout(() => UI.showReports(runEv), 500); else runEv();
 }
 function insuranceRespawn() {
@@ -7626,11 +7645,11 @@ function rumor(locId, good) {
 const SAVE_KEY = 'ksa_save_';
 function saveGame(slot, quiet) {
   const data = JSON.stringify({ game: 'kris-space-adventure', saved: new Date().toISOString(), keys: KEYMAP, G });
-  try { localStorage.setItem(SAVE_KEY + slot, data); if (!quiet) msg(`Spiel gespeichert (${slot === 'auto' ? 'Autosave' : 'Platz ' + slot}).`, '#7aff7a'); return true; }
+  try { STORE.setItem(SAVE_KEY + slot, data); if (!quiet) msg(`Spiel gespeichert (${slot === 'auto' ? 'Autosave' : 'Platz ' + slot}).`, '#7aff7a'); return true; }
   catch (e) { msg('Speichern fehlgeschlagen: ' + e.message, '#ff5a5a'); return false; }
 }
 function slotInfo(slot) {
-  const s = localStorage.getItem(SAVE_KEY + slot); if (!s) return null;
+  const s = STORE.getItem(SAVE_KEY + slot); if (!s) return null;
   try { const d = JSON.parse(s); return { name: d.G.pilot.name, day: d.G.day, credits: d.G.credits, sys: SYSTEMS[d.G.sys].name, saved: new Date(d.saved).toLocaleString('de-DE') }; } catch (e) { return null; }
 }
 function applyLoaded(d) {
@@ -7639,7 +7658,7 @@ function applyLoaded(d) {
   if (G.docked) { mode = 'docked'; UI.openStation(G.docked, ['Spielstand geladen.']); }
   else { populateSystem(); mode = 'space'; msg('Spielstand geladen.', '#7aff7a'); }
 }
-function loadGame(slot) { const s = localStorage.getItem(SAVE_KEY + slot); if (!s) return false; applyLoaded(JSON.parse(s)); return true; }
+function loadGame(slot) { const s = STORE.getItem(SAVE_KEY + slot); if (!s) return false; applyLoaded(JSON.parse(s)); return true; }
 function exportSave() {
   const data = JSON.stringify({ game: 'kris-space-adventure', saved: new Date().toISOString(), keys: KEYMAP, G }, null, 1);
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
@@ -7673,9 +7692,9 @@ function makeNewsMission(n, fromLoc) {
 }
 
 // ===================== AUDIO: Effekte + dynamische Musik (alles synthetisch) =====================
-let AC = null, soundOn = localStorage.getItem('ksa_sound') !== 'off';
-let musicOn = localStorage.getItem('ksa_music') !== 'off';
-let volMusic = +(localStorage.getItem('ksa_vol_music') || 0.6), volSfx = +(localStorage.getItem('ksa_vol_sfx') || 0.8);
+let AC = null, soundOn = STORE.getItem('ksa_sound') !== 'off';
+let musicOn = STORE.getItem('ksa_music') !== 'off';
+let volMusic = +(STORE.getItem('ksa_vol_music') || 0.6), volSfx = +(STORE.getItem('ksa_vol_sfx') || 0.8);
 let AU = null; // { master, sfx, music, verb, delay, noise }
 function audioInit() {
   if (AU) { if (AC.state === 'suspended') AC.resume(); return true; }
@@ -7704,8 +7723,8 @@ function audioApply() {
   AU.master.gain.setTargetAtTime(soundOn ? 1 : 0, t, 0.05);
   AU.sfx.gain.setTargetAtTime(volSfx, t, 0.05);
   AU.music.gain.setTargetAtTime(musicOn ? volMusic * 0.55 : 0, t, 0.3);
-  localStorage.setItem('ksa_sound', soundOn ? 'on' : 'off'); localStorage.setItem('ksa_music', musicOn ? 'on' : 'off');
-  localStorage.setItem('ksa_vol_music', volMusic); localStorage.setItem('ksa_vol_sfx', volSfx);
+  STORE.setItem('ksa_sound', soundOn ? 'on' : 'off'); STORE.setItem('ksa_music', musicOn ? 'on' : 'off');
+  STORE.setItem('ksa_vol_music', volMusic); STORE.setItem('ksa_vol_sfx', volSfx);
 }
 // Autoplay-Sperre der Browser: Audio erst nach erster Eingabe starten
 ['keydown', 'mousedown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => audioInit(), true));
@@ -7981,20 +8000,20 @@ const UI = (() => {
   function showTitle() {
     mode = 'title'; closeAll();
     const d = el('div', 'title-screen');
-    d.innerHTML = `<div class="title-logo">${logoWithSub(Math.min(620, window.innerWidth - 40))}</div><p class="sub">Ein offenes Universum. Dein Schiff. Deine Regeln.</p><p class="ver">Version ${GAME_VERSION}</p>`;
+    d.innerHTML = `<div class="title-logo">${logoWithSub(Math.min(620, window.innerWidth - 40))}</div><p class="sub">Ein offenes Universum. Dein Schiff. Deine Regeln.</p><p class="ver">Version ${GAME_VERSION}${GAME_CHANNEL === 'B' ? ' Beta' : ''}</p>`;
     const m = el('div', 'menu');
     m.appendChild(btn('🚀 Neues Spiel', () => showCreator(), 'big'));
     const anySave = ['auto', 1, 2, 3].some(s => slotInfo(s));
     m.appendChild(btn('📂 Spiel laden', () => showLoad(), 'big', !anySave && false));
     m.appendChild(btn('📁 Spielstand-Datei öffnen', () => importSave(), 'big'));
-    let pnSeen = ''; try { pnSeen = localStorage.getItem('ksa_pn_seen') || ''; if (!pnSeen) { localStorage.setItem('ksa_pn_seen', GAME_VERSION); localStorage.setItem('ksa_pn_popup', GAME_VERSION); pnSeen = GAME_VERSION; } } catch (e) { }
+    let pnSeen = ''; try { pnSeen = STORE.getItem('ksa_pn_seen') || ''; if (!pnSeen) { STORE.setItem('ksa_pn_seen', GAME_VERSION); STORE.setItem('ksa_pn_popup', GAME_VERSION); pnSeen = GAME_VERSION; } } catch (e) { }
     { const pnNew = cmpVer(GAME_VERSION, pnSeen) > 0;
       m.appendChild(btn(`📝 Patchnotes${pnNew ? ' <span class="pn-new">NEU</span>' : ''}`, () => showPatchnotes(), 'big')); }
     m.appendChild(btn('📖 Spielanleitung', () => showGuide(), 'big'));
     m.appendChild(btn('⌨ Steuerung anpassen', () => showControls(), 'big'));
     m.appendChild(btn(soundOn ? '🔊 Ton: an' : '🔇 Ton: aus', e => { soundOn = !soundOn; audioInit(); audioApply(); e.target.innerHTML = soundOn ? '🔊 Ton: an' : '🔇 Ton: aus'; }, 'big'));
     m.appendChild(btn(musicOn ? '🎵 Musik: an' : '🎵 Musik: aus', e => { musicOn = !musicOn; audioInit(); audioApply(); e.target.innerHTML = musicOn ? '🎵 Musik: an' : '🎵 Musik: aus'; }, 'big'));
-    { let pop = ''; try { pop = localStorage.getItem('ksa_pn_popup') || pnSeen; } catch (e) { } if (cmpVer(GAME_VERSION, pop) > 0) setTimeout(() => { if (mode === 'title') showUpdateNews(pop); }, 600); }
+    { let pop = ''; try { pop = STORE.getItem('ksa_pn_popup') || pnSeen; } catch (e) { } if (cmpVer(GAME_VERSION, pop) > 0) setTimeout(() => { if (mode === 'title') showUpdateNews(pop); }, 600); }
     d.appendChild(fsBtn('fs-corner'));
     d.appendChild(btn('⏻ Spiel beenden', () => quitGame(false), 'quit-corner danger', false, 'Beendet das Spiel und schließt den Browser-Tab (falls der Browser das erlaubt).'));
     d.appendChild(m); d.appendChild(el('div', '', `<div id="title-copy"><b>${COPYRIGHT}</b> · ${GAME_NAME} ${verLabel()} · Alle Rechte vorbehalten.</div>`)); root.appendChild(d);
@@ -8068,18 +8087,18 @@ const UI = (() => {
   function showHelp() { showGuide(); }
   // ---------- Patchnotes: was ist in jeder Version neu? ----------
   function showPatchnotes(back) {
-    const seen = localStorage.getItem('ksa_pn_seen') || '';
+    const seen = STORE.getItem('ksa_pn_seen') || '';
     const wrap = el('div', 'pn-wrap', `<p class="muted">Alle Änderungen von <b>Open Starways</b>, neueste Version oben. Klicke auf eine Version, um sie auf- oder zuzuklappen.</p>${patchnotesHTML({ seen })}`);
-    try { localStorage.setItem('ksa_pn_seen', GAME_VERSION); } catch (e) { }
+    try { STORE.setItem('ksa_pn_seen', GAME_VERSION); } catch (e) { }
     modal({ title: `📝 Patchnotes <small class="ver">aktuell v${GAME_VERSION}</small>`, wide: true, text: wrap, choices: [{ t: back ? 'Zurück' : 'Schließen', cls: 'primary', fx: () => { closeModal(); if (back) back(); else if (mode === 'title') showTitle(); } }] });
   }
   // Beim Start nach einem Update: einmalig zeigen, was seit dem letzten Besuch neu ist
   function showUpdateNews(since) {
-    try { localStorage.setItem('ksa_pn_popup', GAME_VERSION); } catch (e) { }
+    try { STORE.setItem('ksa_pn_popup', GAME_VERSION); } catch (e) { }
     const n = PATCHNOTES.filter(p => cmpVer(p.v, since) > 0).length;
     const wrap = el('div', 'pn-wrap', `<p class="lead">Seit deinem letzten Besuch (v${esc(since)}) ${n === 1 ? 'gab es ein Update' : `gab es ${n} Updates`}. Deine Spielstände funktionieren weiterhin.</p>${patchnotesHTML({ since, seen: since })}`);
     wrap.querySelectorAll('details').forEach(d => d.open = true); sfx('level');
-    modal({ title: `✨ Neu in Version ${GAME_VERSION}`, wide: true, text: wrap, choices: [{ t: '🚀 Los geht\'s', cls: 'primary', fx: () => { try { localStorage.setItem('ksa_pn_seen', GAME_VERSION); } catch (e) { } closeModal(); showTitle(); } }, { t: '📝 Alle Patchnotes', fx: () => { closeModal(); showPatchnotes(); } }] });
+    modal({ title: `✨ Neu in Version ${GAME_VERSION}${GAME_CHANNEL === 'B' ? ' Beta' : ''}`, wide: true, text: wrap, choices: [{ t: '🚀 Los geht\'s', cls: 'primary', fx: () => { try { STORE.setItem('ksa_pn_seen', GAME_VERSION); } catch (e) { } closeModal(); showTitle(); } }, { t: '📝 Alle Patchnotes', fx: () => { closeModal(); showPatchnotes(); } }] });
   }
   function showHelpOld() {
     modal({ title: 'Steuerung & Hilfe', wide: true, text: `
@@ -8113,13 +8132,13 @@ const UI = (() => {
       const i = slotInfo(s); const row = el('div', 'slot');
       row.innerHTML = `<b>${s === 'auto' ? 'Autosave' : 'Platz ' + s}</b> ${i ? `– ${esc(i.name)}, Tag ${i.day}, ${fmt(i.credits)} Cr, ${esc(i.sys)} <small>(${i.saved})</small>` : '<i>leer</i>'}`;
       if (i) row.appendChild(btn('Laden', () => { closeModal(); loadGame(s); }));
-      if (i && s !== 'auto') row.appendChild(btn('🗑 Löschen', () => askConfirm('🗑 Speicherplatz löschen', `Spielstand auf <b>Platz ${s}</b> (${esc(i.name)}, Tag ${i.day}) wirklich löschen? Das kann nicht rückgängig gemacht werden.`, '🗑 Endgültig löschen', () => { try { localStorage.removeItem(SAVE_KEY + s); } catch (e) { } sfx('click'); toast(`🗑 Platz ${s} gelöscht.`); showLoad(); }, showLoad), 'small danger'));
+      if (i && s !== 'auto') row.appendChild(btn('🗑 Löschen', () => askConfirm('🗑 Speicherplatz löschen', `Spielstand auf <b>Platz ${s}</b> (${esc(i.name)}, Tag ${i.day}) wirklich löschen? Das kann nicht rückgängig gemacht werden.`, '🗑 Endgültig löschen', () => { try { STORE.removeItem(SAVE_KEY + s); } catch (e) { } sfx('click'); toast(`🗑 Platz ${s} gelöscht.`); showLoad(); }, showLoad), 'small danger'));
       list.appendChild(row);
     }
     modal({ title: 'Spiel laden', text: list, choices: [{ t: '📁 Aus Datei laden', fx: () => { closeModal(); importSave(); } }, { t: '🗑 Spieldaten im Browser löschen', cls: 'danger', fx: showWipe, title: 'Spielstände und Einstellungen zum Anhaken auswählen und endgültig aus dem Browser löschen' }, { t: 'Abbrechen', fx: closeModal }] });
   }
   // ---------- Browser-Daten des Spiels löschen (zum Anhaken, Bestätigung durch Eintippen) ----------
-  function ksaKeysInBrowser() { const ks = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('ksa_')) ks.push(k); } } catch (e) { } return ks; }
+  function ksaKeysInBrowser() { const ks = []; try { for (let i = 0; i < STORE.length; i++) { const k = STORE.key(i); if (k && k.startsWith('ksa_')) ks.push(k); } } catch (e) { } return ks; }
   const WIPE_SET = [
     { id: 'keys', t: '⌨ Tastenbelegung', gone: 'deine eigene Tastenbelegung (danach gelten wieder die Standardtasten)', keys: ['ksa_keys'] },
     { id: 'audio', t: '🔊 Ton & Musik', gone: 'Ton an/aus, Musik an/aus und Lautstärken', keys: ['ksa_sound', 'ksa_music', 'ksa_vol_music', 'ksa_vol_sfx'] },
@@ -8129,7 +8148,7 @@ const UI = (() => {
   ];
   function showWipe() {
     const box = el('div', 'wipe-list'); const items = [];
-    const add = (t, sub, keys, gone, isSave) => { const has = keys.some(k => { try { return localStorage.getItem(k) != null; } catch (e) { return false; } }); const row = el('label', 'wipe-row' + (has ? '' : ' empty')); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.disabled = !has; row.appendChild(cb); row.appendChild(el('span', '', `<b>${t}</b>${sub ? ` <small>${sub}</small>` : ''}${has ? '' : ' <small class="muted">(nichts gespeichert)</small>'}`)); box.appendChild(row); items.push({ cb, keys, gone, isSave, has }); cb.addEventListener('change', upd); };
+    const add = (t, sub, keys, gone, isSave) => { const has = keys.some(k => { try { return STORE.getItem(k) != null; } catch (e) { return false; } }); const row = el('label', 'wipe-row' + (has ? '' : ' empty')); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.disabled = !has; row.appendChild(cb); row.appendChild(el('span', '', `<b>${t}</b>${sub ? ` <small>${sub}</small>` : ''}${has ? '' : ' <small class="muted">(nichts gespeichert)</small>'}`)); box.appendChild(row); items.push({ cb, keys, gone, isSave, has }); cb.addEventListener('change', upd); };
     box.appendChild(el('div', 'mc-hdr', '💾 Spielstände'));
     for (const s of ['auto', 1, 2, 3]) { const i = slotInfo(s); const lbl = s === 'auto' ? 'Autosave' : 'Platz ' + s; add(`🗑 ${lbl}`, i ? `– ${esc(i.name)}, Tag ${i.day}` : '', [SAVE_KEY + s], `der Spielstand „${lbl}“${i ? ` (${esc(i.name)}, Tag ${i.day})` : ''}`, true); }
     box.appendChild(el('div', 'mc-hdr', '⚙ Einstellungen'));
@@ -8140,7 +8159,7 @@ const UI = (() => {
     const top = el('div', 'wipe-top'); top.appendChild(el('p', '', 'Hake an, was aus diesem Browser gelöscht werden soll:')); top.appendChild(allBtn); box.prepend(top);
     const info = el('div', 'wipe-info'); box.appendChild(info);
     function upd() { const sel = items.filter(i => i.cb.checked); const all = items.filter(i => i.has).length > 0 && items.filter(i => i.has).every(i => i.cb.checked); allBtn.innerHTML = all ? '☐ Nichts auswählen' : '☑ Alles auswählen';
-      info.innerHTML = sel.length ? `<b>Danach ist weg:</b><ul>${sel.map(i => `<li>${i.gone}</li>`).join('')}</ul>${all ? '<p class="green"><small>✔ Alles ausgewählt: Danach bleibt vom Spiel nichts mehr in deinem Browser zurück.</small></p>' : ''}` : '<p class="muted"><small>Noch nichts ausgewählt. Tipp: Sichere wichtige Spielstände vorher mit „⬇ Als Datei speichern“.</small></p>';
+      info.innerHTML = sel.length ? `<b>Danach ist weg:</b><ul>${sel.map(i => `<li>${i.gone}</li>`).join('')}</ul>${all ? (GAME_CHANNEL === 'B' ? '<p class="green"><small>✔ Alles ausgewählt: Danach bleiben keine Beta-Daten mehr zurück. Spielstände der Live-Version bleiben unberührt.</small></p>' : '<p class="green"><small>✔ Alles ausgewählt: Danach bleibt vom Spiel nichts mehr in deinem Browser zurück.</small></p>') : ''}` : '<p class="muted"><small>Noch nichts ausgewählt. Tipp: Sichere wichtige Spielstände vorher mit „⬇ Als Datei speichern“.</small></p>';
       const nb = modalEl.querySelector('.modal-choices button'); if (nb) nb.disabled = !sel.length; }
     modal({ title: '🗑 Spieldaten im Browser löschen', text: box, wide: true, choices: [{ t: '➡ Weiter', cls: 'danger', fx: () => { const sel = items.filter(i => i.cb.checked); if (!sel.length) return; const all = items.filter(i => i.has).every(i => i.cb.checked); wipeConfirm(sel, all); } }, { t: '↩ Zurück', fx: showLoad }] });
     upd();
@@ -8152,8 +8171,8 @@ const UI = (() => {
     const valid = () => inp.value.trim().toLowerCase() === 'löschen';
     const doIt = () => {
       if (!valid()) { inp.classList.add('bad'); setTimeout(() => inp.classList.remove('bad'), 400); return; }
-      for (const it of sel) for (const k of it.keys) { try { localStorage.removeItem(k); } catch (e) { } }
-      if (all) for (const k of ksaKeysInBrowser()) { try { localStorage.removeItem(k); } catch (e) { } }
+      for (const it of sel) for (const k of it.keys) { try { STORE.removeItem(k); } catch (e) { } }
+      if (all) for (const k of ksaKeysInBrowser()) { try { STORE.removeItem(k); } catch (e) { } }
       sfx('click'); closeModal();
       if (sel.some(i => !i.isSave)) return wipedScreen(all);
       toast(saves > 1 ? `🗑 ${saves} Spielstände gelöscht.` : '🗑 Spielstand gelöscht.'); if (mode === 'title') showTitle(); else showLoad();
@@ -8166,7 +8185,7 @@ const UI = (() => {
   // Nach dem Löschen von Einstellungen: Abschlussbild, damit das Spiel nichts sofort wieder anlegt
   function wipedScreen(all) {
     closeAll(); mode = 'title'; const d = el('div', 'title-screen quit-screen');
-    d.innerHTML = `<div class="title-logo">${logoWithSub(Math.min(480, window.innerWidth - 40))}</div><h2>🧹 Daten gelöscht</h2><p>${all ? 'Alle Daten von Open Starways wurden aus diesem Browser entfernt. Es bleibt nichts zurück, solange du das Spiel nicht erneut startest.' : 'Die ausgewählten Daten wurden aus diesem Browser entfernt.'}</p><p class="muted">Du kannst diesen Tab jetzt schließen (Strg+W).</p>`;
+    d.innerHTML = `<div class="title-logo">${logoWithSub(Math.min(480, window.innerWidth - 40))}</div><h2>🧹 Daten gelöscht</h2><p>${all ? (GAME_CHANNEL === 'B' ? 'Alle Beta-Daten wurden entfernt. Die Live-Version ist unberührt.' : 'Alle Daten von Open Starways wurden aus diesem Browser entfernt. Es bleibt nichts zurück, solange du das Spiel nicht erneut startest.') : 'Die ausgewählten Daten wurden aus diesem Browser entfernt.'}</p><p class="muted">Du kannst diesen Tab jetzt schließen (Strg+W).</p>`;
     const m = el('div', 'menu'); m.appendChild(btn('↩ Zurück zum Hauptmenü', () => showTitle(), 'big primary', false, 'Startet das Spiel neu – dabei werden wieder Standard-Einstellungen angelegt')); d.appendChild(m); root.appendChild(d);
   }
   // Schneller Maus-Hinweis für Knöpfe mit Beschreibung (ersetzt den langsamen Browser-Tooltip)
@@ -8205,7 +8224,7 @@ const UI = (() => {
   function toast(t) { const d = el('div', 'toast', t); document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 1800); setTimeout(() => d.remove(), 2300); }
   // Schnellspeichern: überschreibt den einen Autosave dieses Browsers
   function quickSave(after) {
-    let had = false; try { had = !!localStorage.getItem(SAVE_KEY + 'auto'); } catch (e) { }
+    let had = false; try { had = !!STORE.getItem(SAVE_KEY + 'auto'); } catch (e) { }
     if (saveGame('auto', true)) { sfx('ok'); toast(had ? '💾 Spielstand gespeichert – der bisherige wurde überschrieben.' : '💾 Spielstand gespeichert.'); if (stationId) { W.autoSaved = stationId; renderStation(); } }
     if (after) after();
   }
@@ -8215,7 +8234,7 @@ const UI = (() => {
       const i = slotInfo(s); const row = el('div', 'slot');
       row.innerHTML = `<b>Platz ${s}</b> ${i ? `– ${esc(i.name)}, Tag ${i.day}, ${fmt(i.credits)} Cr <small>(${i.saved})</small>` : '<i>leer</i>'}`;
       row.appendChild(btn('Speichern', () => { saveGame(s); closeModal(); if (stationId) renderStation(); }));
-      if (i) row.appendChild(btn('🗑 Löschen', () => askConfirm('🗑 Speicherplatz löschen', `Spielstand auf <b>Platz ${s}</b> (${esc(i.name)}, Tag ${i.day}) wirklich löschen? Das kann nicht rückgängig gemacht werden.`, '🗑 Endgültig löschen', () => { try { localStorage.removeItem(SAVE_KEY + s); } catch (e) { } sfx('click'); toast(`🗑 Platz ${s} gelöscht.`); showSave(); }, showSave), 'small danger'));
+      if (i) row.appendChild(btn('🗑 Löschen', () => askConfirm('🗑 Speicherplatz löschen', `Spielstand auf <b>Platz ${s}</b> (${esc(i.name)}, Tag ${i.day}) wirklich löschen? Das kann nicht rückgängig gemacht werden.`, '🗑 Endgültig löschen', () => { try { STORE.removeItem(SAVE_KEY + s); } catch (e) { } sfx('click'); toast(`🗑 Platz ${s} gelöscht.`); showSave(); }, showSave), 'small danger'));
       list.appendChild(row);
     }
     modal({ title: 'Spiel speichern', text: list, choices: [{ t: '💾 Als Datei auf den Rechner speichern', fx: () => { exportSave(); closeModal(); } }, { t: 'Abbrechen', fx: closeModal }] });
@@ -8327,7 +8346,7 @@ const UI = (() => {
 
   // ---------- Station ----------
   function openStation(id, notes = []) { const ct = document.getElementById('commtoast'); if (ct) ct.className = '';
-    root.innerHTML = ''; stationId = id; tab = 'overview'; mode = 'docked'; barMusOff = 0; if (localStorage.getItem('ksa_tabanim') !== 'off') tabIntroK = 'overview';
+    root.innerHTML = ''; stationId = id; tab = 'overview'; mode = 'docked'; barMusOff = 0; if (STORE.getItem('ksa_tabanim') !== 'off') tabIntroK = 'overview';
     const L = LOCS[id];
     const s = el('div', 'station'); s.id = 'station';
     const head = el('div', 'st-head'); const bg = el('canvas'); bg.width = 1200; bg.height = 200; hdrBase = document.createElement('canvas'); hdrBase.width = 1200; hdrBase.height = 200; drawLocBackdrop(hdrBase.getContext('2d'), L, 1200, 200); bg.getContext('2d').drawImage(hdrBase, 0, 0); hdrCanvas = bg; head.appendChild(bg);
@@ -8348,7 +8367,7 @@ const UI = (() => {
     ['yard', '🔧', 'Werft', 'Reparieren & aufrüsten'], ['bar', '🍸', 'Bar', 'Leute, Gerüchte, Jobs'], ['police', '👮', 'Behörde', 'Fahndung loswerden'],
     ['politics', '🏛', 'Politik', 'Fraktionen & Diplomatie'], ['gnet', '📡', 'G-Net', 'Galaxy Net – News'], ['pilot', '👤', 'Pilot & Schiff', 'Fähigkeiten, Fracht'], ['log', '📜', 'Logbuch', 'Was bisher geschah'], ['system', '⚙', 'Menü', 'Speichern, Optionen, Anleitung']];
   let tabIntroK = null;
-  function goTab(k) { if (k !== tab && k !== 'gnet' && k !== 'system' && localStorage.getItem('ksa_tabanim') !== 'off') tabIntroK = k; if (k === 'gnet' && tab !== 'gnet') { gnetBoot = true; G.gnetSeenPrev = G.gnetSeen || 0; G.gnetSeen = G.day; } tab = k; renderStation(); const b = $('#stbody'); if (b) b.scrollTop = 0; }
+  function goTab(k) { if (k !== tab && k !== 'gnet' && k !== 'system' && STORE.getItem('ksa_tabanim') !== 'off') tabIntroK = k; if (k === 'gnet' && tab !== 'gnet') { gnetBoot = true; G.gnetSeenPrev = G.gnetSeen || 0; G.gnetSeen = G.day; } tab = k; renderStation(); const b = $('#stbody'); if (b) b.scrollTop = 0; }
   function renderStation() {
     if (!stationId) return; const L = LOCS[stationId];
     const tabs = $('#sttabs'); tabs.innerHTML = '';
@@ -9456,7 +9475,7 @@ const UI = (() => {
     r2.appendChild(btn(soundOn ? '🔊 Ton: an' : '🔇 Ton: aus', () => { soundOn = !soundOn; audioApply(); renderStation(); }, '', false, 'Schaltet alle Soundeffekte an oder aus'));
     r2.appendChild(btn(musicOn ? '🎵 Musik: an' : '🎵 Musik: aus', () => { musicOn = !musicOn; audioApply(); renderStation(); }, '', false, 'Schaltet die Hintergrundmusik an oder aus'));
     r2.appendChild(btn(Dock3D.manualOn() ? '🕹 Manuelles Andocken: an' : '🤖 Manuelles Andocken: aus', () => { Dock3D.setManual(!Dock3D.manualOn()); renderStation(); }, '', false, 'An: Du steuerst das Andocken an Stationen selbst. Aus: Das Schiff dockt automatisch an'));
-    { const on = localStorage.getItem('ksa_tabanim') !== 'off'; r2.appendChild(btn(on ? '🎬 Reiter-Animationen: an' : '🎬 Reiter-Animationen: aus', () => { localStorage.setItem('ksa_tabanim', on ? 'off' : 'on'); renderStation(); }, '', false, 'Schaltet die kurzen Animationen beim Öffnen eines Reiters an oder aus')); }
+    { const on = STORE.getItem('ksa_tabanim') !== 'off'; r2.appendChild(btn(on ? '🎬 Reiter-Animationen: an' : '🎬 Reiter-Animationen: aus', () => { STORE.setItem('ksa_tabanim', on ? 'off' : 'on'); renderStation(); }, '', false, 'Schaltet die kurzen Animationen beim Öffnen eines Reiters an oder aus')); }
     r2.appendChild(btn('📖 Spielanleitung', () => showGuide(), 'primary', false, 'Öffnet die komplette Spielanleitung mit Stichwortsuche'));
     r2.appendChild(fsBtn());
     r2.appendChild(btn('⌨ Steuerung anpassen', () => showControls(() => { closeModal(); renderStation(); }), '', false, 'Hier kannst du die Tastenbelegung ändern'));
@@ -9742,7 +9761,7 @@ const UI = (() => {
   // ---------- Traktorstrahl-Menü (Taste T) ----------
   let tractorTab = 'beam', tractorIsOpen = false;
   function tractorSkip() { return getTractorSkip(); }
-  function tractorRemember() { try { localStorage.setItem('ksa_tractor', JSON.stringify(G.tractorSkip || {})); } catch (e) {} }
+  function tractorRemember() { try { STORE.setItem('ksa_tractor', JSON.stringify(G.tractorSkip || {})); } catch (e) {} }
   function tractorMenu(tab) {
     const wasOpen = tractorIsOpen && modalEl.style.display === 'flex', prevTab = tractorTab;
     if (tab) tractorTab = tab;
@@ -9803,7 +9822,7 @@ const UI = (() => {
       body.appendChild(el('p', 'muted', 'Abgeworfene Fracht treibt im All. Dein Traktorstrahl holt sie erst wieder, wenn du dich entfernt hast und zurückkommst.'));
     }
     modal({ title: '🧲 Traktorstrahl & Fracht', text: box, wide: true, choices: [{ t: '▶ Weiter fliegen', fx: closeTractor, cls: 'primary', title: `Schließen (auch mit [${kn1('tractor')}] oder Esc)` }] });
-    if ((!wasOpen || prevTab !== tractorTab) && localStorage.getItem('ksa_tabanim') !== 'off') tractorIntro(body);
+    if ((!wasOpen || prevTab !== tractorTab) && STORE.getItem('ksa_tabanim') !== 'off') tractorIntro(body);
   }
   function tractorIntro(body) {
     body.style.position = 'relative'; body.scrollTop = 0;
@@ -10782,7 +10801,7 @@ const GUIDE = [
     </ul>` },
   { t: 'ℹ Version & Änderungen', k: 'version update änderungen neu changelog copyright', h: `
     <p><b>Open Starways</b> (früher „Kris Space Adventure“) · © 2026 Krzysztof Przybycin. Die aktuelle Version steht im Hauptmenü, im Pausemenü und auf Stationen unter ⚙ Menü.</p>
-    <p>Das Logo im Hauptmenü trägt den Schriftzug <b>„by Kris ✦“</b> – genau wie auf der Homepage.</p><p>Im Hauptmenü begrüßen dich ein blauer Abfangjäger und ein Zerstörer vor dem Planeten.</p><p>Unten im Hauptmenü steht die Versionsnummer. Steht dort <b>„Beta“</b>, spielst du eine Testversion mit den neuesten Änderungen. Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
+    <p><b>Beta-Version:</b> Sie speichert getrennt von der Live-Version. Sie startet leer, ohne deine Live-Spielstände, und beide beeinflussen sich nicht. „Spieldaten löschen“ in der Beta löscht nur Beta-Daten.</p><p>Das Logo im Hauptmenü trägt den Schriftzug <b>„by Kris ✦“</b> – genau wie auf der Homepage.</p><p>Im Hauptmenü begrüßen dich ein blauer Abfangjäger und ein Zerstörer vor dem Planeten.</p><p>Unten im Hauptmenü steht die Versionsnummer. Steht dort <b>„Beta“</b>, spielst du eine Testversion mit den neuesten Änderungen. Was in jeder Version neu ist, steht im <b>Hauptmenü</b> unter <b>📝 Patchnotes</b> (nur dort aufrufbar).</p><p>Nach einem Update öffnet sich beim Start einmalig das Fenster <b>✨ Neu in Version …</b> mit allen Neuerungen seit deinem letzten Besuch. Deine Spielstände funktionieren auch nach Updates weiter.</p>` },
   { t: '📅 Zeit, Tage & Fristen', k: 'tag tage zeit frist fristen deadline sprung sprünge puffer kalender datum', h: `<ul><li><b>Spielzeit:</b> Oben links und unten im Stationsmenü steht der aktuelle Tag (📅 Tag X).</li><li><b>Was kostet Zeit?</b> Jeder <b>Sprung durch ein Tor = 1 Tag</b>. Fliegen im System, Landen, Handeln und Kämpfen kosten <b>keine</b> Zeit.</li><li><b>Ausnahmen:</b> Untertauchen (3 Tage), Gemeinnützige Arbeit (2 Tage) und die Versicherung nach einem Abschuss (1 Tag).</li><li><b>Frist bei Aufträgen:</b> „⏳ noch 4 Tage“ heißt: Du musst das Ziel bis einschließlich Tag (heute + 4) erreichen, sonst scheitert der Auftrag.</li><li><b>Puffer:</b> Tage übrig minus Sprünge bis zum Ziel. Die Farbe zeigt es dir: <span class="dl green">✅ genug Zeit</span>, <span class="dl warn">⚠ knapp</span>, <span class="dl red">❌ nicht mehr zu schaffen</span>.</li><li>Fährst du mit der Maus über eine Frist, siehst du den genauen Tag und die nötigen Sprünge.</li><li><b>Karte:</b> Bei einer Route steht, an welchem Tag du frühestens ankommst.</li><li><b>Nach jedem Sprung</b> warnt dich das Spiel, wenn eine Frist knapp wird oder nicht mehr zu schaffen ist.</li><li>Auch Waren mit Frische (⏳ frisch) und Sonderangebote in der Werft richten sich nach den Tagen.</li></ul>` },
   { t: '⏻ Spiel beenden', k: 'beenden schließen quit exit speichern und beenden tab browser', h: `<ul><li><b>Hauptmenü:</b> Knopf <b>⏻ Spiel beenden</b> oben rechts.</li><li><b>Im Spiel:</b> <b>💾 Speichern und beenden</b> im Pausemenü (Esc) und auf Stationen unter ⚙ Menü. Es wird automatisch gespeichert (Autosave), dann beendet sich das Spiel.</li><li>Viele Browser erlauben einer Seite nicht, ihren eigenen Tab zu schließen. Dann erscheint der Bildschirm <b>„Spiel beendet“</b> – schließ den Tab einfach mit <b>Strg + W</b> (Mac: <b>Cmd + W</b>) oder dem ✕ am Tab.</li></ul>` },
   { t: '🌫 Galaktische Nebel', k: 'nebel galaktisch polizei abhängen flucht verstecken sensoren scan wolke', h: `<ul><li>In manchen Systemen bilden sich zufällig <b>galaktische Nebel</b> – bunte, leuchtende Wolken. Bei jedem Besuch können sie woanders liegen (oder fehlen).</li><li><b>Im Nebel sind die Sensoren gestört:</b> Polizei und Fraktionspatrouillen verlieren deine Spur, solange sie nicht ganz nah an dir dran sind. So kannst du Verfolger <b>abhängen</b>.</li><li>Eine laufende <b>Polizeikontrolle (Frachtscan)</b> bricht ab, wenn du in den Nebel abtauchst – ohne Strafe.</li><li>Schiffe im Nebel siehst du auf der Minikarte nicht. Die Nebel selbst sind dort als farbige Flecken eingezeichnet.</li><li>Beim Ein- und Ausfliegen erscheint ein Hinweis.</li></ul>` },
