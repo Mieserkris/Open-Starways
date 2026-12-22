@@ -81,6 +81,8 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
 .pw-merken{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px;margin:4px 0 0}
 #pw-status{text-align:center;font-size:15px;min-height:1.2em;margin-top:10px;color:var(--red)}
 #pw-status.ok{color:var(--green)}
+.test-start{margin-left:12px;background:linear-gradient(#a8561a,#6b3208);box-shadow:0 0 24px #ff9a3c33}
+.pw-test{color:#ffb46a;font-size:15px;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -100,6 +102,7 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
         <span class="chip">💾 Speichert automatisch im Browser</span><span class="chip">🆓 Kostenlos, ohne Anmeldung</span>
       </div>
       <a class="btn spiel-start" href="#pw-dialog" id="beta-start">▶ Spiel starten</a>
+      <a class="btn spiel-start test-start" href="#pw-dialog" id="beta-test">🧪 Testmodus starten</a>
       <div class="hinweis">Für PC und Laptop entwickelt. Auf Handy und Tablet wird das Spiel derzeit nicht richtig dargestellt.</div>
       <div class="hinweis">🚧 Das Spiel befindet sich noch in der Entwicklung und wird laufend weiterentwickelt. <a class="feedback-link" href="#fb-dialog">Feedback ist willkommen →</a></div>
     </header>
@@ -175,6 +178,7 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
         <button type="button" class="fb-zu" id="pw-zu" aria-label="Schließen">✕</button>
         <h3 id="pw-titel">🔒 Beta-Version</h3>
         <form id="pw-form" class="fb-form" novalidate>
+          <p class="pw-test" id="pw-test" hidden>🧪 Testmodus: 10 Mio. Credits, alle Schiffe auf der Erde, eigene Spielstände.</p>
           <label class="fb-feld pw-feld">Passwort<input type="password" id="pw-eingabe" autocomplete="current-password" required></label>
           <label class="pw-merken"><input type="checkbox" id="pw-merken"> Auf diesem Gerät merken</label>
           <div class="fb-knoepfe"><button type="submit" class="btn" id="pw-ok">▶ Beta starten</button></div>
@@ -253,7 +257,8 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
   const MERK = 'osb_beta_pw';
   const dlg = document.getElementById('pw-dialog'), form = document.getElementById('pw-form'), ein = document.getElementById('pw-eingabe'),
     merk = document.getElementById('pw-merken'), status = document.getElementById('pw-status'), ok = document.getElementById('pw-ok');
-  let daten = null;
+  let daten = null, test = false;
+  const titel = document.getElementById('pw-titel'), hinw = document.getElementById('pw-test');
   const laden = async () => { if (!daten) { const r = await fetch('spiel.bin', { cache: 'no-cache' }); if (!r.ok) throw new Error('fehlt'); daten = new Uint8Array(await r.arrayBuffer()); } return daten; };
   async function entschluesseln(pw) {
     const d = await laden();
@@ -264,7 +269,7 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
     const gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
     return await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   }
-  function starten(html) { document.open(); document.write(html); document.close(); }
+  function starten(html) { if (test) html = html.replace(/<head>/i, '<head><script>window.OS_TESTMODUS = true;<\/script>'); document.open(); document.write(html); document.close(); }
   async function versuchen(pw, still) {
     ok.disabled = true; status.className = 'ok'; status.textContent = '⏳ Beta wird geladen …';
     try { const html = await entschluesseln(pw); if (merk.checked) localStorage.setItem(MERK, pw); starten(html); return true; }
@@ -275,13 +280,15 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
       return false;
     }
   }
-  const oeffnen = () => { status.textContent = ''; status.className = ''; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); ein.focus(); };
-  document.getElementById('beta-start').addEventListener('click', async (e) => {
-    e.preventDefault();
+  const oeffnen = () => { titel.textContent = test ? '🧪 Beta – Testmodus' : '🔒 Beta-Version'; hinw.hidden = !test; ok.textContent = test ? '🧪 Testmodus starten' : '▶ Beta starten'; status.textContent = ''; status.className = ''; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); ein.focus(); };
+  const klick = (t) => async (e) => {
+    e.preventDefault(); test = t;
     let gemerkt = null; try { gemerkt = localStorage.getItem(MERK); } catch (x) { }
     oeffnen();
     if (gemerkt) { merk.checked = true; ein.value = gemerkt; await versuchen(gemerkt, true); }
-  });
+  };
+  document.getElementById('beta-start').addEventListener('click', klick(false));
+  document.getElementById('beta-test').addEventListener('click', klick(true));
   document.getElementById('pw-zu').addEventListener('click', () => dlg.close());
   form.addEventListener('submit', (e) => { e.preventDefault(); if (!ein.value) { status.textContent = 'Bitte Passwort eingeben.'; return; } versuchen(ein.value, false); });
 })();
