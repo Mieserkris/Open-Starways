@@ -836,7 +836,7 @@ body.powdock-on .st-body{padding-bottom:120px}
 body.powdock-on #modal .modal-box{max-height:calc(100vh - 290px);margin-bottom:250px}
 .pick-row .pow-note{color:#ff6a5a;font-size:12px;margin-top:3px}
 
-/* 0.57.29: T.R.U.-Hauptquartier Bastion Null – Schwarz, Weiß, Dunkelrot */
+/* 0.57.29: T.R.U.-Hauptquartier BLACK CITADEL – Schwarz, Weiß, Dunkelrot */
 .station.st-tru{background:#050506}
 .st-tru .st-head{border-bottom:3px solid #8a1020}
 .st-tru .st-title h1{color:#fff;letter-spacing:2px;text-transform:uppercase}
@@ -903,7 +903,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.57.30';
+const GAME_VERSION = '0.57.31';
 // Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
 const GAME_CHANNEL = 'L';
 // Speicher: Live nutzt die Schlüssel „ksa_…“. Die Beta speichert getrennt unter „ksab_…“
@@ -1032,7 +1032,7 @@ const LOCS = {
   aegis:    { sys:'sol', type:'station',look:'military',name:'Flottenbasis Ägis', r:75,  orbit:3950, a0:1.3, per:2.4,  bar:3, barName:'Offiziersmesse', yard:2, desc:'Die Heimatbasis der Föderationsflotte zwischen Mars und Asteroidengürtel. Strenge Kontrollen, viele Patrouillen.' },
   ganymed:  { sys:'sol', type:'station',look:'lab',     name:'Ganymed-Station',   r:60,  orbit:90,   a0:0.5, per:0.02, parent:'m_ganymed', bar:3, barName:'Jupiterblick', yard:2, desc:'Forschungsstation am größten Mond des Sonnensystems. Vor dem Fenster: Jupiter mit seinem Großen Roten Fleck.' },
   titanbasis:{sys:'sol', type:'station',look:'outpost', name:'Titan-Basis Huygens', r:60, orbit:85,  a0:2.2, per:0.02, parent:'m_titan', bar:2, barName:'Methansee', yard:1, desc:'Raffinerie auf dem Saturnmond Titan. Hier wird Treibstoff aus Methanseen gewonnen.' },
-  trunull:  { sys:'sol', type:'station',look:'tru',     name:'Bastion Null',      r:130, orbit:12450, a0:5.3, per:400, bar:4, barName:'Kantine „Letzte Warnung“', yard:0, truHQ:true, desc:'Das Hauptquartier der T.R.U. – abseits der Handelsrouten zwischen Uranus und Neptun. Zutritt nur ohne offene Fahndung. Keine Werft, kein Handel, keine Aufträge.' },
+  trunull:  { sys:'sol', type:'station',look:'tru',     name:'BLACK CITADEL',      r:130, orbit:12450, a0:5.3, per:400, bar:4, barName:'Kantine „Letzte Warnung“', yard:0, truHQ:true, desc:'Das Hauptquartier der T.R.U. – abseits der Handelsrouten zwischen Uranus und Neptun. Zutritt nur ohne offene Fahndung. Keine Werft, kein Handel, keine Aufträge.' },
   pluto:    { sys:'sol', type:'planet', look:'pluto',   name:'Pluto-Außenposten', r:46,  orbit:14800, a0:3.3, per:248, bar:1, barName:'Herzland', yard:1, desc:'Zwergplanet im Kuipergürtel mit dem herzförmigen Sputnik Planitia. Der letzte Halt vor dem Sprungtor.' },
   // Kepler
   verdania: { sys:'kepler', type:'planet', look:'jungle', name:'Verdania',          r:220, orbit:1700, a0:1.2, bar:3, barName:'Zum Grünen Kolben',    yard:1, desc:'Dschungel- und Farmwelt. Hier wächst das Essen der halben Galaxis.' },
@@ -2142,12 +2142,15 @@ function logoWithSub(w = 760) {
 // Beta-/Testmodus-Hinweise nur zwischen „// <BETA>“ und „// </BETA>“ – der Live-Build entfernt sie (build.js).
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.57.31', t: 'BLACK CITADEL', g: [
+    ['Verbessert', ['Das T.R.U.-Hauptquartier heißt jetzt BLACK CITADEL – überall im Spiel, auch im Funk und beim Vorlesen.', 'Das Kopfbild in den Menüs der BLACK CITADEL ist bei jeder Fenstergröße vollständig zu sehen.']],
+  ] },
   { v: '0.57.30', t: 'Notsprung per Leertaste, Credits im Funk', g: [
     ['Verbessert', ['Am Sprungtor startet die Leertaste jetzt auch den Notsprung, wenn Feinde in der Nähe sind – genau wie J.', 'Während der Notsprung lädt, schießt die Leertaste wieder. So kannst du dich verteidigen, ohne den Sprung abzubrechen. Abbrechen geht nur mit J.', 'In Funksprüchen und Breaking News steht jetzt „Credits“ statt „Cr“ – auch beim Vorlesen.']],
   ] },
-  { v: '0.57.29', t: 'Bastion Null – das T.R.U.-Hauptquartier', g: [
-    ['Neue Inhalte', ['Neue Station im Sol-System: Bastion Null, das Hauptquartier der T.R.U. Weit draußen zwischen Uranus und Neptun, groß, in Schwarz, Weiß und Dunkelrot und mit dem Schriftzug T.R.U.', 'Landen darf nur, wer in keinem System gesucht wird. Sonst weist dich die Hangarkontrolle per T.R.U.-Funk ab und nennt die Systeme, in denen du gesucht wirst.', 'Eigene Landung mit Begleitjägern, rotem Scan-Ring und Leitstrahl bis ins Hangartor. Eigener Katapultstart.', 'Rundgang mit fünf Bereichen im T.R.U.-Design: Kommandozentrale, Codex-Halle, Ehrenhalle, Hangar und Kantine „Letzte Warnung“. Wer alles besucht, bekommt 150 EP.', 'Neues Anleitungs-Kapitel „Bastion Null“.']],
-    ['Verbessert', ['Der Landefunk von Bastion Null erscheint im T.R.U.-Design. Weiter geht es erst, wenn er ganz zu lesen und zu Ende gesprochen ist.', 'Die Fahndung sinkt pro Sprung nur noch in Systemen, die mindestens 3 Sprünge entfernt sind.', 'Die T.R.U. kommt später: ★★★★ ab Fahndung 150, ★★★★★ T.R.U. ab 300, ☠ Staatsfeind ab 500.', 'Keine Fahndung mehr für den Abschuss von Piraten und von Feinden der Polizei.', 'Notwehr: Schießt ein Schiff zuerst auf dich, bringt deine Gegenwehr keine Fahndung – auch gegen seine Begleiter. Gegen Polizei und T.R.U. gilt das nicht.']],
+  { v: '0.57.29', t: 'BLACK CITADEL – das T.R.U.-Hauptquartier', g: [
+    ['Neue Inhalte', ['Neue Station im Sol-System: BLACK CITADEL, das Hauptquartier der T.R.U. Weit draußen zwischen Uranus und Neptun, groß, in Schwarz, Weiß und Dunkelrot und mit dem Schriftzug T.R.U.', 'Landen darf nur, wer in keinem System gesucht wird. Sonst weist dich die Hangarkontrolle per T.R.U.-Funk ab und nennt die Systeme, in denen du gesucht wirst.', 'Eigene Landung mit Begleitjägern, rotem Scan-Ring und Leitstrahl bis ins Hangartor. Eigener Katapultstart.', 'Rundgang mit fünf Bereichen im T.R.U.-Design: Kommandozentrale, Codex-Halle, Ehrenhalle, Hangar und Kantine „Letzte Warnung“. Wer alles besucht, bekommt 150 EP.', 'Neues Anleitungs-Kapitel „BLACK CITADEL“.']],
+    ['Verbessert', ['Der Landefunk der BLACK CITADEL erscheint im T.R.U.-Design. Weiter geht es erst, wenn er ganz zu lesen und zu Ende gesprochen ist.', 'Die Fahndung sinkt pro Sprung nur noch in Systemen, die mindestens 3 Sprünge entfernt sind.', 'Die T.R.U. kommt später: ★★★★ ab Fahndung 150, ★★★★★ T.R.U. ab 300, ☠ Staatsfeind ab 500.', 'Keine Fahndung mehr für den Abschuss von Piraten und von Feinden der Polizei.', 'Notwehr: Schießt ein Schiff zuerst auf dich, bringt deine Gegenwehr keine Fahndung – auch gegen seine Begleiter. Gegen Polizei und T.R.U. gilt das nicht.']],
     ['Fehler behoben', ['Durch Hin- und Herspringen ließ sich die Fahndung senken. Das geht nicht mehr – auch der Notsprung senkt sie nicht mehr.']],
   ] },
   { v: '0.57.28', t: 'Große Spielanleitung', g: [
@@ -4207,7 +4210,7 @@ const Anim3D = (() => {
         const pl = new THREE.Mesh(new THREE.BoxGeometry(30, 2, 26), std(shade(metalC, 0.15), { metalness: 0.8 })); pl.position.set(45, 6, 0); arm.add(pl); }
       spin.add(new THREE.Mesh(new THREE.TorusGeometry(44, 2.2, 6, 6), d));
       for (let i = 0; i < 12; i++) { const l = glowSprite('#ffffff', 3, 0.7); const a = i / 12 * TAU; l.position.set(Math.cos(a) * 44, Math.sin(a) * 44, 0); spin.add(l); }
-    } else if (look === 'tru') { // 0.57.29: T.R.U.-Hauptquartier Bastion Null – Schwarz, Weiß, Dunkelrot, Schriftzug
+    } else if (look === 'tru') { // 0.57.29: T.R.U.-Hauptquartier BLACK CITADEL – Schwarz, Weiß, Dunkelrot, Schriftzug
       const white = std('#e2e4e8', { metalness: 0.5, roughness: 0.35 }), red = std('#7a0c18', { metalness: 0.6, roughness: 0.4, emissive: col('#3a0008'), emissiveIntensity: 0.7 });
       const core = addTo(g, new THREE.Mesh(new THREE.CylinderGeometry(58, 62, 40, 8), m)); core.rotation.x = Math.PI / 2; core.rotation.y = Math.PI / 8;
       const band = addTo(g, new THREE.Mesh(new THREE.CylinderGeometry(63, 63, 7, 8), red)); band.rotation.x = Math.PI / 2; band.rotation.y = Math.PI / 8;
@@ -4229,7 +4232,7 @@ const Anim3D = (() => {
         for (let k = 0; k < 5; k++) { const l = glowSprite(k % 2 ? '#ffffff' : '#ff2a3a', 3.5, 0.8); l.position.set(70 + k * 18, 0, 11); arm.add(l); } }
       // Schriftzug auf der Front (über dem Hangar) und auf der Rückseite
       const dec = canvasTex(1024, 256, (x, w, h) => { x.fillStyle = '#0b0b0e'; x.fillRect(0, 0, w, h); x.strokeStyle = '#e6e8ec'; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10); x.fillStyle = '#8a1020'; x.fillRect(0, h - 52, w, 22);
-        x.fillStyle = '#ffffff'; x.font = '900 150px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('T.R.U.', w / 2, h * 0.42); x.font = '700 26px sans-serif'; x.fillStyle = '#d0d0d8'; x.fillText('TACTICAL RESPONSE UNIT · BASTION NULL', w / 2, h - 18); });
+        x.fillStyle = '#ffffff'; x.font = '900 150px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('T.R.U.', w / 2, h * 0.42); x.font = '700 26px sans-serif'; x.fillStyle = '#d0d0d8'; x.fillText('TACTICAL RESPONSE UNIT · BLACK CITADEL', w / 2, h - 18); });
       const decM = new THREE.MeshBasicMaterial({ map: dec, side: THREE.DoubleSide }); const front = new THREE.Mesh(new THREE.PlaneGeometry(80, 20), decM); front.position.set(0, 32, 20.6); g.add(front);
       const backD = new THREE.Mesh(new THREE.PlaneGeometry(80, 20), decM); backD.position.set(0, 32, -20.6); backD.rotation.y = Math.PI; g.add(backD);
       const side1 = new THREE.Mesh(new THREE.PlaneGeometry(36, 9), decM); side1.position.set(0, 72, 7.2); g.add(side1);
@@ -5175,7 +5178,7 @@ const Anim3D = (() => {
     };
     return seq;
   }
-  // 0.57.29: Bastion Null – eigener Leitstrahl-Anflug und Katapultstart
+  // 0.57.29: BLACK CITADEL – eigener Leitstrahl-Anflug und Katapultstart
   function seqTruHQ(opts, takeoff) {
     const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 9000);
     const scene = baseScene('#000'); scene.add(starfield(3000, 2400));
@@ -5238,7 +5241,7 @@ const Anim3D = (() => {
           { const on = arm ? 0 : clamp((tt - 3.3) * 2, 0, 1); const far = clamp((tt - 5.5) / 2, 0, 1); trail.position.copy(p).add(V(0, 0, -LS * 0.6)); trail.material.opacity = on * 0.85; trail.scale.set(LS * (2 + far * 5), LS * (2 + far * 5), 1); trail2.position.copy(trail.position); trail2.material.opacity = on * 0.9; trail2.scale.setScalar(LS * (0.8 + far * 2)); }
           { const back = V(0, 0, -1); exh.emit(p.clone().addScaledVector(back, LS * 0.5), back.multiplyScalar(LS * (arm ? 1 : 8)), arm ? 1 : 4, LS * (arm ? 0.3 : 0.5), 0.5, LS * 0.06, Math.random() < 0.3 ? '#ffffff' : '#ff8a9a'); }
           esc.forEach(({ e, sx }, i) => { const u = Math.max(0, tt - 3.6); e.root.visible = u > 0; const q = p.clone().add(V(sx * lerp(70, 18, clamp(u / 2, 0, 1)), 8 + Math.sin(t * 2 + i), lerp(-120, -10, clamp(u / 2, 0, 1)))); e.root.position.copy(q); e.root.rotation.set(0, Math.PI, 0); e.eng.forEach(sp => sp.material.opacity = 0.7 + Math.random() * 0.3); });
-          // Kamera: 1 seitlich am Katapult, 2 Verfolger, 3 Rückblick auf Bastion Null mit Schriftzug
+          // Kamera: 1 seitlich am Katapult, 2 Verfolger, 3 Rückblick auf die BLACK CITADEL mit Schriftzug
           if (tt < 3.6) { cam = V(26, 6, hz + 60); look = p.clone().add(V(0, 0, 10)); camera.fov = 56; }
           else if (tt < 6.2) { cam = p.clone().add(V(-LS * 1.6, LS * 0.7, -LS * 3.2)); look = p.clone().add(V(0, 0, 40)); camera.fov = 62; }
           else { const u = (tt - 6.2) / 3.2; cam = V(lerp(70, 40, u), lerp(34, 28, u), 980); look = V(0, 26, 0); camera.fov = lerp(30, 24, u); }
@@ -6439,7 +6442,7 @@ function nearestInteract() {
 async function tryLand(id) {
   const L = LOCS[id]; const sec = sysSec(G.sys);
   if (Math.hypot(G.vel.x, G.vel.y) > 260) { msg('Zu schnell zum Landen! Abbremsen (S).', '#ffb04a'); return; }
-  if (L.truHQ) return tryLandTru(id); // 0.57.29: eigenes Verfahren für Bastion Null
+  if (L.truHQ) return tryLandTru(id); // 0.57.29: eigenes Verfahren für BLACK CITADEL
   const lawless = L.look === 'pirate' || L.sys === 'tortuga';
   const temp = (G.tempLand && G.tempLand[id] === G.day) || G.missions.some(m => m.to === id); const denied = G.towerDeny && G.towerDeny[id] === G.day && !G.missions.some(m => m.to === id);
   if (!lawless && G.wanted >= 50 && sec >= 2 && !temp) { if (denied) { msg(`🛑 ${L.name} hat dir heute die Landung verweigert. Versuch es nach dem nächsten Sprung erneut.`, '#ff5a5a'); return; } if (!(await UI.towerRefuse(L, id, 'wanted'))) return; }
@@ -9341,6 +9344,7 @@ function ttsText(s) {
   let t = String(s || '').replace(/<[^>]+>/g, ' ');
   t = t.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;|&#39;/g, '"');
   t = t.replace(/\bT\.\s?R\.\s?U\.?/g, 'T-R-U').replace(/\bTRU\b/g, 'T-R-U').replace(/\bG-Net\b/gi, 'Dschie-Nett').replace(/\bG-NET\b/g, 'Dschie-Nett');
+  t = t.replace(/\bBLACK[\s-]CITADEL\b/gi, 'Bläck Sittadell'); // 0.57.31: englische Aussprache
   t = crWords(t).replace(/(\d)\s?%/g, '$1 Prozent').replace(/(\d)\s?m\/s\b/g, '$1 Meter pro Sekunde').replace(/(\d)\s?km\b/g, '$1 Kilometer').replace(/(\d)\s?t\b/g, '$1 Tonnen').replace(/(\d)\s?m\b/g, '$1 Meter');
   t = t.replace(/\bz\.\s?B\./g, 'zum Beispiel').replace(/\bu\.\s?a\./g, 'unter anderem').replace(/\bca\./g, 'circa').replace(/\bNr\./g, 'Nummer').replace(/\bbzw\./g, 'beziehungsweise').replace(/\bd\.\s?h\./g, 'das heißt').replace(/\busw\./g, 'und so weiter').replace(/\bggf\./g, 'gegebenenfalls').replace(/\binkl\./g, 'inklusive');
   t = t.replace(/[−–](?=\s?\d)/g, 'minus ').replace(/\+(?=\s?\d)/g, 'plus ').replace(/×/g, ' mal ').replace(/→/g, ', ').replace(/[–—]/g, ', ');
@@ -9768,7 +9772,7 @@ function drawEJump() {
   ctx.font = '11px sans-serif'; ctx.fillStyle = '#ffe2c0'; ctx.fillText(`${Math.round(p * 100)} %  ·  [${kn1('jump')}] abbrechen`, x + w / 2, y + 11); ctx.textAlign = 'left';
 }
 
-// ===================== 0.57.29: T.R.U.-HAUPTQUARTIER „BASTION NULL“ (Sol) =====================
+// ===================== 0.57.29: T.R.U.-HAUPTQUARTIER „BLACK CITADEL“ (Sol) =====================
 // Eigene Station: keine Werft, keine Aufträge, kein Handel. Landen nur ohne Fahndung (in keinem System).
 const TRU_HQ_ID = 'trunull';
 function isTruHQ(id) { return !!(id && LOCS[id] && LOCS[id].truHQ); }
@@ -9815,7 +9819,7 @@ function drawTruHQ2D(ctx, r, t) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `900 ${r * 0.22}px sans-serif`; ctx.fillStyle = WH; ctx.fillText('T.R.U.', 0, -r * 0.03);
   ctx.fillStyle = RD; ctx.fillRect(-r * 0.24, r * 0.1, r * 0.48, r * 0.035);
-  if (!small) { ctx.font = `700 ${r * 0.06}px sans-serif`; ctx.fillStyle = '#c8c8d0'; ctx.fillText('BASTION NULL', 0, r * 0.19); }
+  if (!small) { ctx.font = `700 ${r * 0.06}px sans-serif`; ctx.fillStyle = '#c8c8d0'; ctx.fillText('BLACK CITADEL', 0, r * 0.19); }
   ctx.textBaseline = 'alphabetic';
   // Signalfeuer
   const pulse = 0.5 + 0.5 * Math.sin(t * 2.2); if (!small) { const g = ctx.createRadialGradient(0, -r * 0.82, 0, 0, -r * 0.82, r * 0.25); g.addColorStop(0, `rgba(255,40,60,${0.5 * pulse})`); g.addColorStop(1, 'rgba(255,40,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -r * 0.82, r * 0.25, 0, TAU); ctx.fill(); }
@@ -9823,7 +9827,9 @@ function drawTruHQ2D(ctx, r, t) {
   if (!small && typeof drawTRUShape === 'function' && typeof TRU !== 'undefined') TRU_HQ_ESC.forEach((c, i) => { const a = t * 0.12 + i * TAU / TRU_HQ_ESC.length, d = r * 1.75; try { drawTRUShape(ctx, c, Math.cos(a) * d, Math.sin(a) * d, a + Math.PI / 2, { sc: 0.55, thrust: 0.5 }); } catch (e) { } });
 }
 // ---------- Kopfbild im Stationsmenü ----------
-function drawTruBackdrop(ctx, W, H) {
+// 0.57.31: Kopfbild passt sich der Höhe an – nichts wird oben oder unten abgeschnitten
+function drawTruBackdrop(ctx, W, H) { const k = H / 200; ctx.save(); ctx.scale(k, k); drawTruBackdropRaw(ctx, W / k, 200); ctx.restore(); }
+function drawTruBackdropRaw(ctx, W, H) {
   ctx.fillStyle = '#060608'; ctx.fillRect(0, 0, W, H);
   // Panoramafenster mit Neptun
   const wx = W * 0.68, ww = W * 0.29; ctx.fillStyle = '#02030a'; ctx.fillRect(wx, 14, ww, H - 46);
@@ -9856,7 +9862,7 @@ const TRU_HQ_FACTS = [
   ['🏗', 'Erbaut', 'vor 38 Jahren in den Helion-Werften'], ['📍', 'Lage', 'äußeres Sonnensystem, zwischen Uranus und Neptun'], ['🎖', 'Kommando', 'Generalinspekteurin Marit Holloway'],
 ];
 const TRU_CODEX = [
-  { n: 'Das Gesetz zuerst.', d: 'Wir jagen nur, wer gesucht wird – nie aus Rache.', x: 'Die T.R.U. wird nur tätig, wenn eine Fahndung besteht. Persönliche Rechnungen, Gerüchte oder Befehle ohne Fahndung sind kein Auftrag. Darum darfst du Bastion Null nur betreten, wenn gegen dich nichts vorliegt.', f: 'Ein Kommandant, der einen alten Rivalen ohne Fahndung verfolgen ließ, wurde noch am selben Tag seines Postens enthoben.' },
+  { n: 'Das Gesetz zuerst.', d: 'Wir jagen nur, wer gesucht wird – nie aus Rache.', x: 'Die T.R.U. wird nur tätig, wenn eine Fahndung besteht. Persönliche Rechnungen, Gerüchte oder Befehle ohne Fahndung sind kein Auftrag. Darum darfst du die BLACK CITADEL nur betreten, wenn gegen dich nichts vorliegt.', f: 'Ein Kommandant, der einen alten Rivalen ohne Fahndung verfolgen ließ, wurde noch am selben Tag seines Postens enthoben.' },
   { n: 'Erst die Warnung.', d: 'Jede Welle wird angekündigt. Wer sich ergibt, wird verhaftet, nicht vernichtet.', x: 'Bevor eine Welle angreift, meldet sich die Leitstelle über Funk. Wer abschaltet und sich ergibt, wird festgenommen. Die Waffen sprechen erst, wenn das Ziel weiterkämpft oder flieht.', f: 'Bei der Blockade von Aurum ergaben sich 31 von 34 Schiffen nach der ersten Warnung.' },
   { n: 'Keine Unbeteiligten.', d: 'Händler, Siedler und Rettungsschiffe werden geschützt.', x: 'Ein Einsatz endet sofort, wenn Unbeteiligte in Gefahr geraten. Feuerlinien werden so gelegt, dass kein Frachter getroffen wird. Lieber entkommt ein Ziel, als dass ein Siedler stirbt.', f: 'Der Enforcer „Kilo-4“ brach eine Verfolgung ab, um einen brennenden Passagierliner zu bergen. 212 Menschen überlebten.' },
   { n: 'Niemand bleibt zurück.', d: 'Ein verlorenes Schiff wird ersetzt, ein verlorener Kamerad geborgen.', x: 'Jede Besatzung wird geborgen – lebend oder tot. Dafür fliegen eigene Bergungsteams, auch tief in gefährliche Gebiete. Ein zerstörtes Schiff ist nach wenigen Tagen ersetzt.', f: 'Die Bergung der „Sierra-9“ dauerte 19 Tage. Alle sechs Besatzungsmitglieder kehrten heim.' },
@@ -9870,13 +9876,13 @@ const TRU_HISTORY = [
   ['vor 41 Jahren', '📜', 'Der „Erlass von Sol“', 'Kanzler Ruben Achterberg gründet eine Einheit, die überall schnell und hart eingreifen kann: die Tactical Response Unit. Oberst Marit Holloway wird erste Kommandantin und schreibt den Codex.'],
   ['vor 40 Jahren', '⚔', 'Der erste Einsatz', 'Drei Schiffe der T.R.U. befreien einen entführten Erzfrachter bei Helion – ohne einen einzigen Toten.'],
   ['vor 39 Jahren', '🤝', 'Das „Abkommen von Aurum“', 'Föderation, Händlergilde, Helion-Konzern und Sternenorden erlauben der T.R.U., in all ihren Systemen mit Gesetz zu jagen.'],
-  ['vor 38 Jahren', '🏰', 'Bastion Null', 'Die Helion-Werften stellen das Hauptquartier fertig. Seitdem wacht es abseits der Handelsrouten im äußeren Sonnensystem.'],
+  ['vor 38 Jahren', '🏰', 'BLACK CITADEL', 'Die Helion-Werften stellen das Hauptquartier fertig. Seitdem wacht es abseits der Handelsrouten im äußeren Sonnensystem.'],
   ['vor 31 Jahren', '🛡', 'Der Sentinel', 'Mit Technik des Sternenordens entsteht das erste Schildschiff. Ab jetzt schützt sich ein ganzer Verband gegenseitig.'],
   ['vor 22 Jahren', '🐋', 'Die Großkampfschiffe', 'Der erste Leviathan läuft vom Stapel. Für Staatsfeinde gibt es nun schwere Großkampfschiffe.'],
-  ['vor 12 Jahren', '🌑', 'Die Nacht von Vela', 'Ein Piratenkartell versucht, Bastion Null mit Störsendern zu blenden. Staffel Zulu schlägt den Angriff in einer Nacht zurück.'],
+  ['vor 12 Jahren', '🌑', 'Die Nacht von Vela', 'Ein Piratenkartell versucht, die BLACK CITADEL mit Störsendern zu blenden. Staffel Zulu schlägt den Angriff in einer Nacht zurück.'],
   ['heute', '⭐', 'Die T.R.U. heute', 'Zehn Staffeln, Leitstellen in jedem System mit Gesetz und noch immer Marit Holloway an der Spitze – heute als Generalinspekteurin.'],
 ];
-const TRU_SQUADS = [['Alpha', 'Abfangjäger, schnellste Staffel'], ['Bravo', 'Schwere Jäger'], ['Delta', 'Schildschiffe'], ['Echo', 'Aufklärung und Störfeld'], ['Kilo', 'Bergung und Rettung'], ['Lima', 'Begleitschutz'], ['Sierra', 'Raketenverbände'], ['Tango', 'Ausbildung'], ['Viktor', 'Großkampfschiffe'], ['Zulu', 'Schutz von Bastion Null']];
+const TRU_SQUADS = [['Alpha', 'Abfangjäger, schnellste Staffel'], ['Bravo', 'Schwere Jäger'], ['Delta', 'Schildschiffe'], ['Echo', 'Aufklärung und Störfeld'], ['Kilo', 'Bergung und Rettung'], ['Lima', 'Begleitschutz'], ['Sierra', 'Raketenverbände'], ['Tango', 'Ausbildung'], ['Viktor', 'Großkampfschiffe'], ['Zulu', 'Schutz von BLACK CITADEL']];
 const TRU_OATH = 'Ich schwöre, das Gesetz zu schützen und nicht mich selbst. Ich warne, bevor ich schieße. Ich schütze, wer sich nicht schützen kann. Ich lasse niemanden zurück. Ich kämpfe im Verband und schweige im Einsatz. Und wo das Gesetz endet, endet auch mein Auftrag.';
 const TRU_STAFF = [
   { id: 'pilot', ico: '✈', role: 'Interceptor-Pilotin, Staffel Alpha', g: 'w', lines: ['Die meisten unterschätzen, wie schnell ein Interceptor wendet. Wir greifen von der Seite und von hinten an – nie von vorn.', 'Mein bester Rat, falls du je auf der falschen Seite stehst: Halt dich von Sprungtoren fern, wenn du nichts zu verbergen hast. Wer dort zu lange herumlungert, fällt auf.', 'Wir hassen niemanden, den wir jagen. Wir machen unsere Arbeit. Der Codex ist da sehr klar.'] },
@@ -9893,7 +9899,7 @@ const TRU_STORIES = [
   'Vor ein paar Jahren hat ein Schmuggler versucht, sich als Rettungsschiff zu tarnen. Lief gut – bis er auf unseren Notruf geantwortet hat.',
   'Staffel Kilo hat einmal einen Piraten aus seinem brennenden Schiff gerettet, den sie eine Stunde vorher abgeschossen hatte. Niemand bleibt zurück. Auch die nicht.',
   'Die Generalinspekteurin trinkt jeden Morgen hier ihren Kaffee. Immer schwarz. Immer an Tisch 1. Den Tisch setzt sich sonst niemand hin.',
-  'Der lauteste Alarm, den Bastion Null je hatte? Ein Wartungsdroide, der im Hangar 2 eine Kiste Feuerwerk für das Gründungsfest gefunden hat.',
+  'Der lauteste Alarm, den die BLACK CITADEL je hatte? Ein Wartungsdroide, der im Hangar 2 eine Kiste Feuerwerk für das Gründungsfest gefunden hat.',
   'In Tortuga gibt es eine Bar, die „Zur letzten Warnung“ heißt. Das ist ein Gruß an uns. Wir nehmen es als Kompliment.',
 ];
 const TRU_TOUR = [['tru_cmd', '🎯', 'Kommandozentrale'], ['tru_codex', '📜', 'Codex-Halle'], ['tru_hist', '🏛', 'Ehrenhalle'], ['tru_hangar', '🚀', 'Hangar'], ['bar', '☕', 'Kantine']];
@@ -9904,28 +9910,28 @@ const TRU_TABS = [
 function truComm(name, seed, g) { return { person: rolePerson('police', seeded('truhq-' + seed), g ? { gender: g } : {}), kind: 'tru', name }; }
 function truTourMark(k) {
   if (!TRU_TOUR.some(x => x[0] === k)) return; G.flags = G.flags || {}; const T = G.flags.truTour = G.flags.truTour || {}; if (T[k]) return; T[k] = G.day;
-  if (TRU_TOUR.every(x => T[x[0]]) && !G.flags.truTourDone) { G.flags.truTourDone = G.day; addXP(150, 'Rundgang durch Bastion Null'); if (typeof logEvent === 'function') logEvent('Rundgang durch das T.R.U.-Hauptquartier Bastion Null abgeschlossen'); msg('🎖 Rundgang abgeschlossen! Du hast alle Bereiche von Bastion Null besucht.', '#ffd27a'); }
+  if (TRU_TOUR.every(x => T[x[0]]) && !G.flags.truTourDone) { G.flags.truTourDone = G.day; addXP(150, 'Rundgang durch die BLACK CITADEL'); if (typeof logEvent === 'function') logEvent('Rundgang durch das T.R.U.-Hauptquartier BLACK CITADEL abgeschlossen'); msg('🎖 Rundgang abgeschlossen! Du hast alle Bereiche der BLACK CITADEL besucht.', '#ffd27a'); }
 }
 
 // ---------- Landefunk: Erlaubnis oder Abweisung, im T.R.U.-Design und immer bis zum Ende ----------
 // H: Hilfsfunktionen aus der Oberfläche (modal, closeModal). Gibt ein Promise<boolean> zurück.
 function truTower(L, padN, H) {
   return new Promise(res => {
-    const C = truComm('🛡 Hangarkontrolle · Bastion Null', 'tower');
+    const C = truComm('🛡 Hangarkontrolle · BLACK CITADEL', 'tower');
     const call = `${G.pilot.name} (${SHIPS[G.ship.type].name})`; const pm = mode; mode = 'dialog';
     const list = truWantedList();
     if (list.length) {
       sfx('alarm');
       const rows = list.slice(0, 5).map(x => `<li><b>${esc(SYSTEMS[x.sys].name)}</b>: ${WANTED_LV[x.lv].s} ${esc(WANTED_LV[x.lv].n)} (Fahndung ${Math.round(x.w)})</li>`).join('');
-      H.modal({ comm: C, text: `<p>„Hier Bastion Null, Hangarkontrolle. Kennung <b>${esc(call)}</b> geprüft. Gegen Sie liegt eine offene Fahndung vor. Zutritt verweigert. Drehen Sie ab und halten Sie Abstand.“</p>
+      H.modal({ comm: C, text: `<p>„Hier BLACK CITADEL, Hangarkontrolle. Kennung <b>${esc(call)}</b> geprüft. Gegen Sie liegt eine offene Fahndung vor. Zutritt verweigert. Drehen Sie ab und halten Sie Abstand.“</p>
         <p class="red">✖ <b>Landung verweigert</b> – gesucht in ${list.length === 1 ? '1 System' : list.length + ' Systemen'}:</p><ul>${rows}</ul>
-        <p class="muted"><small>💡 Bastion Null nimmt nur Besucher ohne Fahndung auf – in <b>keinem</b> System. Fahndung senkst du in der Behörde einer Station (Strafe, Kaution, Ausrede), durch Untertauchen oder mit der Zeit: Jeder Sprung senkt sie überall um 2.</small></p>`,
-        choices: [{ t: '↩ Verstanden – abdrehen', cls: 'danger', fx: () => { H.closeModal(); mode = pm; msg('🛑 Bastion Null: Landung verweigert – du wirst gesucht.', '#ff5a5a'); res(false); } }] });
+        <p class="muted"><small>💡 BLACK CITADEL nimmt nur Besucher ohne Fahndung auf – in <b>keinem</b> System. Fahndung senkst du in der Behörde einer Station (Strafe, Kaution, Ausrede), durch Untertauchen oder mit der Zeit: Jeder Sprung senkt sie überall um 2.</small></p>`,
+        choices: [{ t: '↩ Verstanden – abdrehen', cls: 'danger', fx: () => { H.closeModal(); mode = pm; msg('🛑 BLACK CITADEL: Landung verweigert – du wirst gesucht.', '#ff5a5a'); res(false); } }] });
       return;
     }
     sfx('click');
-    const text = `<p>„Hier Bastion Null, Hangarkontrolle der T.R.U. Kennung <b>${esc(call)}</b> geprüft. Keine offene Fahndung.“</p>
-      <p>✅ <b>Landegenehmigung erteilt.</b> „Leitstrahl auf <b class="green">Hangar Null-${padN}</b>. Halten Sie Kurs und Geschwindigkeit. Waffen bleiben gesichert. Jede Abweichung gilt als Bedrohung. Willkommen auf Bastion Null.“</p>`;
+    const text = `<p>„Hier BLACK CITADEL, Hangarkontrolle der T.R.U. Kennung <b>${esc(call)}</b> geprüft. Keine offene Fahndung.“</p>
+      <p>✅ <b>Landegenehmigung erteilt.</b> „Leitstrahl auf <b class="green">Hangar Null-${padN}</b>. Halten Sie Kurs und Geschwindigkeit. Waffen bleiben gesichert. Jede Abweichung gilt als Bedrohung. Willkommen auf der BLACK CITADEL.“</p>`;
     let ok = false; const go = () => { if (ok || !ready) return; ok = true; window.removeEventListener('keydown', key, true); clearInterval(iv); H.closeModal(); mode = pm; res(true); };
     const key = e => { if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); go(); } };
     window.addEventListener('keydown', key, true);
@@ -9947,7 +9953,7 @@ function truArrival(body) {
   const ov = document.createElement('div'); ov.className = 'tab-intro tru-arrive'; ov.style.top = body.scrollTop + 'px'; ov.style.height = Math.max(300, body.clientHeight) + 'px';
   const L = 'T.R.U.'.split('').map((c, i) => `<span style="animation-delay:${0.5 + i * 0.09}s">${c}</span>`).join('');
   ov.innerHTML = `<div class="tra-scan"></div><div class="tra-hud"><div>▸ KENNUNG GEPRÜFT</div><div>▸ FAHNDUNGSREGISTER … SAUBER</div><div>▸ WAFFEN GESICHERT</div></div>
-    <div class="tra-c"><div class="tra-big">${L}</div><div class="tra-line"></div><div class="tra-sub">BASTION NULL · HAUPTQUARTIER</div><div class="tra-ok">ZUTRITT GEWÄHRT</div></div>`;
+    <div class="tra-c"><div class="tra-big">${L}</div><div class="tra-line"></div><div class="tra-sub">BLACK CITADEL · HAUPTQUARTIER</div><div class="tra-ok">ZUTRITT GEWÄHRT</div></div>`;
   body.appendChild(ov); sfx('alarm', { vol: 0.25 });
   const close = () => { if (!ov.isConnected || ov.classList.contains('out')) return; ov.classList.add('out'); setTimeout(() => ov.remove(), 450); };
   ov.addEventListener('click', close); setTimeout(close, 2900);
@@ -9955,7 +9961,7 @@ function truArrival(body) {
 function truTabIntro(k, body) {
   const T = TRU_TABS.find(x => x[0] === k); if (!T || k === 'overview') return false;
   const ov = document.createElement('div'); ov.className = 'tab-intro tru-ti'; ov.style.top = body.scrollTop + 'px'; ov.style.height = Math.max(260, body.clientHeight) + 'px';
-  ov.innerHTML = `<div class="tra-scan"></div><div class="tra-c"><div class="tra-ico">${T[1]}</div><div class="tra-mid">${esc(T[2].toUpperCase())}</div><div class="tra-line"></div><div class="tra-sub">BASTION NULL · ${esc(T[3])}</div></div>`;
+  ov.innerHTML = `<div class="tra-scan"></div><div class="tra-c"><div class="tra-ico">${T[1]}</div><div class="tra-mid">${esc(T[2].toUpperCase())}</div><div class="tra-line"></div><div class="tra-sub">BLACK CITADEL · ${esc(T[3])}</div></div>`;
   body.appendChild(ov); sfx('click', { vol: 0.35 });
   const close = () => { if (!ov.isConnected || ov.classList.contains('out')) return; ov.classList.add('out'); setTimeout(() => ov.remove(), 450); };
   ov.addEventListener('click', close); setTimeout(close, 1150); return true;
@@ -9972,7 +9978,7 @@ function truRender(k, body, L, H) {
   if (k === 'overview') {
     const notes = JSON.parse((document.getElementById('station') || { dataset: {} }).dataset.notes || '[]');
     if (notes.length) { const n = section(body); n.classList.add('notes'); notes.forEach(t => n.appendChild(el('p', 'note', t))); }
-    G.flags = G.flags || {}; const s = section(body, '🛡 Willkommen auf Bastion Null');
+    G.flags = G.flags || {}; const s = section(body, '🛡 Willkommen auf der BLACK CITADEL');
     s.appendChild(el('p', '', 'Das Hauptquartier der <b>Tactical Response Unit</b>. Von hier aus führt die T.R.U. ihre zehn Staffeln und die Leitstellen in allen Systemen mit Gesetz. Besucher dürfen fast überall hin – nur nicht in die Einsatzbesprechungen.'));
     s.appendChild(el('p', 'muted', 'Hier gibt es <b>keine Werft, keinen Handel und keine Aufträge</b>. Getankt wird wie überall kostenlos bei der Landung. Speichern kannst du im Menü.'));
     const badge = el('div', 'tru-badge', `<div class="tb-l"><b>BESUCHERAUSWEIS</b><span>Nr. ${String(hashStr(G.pilot.name) % 90000 + 10000)}</span></div><div class="tb-r"><b>${esc(G.pilot.name)}</b><span>Stufe ${G.pilot.level} · ${esc(SHIPS[G.ship.type].name)}</span><span class="green">✔ Keine offene Fahndung</span><span>Besuch Nr. ${G.flags.truVisits || 1}</span></div>`);
@@ -9991,9 +9997,9 @@ function truRender(k, body, L, H) {
   if (k === 'tru_cmd') {
     const s = section(body, '🎯 Kommandozentrale'); s.appendChild(el('p', 'muted', 'Von hier aus plant die T.R.U. ihre Einsätze. Die große Lagekarte zeigt, wo die Einheit jagen darf.'));
     const cv = el('canvas', 'tru-map'); cv.width = 1000; cv.height = 360; s.appendChild(cv); truDrawMap(cv);
-    s.appendChild(el('p', 'muted', '<small>⚪ Mandat (System mit Gesetz) · <span class="red">✖</span> kein Mandat (☠ Anarchie) · 🔴 Bastion Null</small>'));
+    s.appendChild(el('p', 'muted', '<small>⚪ Mandat (System mit Gesetz) · <span class="red">✖</span> kein Mandat (☠ Anarchie) · 🔴 BLACK CITADEL</small>'));
     const q = section(body, '🛡 Staffeln heute'); const r = seeded('trusq' + G.day); const law = Object.keys(SYSTEMS).filter(x => !isAnarchy(x));
-    const tb = el('div', 'tru-squads'); TRU_SQUADS.forEach(([n, d], i) => { const st = n === 'Zulu' ? 'Wache' : n === 'Tango' ? 'Ausbildung' : r() < 0.45 ? 'Im Einsatz' : r() < 0.6 ? 'Bereit' : 'Wartung'; const where = st === 'Im Einsatz' ? SYSTEMS[law[Math.floor(r() * law.length)]].name : 'Bastion Null';
+    const tb = el('div', 'tru-squads'); TRU_SQUADS.forEach(([n, d], i) => { const st = n === 'Zulu' ? 'Wache' : n === 'Tango' ? 'Ausbildung' : r() < 0.45 ? 'Im Einsatz' : r() < 0.6 ? 'Bereit' : 'Wartung'; const where = st === 'Im Einsatz' ? SYSTEMS[law[Math.floor(r() * law.length)]].name : 'BLACK CITADEL';
       tb.appendChild(el('div', 'tq ' + (st === 'Im Einsatz' ? 'on' : st === 'Wartung' ? 'off' : ''), `<b>${n}</b><small>${d}</small><span>${st}</span><em>${esc(where)}</em>`)); }); q.appendChild(tb);
     const w = section(body, '🚨 Meistgesucht'); w.appendChild(el('p', 'muted', 'Die Liste wird jeden Tag neu erstellt. Hinweise nimmt jede Polizeistation entgegen.'));
     const rr = seeded('trumw' + G.day); const names = (typeof PIRATE_NAMES !== 'undefined' ? PIRATE_NAMES : ['Unbekannt']).slice(); const wl = el('div', 'tru-wanted');
@@ -10040,7 +10046,7 @@ function truDrawMap(cv) {
   c.textAlign = 'left'; c.fillStyle = '#e6e8ec'; c.font = '700 13px sans-serif'; c.fillText('LAGEKARTE · MANDAT DER T.R.U.', 12, 18);
 }
 function truGreet(H) {
-  H.modal({ comm: truComm('🛡 Lt. Jonas Kade · Besucherdienst', 'kade', 'm'), text: `<p>„Willkommen auf Bastion Null, ${esc(G.pilot.name)}. Ich bin Leutnant Kade vom Besucherdienst. Sie dürfen sich frei bewegen: Kommandozentrale, Codex-Halle, Ehrenhalle, Hangar und unsere Kantine. Folgen Sie einfach den roten Linien. Und bitte: Waffen bleiben gesichert.“</p>`,
+  H.modal({ comm: truComm('🛡 Lt. Jonas Kade · Besucherdienst', 'kade', 'm'), text: `<p>„Willkommen auf der BLACK CITADEL, ${esc(G.pilot.name)}. Ich bin Leutnant Kade vom Besucherdienst. Sie dürfen sich frei bewegen: Kommandozentrale, Codex-Halle, Ehrenhalle, Hangar und unsere Kantine. Folgen Sie einfach den roten Linien. Und bitte: Waffen bleiben gesichert.“</p>`,
     choices: [{ t: '🗺 Rundgang beginnen', cls: 'primary', fx: () => { H.closeModal(); H.goTab('tru_cmd'); } }, { t: 'Danke', fx: () => H.closeModal() }] });
 }
 // Kantine „Letzte Warnung“
@@ -10071,7 +10077,7 @@ function truDrawCanteen(cv) {
   c.strokeStyle = '#e6e8ec'; c.lineWidth = 3; c.strokeRect(W * 0.55, 18, W * 0.4, H * 0.5);
   for (let i = 0; i < 5; i++) { const x = 60 + i * 110; c.fillStyle = 'rgba(255,40,60,0.25)'; c.beginPath(); c.moveTo(x - 6, 0); c.lineTo(x + 6, 0); c.lineTo(x + 40, H * 0.6); c.lineTo(x - 40, H * 0.6); c.fill(); c.fillStyle = '#ff2a3a'; c.fillRect(x - 10, 0, 20, 8); }
   c.fillStyle = '#1c1c22'; c.fillRect(30, H * 0.5, W * 0.48, 26); c.fillStyle = '#e6e8ec'; c.fillRect(30, H * 0.5, W * 0.48, 4);
-  c.fillStyle = '#e6e8ec'; c.font = '900 30px sans-serif'; c.fillText('LETZTE WARNUNG', 40, 58); c.fillStyle = '#ff2a3a'; c.font = '700 13px sans-serif'; c.fillText('KANTINE · DECK 4 · BASTION NULL', 42, 80);
+  c.fillStyle = '#e6e8ec'; c.font = '900 30px sans-serif'; c.fillText('LETZTE WARNUNG', 40, 58); c.fillStyle = '#ff2a3a'; c.font = '700 13px sans-serif'; c.fillText('KANTINE · DECK 4 · BLACK CITADEL', 42, 80);
 }
 
 // ===================== HANDEL =====================
@@ -11342,7 +11348,7 @@ const UI = (() => {
     root.innerHTML = ''; stationId = id; tab = 'overview'; mode = 'docked'; barMusOff = 0; if (STORE.getItem('ksa_tabanim') !== 'off') tabIntroK = 'overview';
     const L = LOCS[id];
     const s = el('div', 'station' + (L.truHQ ? ' st-tru' : '')); s.id = 'station';
-    const head = el('div', 'st-head'); const bg = el('canvas'); bg.width = 1200; bg.height = 200; hdrBase = document.createElement('canvas'); hdrBase.width = 1200; hdrBase.height = 200; drawLocBackdrop(hdrBase.getContext('2d'), L, 1200, 200); bg.getContext('2d').drawImage(hdrBase, 0, 0); hdrCanvas = bg; head.appendChild(bg);
+    const head = el('div', 'st-head'); const bg = el('canvas'); const hh = L.truHQ ? Math.round(Math.max(40, Math.min(200, 1200 * 117 / Math.max(600, document.documentElement.clientWidth || window.innerWidth || 1200)))) : 200; /* 0.57.31: T.R.U.-Kopfbild im Seitenverhältnis des Kopfbereichs */ bg.width = 1200; bg.height = hh; hdrBase = document.createElement('canvas'); hdrBase.width = 1200; hdrBase.height = hh; drawLocBackdrop(hdrBase.getContext('2d'), L, 1200, hh); bg.getContext('2d').drawImage(hdrBase, 0, 0); hdrCanvas = bg; head.appendChild(bg);
     head.appendChild(el('div', 'st-title', `<h1>${esc(L.name)}</h1><div>${LOC_TYPE_NAMES[L.look]} · ${SYSTEMS[L.sys].name} · ${ECON[SYSTEMS[L.sys].econ].name}</div>`));
     s.appendChild(head);
     const main = el('div', 'st-main'); s.appendChild(main);
@@ -13773,7 +13779,7 @@ const UI = (() => {
         c.globalAlpha = fade; c.beginPath(); c.arc(p.x, p.y, 22, 0, TAU); c.stroke(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; c.beginPath(); c.moveTo(p.x + Math.cos(a) * 28, p.y + Math.sin(a) * 28); c.lineTo(p.x + Math.cos(a) * 40, p.y + Math.sin(a) * 40); c.stroke(); }
         c.font = 'bold 14px sans-serif'; c.textAlign = 'center'; const tw = c.measureText(mapFocus.name).width + 24; c.fillStyle = 'rgba(4,14,28,.9)'; c.fillRect(p.x - tw / 2, p.y - 78, tw, 24); c.strokeStyle = '#4affff'; c.lineWidth = 1.5; c.strokeRect(p.x - tw / 2, p.y - 78, tw, 24); c.fillStyle = '#bff'; c.fillText('🔍 ' + mapFocus.name, p.x, p.y - 61); c.textAlign = 'left'; c.restore(); } }
   }
-  function tick(dt) { barT += dt; if (stationId && hdrCanvas && document.body.contains(hdrCanvas)) { const x = hdrCanvas.getContext('2d'); x.drawImage(hdrBase, 0, 0); drawHeaderLife(x, LOCS[stationId], 1200, 200, barT); } if (barCanvas && document.body.contains(barCanvas.c)) drawBar(barCanvas.c.getContext('2d'), barCanvas.L, 1100, 260, barT); }
+  function tick(dt) { barT += dt; if (stationId && hdrCanvas && document.body.contains(hdrCanvas)) { const x = hdrCanvas.getContext('2d'); x.drawImage(hdrBase, 0, 0); if (!LOCS[stationId].truHQ) drawHeaderLife(x, LOCS[stationId], 1200, 200, barT); } if (barCanvas && document.body.contains(barCanvas.c)) drawBar(barCanvas.c.getContext('2d'), barCanvas.L, 1100, 260, barT); }
   return { truH: () => truH(), cloudConflict, fuelMenu, apFuelWarn, toastMsg, commAuto, commCut, showShipInfo, towerComm, towerRefuse, showGuide, showControls, capturing: () => !!capturing, init, showTitle, showCreator, openStation, closeStation, closeAll, closeModal, renderStation, runEvent, hailDialog, hitHail, commToast, scanFound, showReports, pauseMenu, tractorMenu, closeTractor, get tractorOpen() { return tractorIsOpen && modalEl.style.display === 'flex'; }, showDeath, openMap, closeMap, renderMap, tick, showHelp, get mapOpen() { return mapOpen; }, modalOpen: () => modalEl.style.display === 'flex' };
 })();
 
@@ -14577,7 +14583,7 @@ const GUIDE = [
         <li><b>Uranus</b> 4,0 · 19,2 AE · 84 Jahre – gekippte Achse, feine Ringe</li>
         <li><b>Neptun</b> 3,9 · 30 AE · 165 Jahre – stärkste Stürme, Mond Triton</li></ul></li>
       <li><b>⛏ Asteroidengürtel</b> (zwischen Mars und Jupiter): Bergbaufeld „Ceres-Sektor“. Zu schnell fliegen (über ca. 330) gibt <b>Mikrometeoriten-Treffer</b>.</li>
-      <li><b>🛡 Bastion Null</b> (zwischen Uranus und Neptun): das Hauptquartier der T.R.U. Landen nur ohne Fahndung – mehr im Kapitel „🛡 Bastion Null – T.R.U.-Hauptquartier“.</li>
+      <li><b>🛡 BLACK CITADEL</b> (zwischen Uranus und Neptun): das Hauptquartier der T.R.U. Landen nur ohne Fahndung – mehr im Kapitel „🛡 BLACK CITADEL – T.R.U.-Hauptquartier“.</li>
       <li><b>❄ Kuipergürtel</b> (hinter Neptun): äußere Eiszone mit dem Zwergplaneten <b>Pluto</b> (Pluto-Außenposten). Auch hier drohen Eistreffer bei hohem Tempo.</li>
       <li><b>🪐 Steckbrief:</b> Fliegst du nah an einen Planeten, Mond oder in einen Gürtel, zeigt oben rechts ein Kasten Typ, Abstand, Größe, Umlauf, Besonderheiten und Monde. Das gilt für <b>alle Systeme</b> – auch für Planeten, die später dazukommen.</li>
       <li>Die Planeten <b>kreisen langsam</b> um die Sonne, die Monde um ihre Planeten. Die Systemkarte ist zur Sonne hin gestaucht, damit die inneren Planeten nicht übereinander liegen.</li>
@@ -14692,7 +14698,7 @@ const GUIDE = [
         <li><b>Schweigen im Einsatz.</b> Im Einsatzfunk spricht nur die Leitstelle mit dem Ziel.</li></ol></li>
       <li><b>Aufbau</b>
         <ul><li><b>Leitstelle</b> in jedem System mit Gesetz: plant die Wellen und meldet sich per Funk.</li>
-        <li><b>Hauptquartier „Bastion Null“</b> im äußeren Sonnensystem (Sol), zwischen Uranus und Neptun. Besucher ohne Fahndung dürfen landen (siehe „🛡 Bastion Null“). Heutige Kommandeurin: <b>Generalinspekteurin Marit Holloway</b> – die Gründerin führt die Einheit noch immer.</li>
+        <li><b>Hauptquartier „BLACK CITADEL“</b> im äußeren Sonnensystem (Sol), zwischen Uranus und Neptun. Besucher ohne Fahndung dürfen landen (siehe „🛡 BLACK CITADEL“). Heutige Kommandeurin: <b>Generalinspekteurin Marit Holloway</b> – die Gründerin führt die Einheit noch immer.</li>
         <li><b>Staffeln</b> mit Funkrufnamen: Alpha, Bravo, Delta, Echo, Kilo, Lima, Sierra, Tango, Viktor und Zulu.</li>
         <li><b>Erkennungszeichen:</b> schwarzer Einsatzhelm mit rotem Visier, Funk „T.R.U.-EINSATZFUNK“, Schiffe in Schwarz, Weiß und Dunkelrot.</li></ul></li>
       <li><b>Schiffe und Ausrüstung</b>
@@ -14768,8 +14774,8 @@ const GUIDE = [
         <li>Lösung: Ein Teil mit hohem Verbrauch gegen ein sparsameres tauschen.</li></ul></li>
       <li>Die blaue <b>Energieleiste</b> in der Werft zeigt alles auf einen Blick und lässt sich verschieben (siehe „🔫 Waffen, Raketen & Module“).</li>
     </ul>` });
-  ins('Die T.R.U. – Tactical Response Unit', { t: '🛡 Bastion Null – T.R.U.-Hauptquartier', k: 'bastion null hauptquartier tru t.r.u. station sol rundgang codex kantine ehrenhalle hangar kommandozentrale besuch landen fahndung', h: `
-    <p>Das Hauptquartier der T.R.U. liegt im <b>Sol-System</b>, weit draußen zwischen <b>Uranus und Neptun</b>. Du erkennst die schwarz-weiß-rote Festung am großen Schriftzug <b>T.R.U.</b></p>
+  ins('Die T.R.U. – Tactical Response Unit', { t: '🛡 BLACK CITADEL – T.R.U.-Hauptquartier', k: 'black citadel zitadelle bastion null hauptquartier tru t.r.u. station sol rundgang codex kantine ehrenhalle hangar kommandozentrale besuch landen fahndung', h: `
+    <p>Das Hauptquartier der T.R.U. liegt im <b>Sol-System</b>, weit draußen zwischen <b>Uranus und Neptun</b>. Du erkennst die schwarz-weiß-rote Festung am großen Schriftzug <b>T.R.U.</b> Ihr Name <b>BLACK CITADEL</b> (früher „Bastion Null“) wird englisch ausgesprochen, auch beim Vorlesen. Das Kopfbild in den Menüs passt sich jeder Fenstergröße an.</p>
     <ul>
       <li><b>Landen nur ohne Fahndung:</b> Hast du in <b>irgendeinem</b> System eine Fahndungsstufe (ab ★, Fahndung 10), weist dich die Hangarkontrolle per T.R.U.-Funk ab. Der Funkspruch nennt alle Systeme, in denen du gesucht wirst.</li>
       <li><b>Landefunk:</b> Der Knopf zum Anflug wird erst frei, wenn der Funkspruch ganz zu lesen ist und – mit eingeschaltetem Vorlesen – zu Ende gesprochen wurde. Danach geht es mit der <b>Leertaste</b> weiter.</li>
@@ -14785,7 +14791,7 @@ const GUIDE = [
         <li>🚀 <b>Hangar:</b> alle Schiffe der T.R.U. mit Bild und Werten.</li>
         <li>☕ <b>Kantine „Letzte Warnung“:</b> Kaffee (+10 EP), „Rotes Visier“ (+1 Kampf heute), Codex-Tee (+1 Charisma heute), Einsatzration (eine Geschichte). Jedes einmal pro Tag. Dazu drei Leute zum Ansprechen.</li></ul></li>
       <li><b>Belohnung:</b> Wer alle fünf Bereiche besucht hat, bekommt einmalig <b>150 EP</b>. Oben in jedem Bereich zeigt die Leiste „🗺 Rundgang“, was du schon gesehen hast.</li>
-      <li><b>Sicher:</b> Wirst du später gesucht und dein Schiff wird zerstört, startest du nicht in Bastion Null, sondern im Orbital-Hub Aurora.</li>
+      <li><b>Sicher:</b> Wirst du später gesucht und dein Schiff wird zerstört, startest du nicht auf der BLACK CITADEL, sondern im Orbital-Hub Aurora.</li>
     </ul>` });
   ins('Piraten & Bosse', { t: '📈 Gegnerstärke (Bedrohung)', k: 'gegner stärke skalierung bedrohung feuerkraft piraten kopfgeld streife stärker schwer', h: `
     <p>Gegner wachsen mit deiner Feuerkraft mit. So bleibt der Kampf spannend, auch mit gutem Schiff.</p>
@@ -14862,7 +14868,7 @@ const GUIDE = [
       <li><b>Die T.R.U. ist da – was tun?</b> Fliehen ist schwer, aber möglich: Notsprung am Sprungtor (siehe „⬢ Fahndungsstufen & T.R.U.“).</li>
       <li><b>Meine Laser feuern nicht mehr.</b> Sie sind überhitzt. Warten, bis die Wärme unter 30 % ist.</li>
       <li><b>Gegner halten so viel aus.</b> Gegner wachsen mit deiner Feuerkraft mit (siehe „📈 Gegnerstärke“). Wähle die passende Waffenart.</li>
-      <li><b>Ich darf nicht in Bastion Null landen.</b> Das T.R.U.-Hauptquartier nimmt nur Besucher auf, die in <b>keinem</b> System gesucht werden (siehe „🛡 Bastion Null“).</li>
+      <li><b>Ich darf nicht auf der BLACK CITADEL landen.</b> Das T.R.U.-Hauptquartier nimmt nur Besucher auf, die in <b>keinem</b> System gesucht werden (siehe „🛡 BLACK CITADEL“).</li>
       <li><b>Kann ich die Fahndung durch Hin- und Herspringen loswerden?</b> Nein. Pro Sprung sinkt sie nur in Systemen, die mindestens 3 Sprünge entfernt sind. Auch der Notsprung senkt sie nicht.</li>
       <li><b>Ich habe mein Schiff verloren.</b> Mit der Versicherung startest du neu (siehe „💥 Schiff zerstört?“).</li>
       
@@ -14875,7 +14881,7 @@ const GUIDE_CATS = [
   ['🎮 Fliegen & Reisen', ['Steuerung im All', 'Steuerung anpassen', 'Landen, Andocken', 'Karte, Route', 'Galaxien', 'Routen-Pilot', 'Treibstoff', 'Nebel', 'Sonnensystem', 'Vollbild']],
   ['⚔ Kampf & Ausrüstung', ['Kampf & Zielerfassung', 'Kampfmechanik', 'Waffen, Raketen', 'Energie & Überlast', 'Schiffsklassen', 'Schiffs-Chronik', 'Traktorstrahl', 'Piraten', 'Gegnerstärke', 'Schiff zerstört', 'Design-Studio', 'Schiffsfarben']],
   ['🏠 Stationen, Handel & Aufträge', ['Stationsmenü', 'Missionsarten', 'Abschlussbericht', 'Notrufe', 'Bergbau', 'Stationstypen', 'Heimatbasis']],
-  ['🚨 Gesetz & Politik', ['Fahndung & Polizei', 'Fahndungsstufen', 'T.R.U. –', 'Bastion Null', 'Polizeidichte', 'Polizei-Scan', 'Anarchie', 'Ruf & Fraktionen', 'Politik', 'Weltlage', 'Ereignisse']],
+  ['🚨 Gesetz & Politik', ['Fahndung & Polizei', 'Fahndungsstufen', 'T.R.U. –', 'BLACK CITADEL', 'Polizeidichte', 'Polizei-Scan', 'Anarchie', 'Ruf & Fraktionen', 'Politik', 'Weltlage', 'Ereignisse']],
   ['📡 Funk & Medien', ['Funk: Schiffe', 'G-Net', 'Sprachausgabe', 'Musik', 'Kino-Animationen', 'Reiter-Animationen']],
   ['⭐ Fortschritt', ['Fähigkeiten', 'EP & Skillbaum', 'Zahlen & Formeln']],
   ['⚙ Zeit, Speichern & Version', ['Zeit, Tage', 'jedem Tag', 'Speichern', 'Cloud', 'Spiel beenden', 'Version']],
@@ -14920,7 +14926,7 @@ const GUIDE_INTRO = {
   'Weltlage': 'Piraterie, Stimmung und Wohlstand jedes Systems.',
   'Fahndungsstufen': 'Die sechs Stufen der Fahndung und die T.R.U.',
   'T.R.U. –': 'Geschichte, Codex und Ausrüstung der Eliteeinheit.',
-  'Bastion Null': 'Das Hauptquartier der T.R.U. im Sol-System – ein Rundgang für Besucher ohne Fahndung.',
+  'BLACK CITADEL': 'Das Hauptquartier der T.R.U. im Sol-System – ein Rundgang für Besucher ohne Fahndung.',
   'Ruf & Fraktionen': 'Dein Ansehen bei den Fraktionen und was es bringt.',
   'Politik': 'Bündnisse, Kriege und Diplomatie zwischen den Fraktionen.',
   'G-Net': 'Das Nachrichtennetz der Galaxie.',
