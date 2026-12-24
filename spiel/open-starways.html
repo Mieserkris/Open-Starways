@@ -903,7 +903,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.57.29';
+const GAME_VERSION = '0.57.30';
 // Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
 const GAME_CHANNEL = 'L';
 // Speicher: Live nutzt die Schlüssel „ksa_…“. Die Beta speichert getrennt unter „ksab_…“
@@ -2142,6 +2142,9 @@ function logoWithSub(w = 760) {
 // Beta-/Testmodus-Hinweise nur zwischen „// <BETA>“ und „// </BETA>“ – der Live-Build entfernt sie (build.js).
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.57.30', t: 'Notsprung per Leertaste, Credits im Funk', g: [
+    ['Verbessert', ['Am Sprungtor startet die Leertaste jetzt auch den Notsprung, wenn Feinde in der Nähe sind – genau wie J.', 'Während der Notsprung lädt, schießt die Leertaste wieder. So kannst du dich verteidigen, ohne den Sprung abzubrechen. Abbrechen geht nur mit J.', 'In Funksprüchen und Breaking News steht jetzt „Credits“ statt „Cr“ – auch beim Vorlesen.']],
+  ] },
   { v: '0.57.29', t: 'Bastion Null – das T.R.U.-Hauptquartier', g: [
     ['Neue Inhalte', ['Neue Station im Sol-System: Bastion Null, das Hauptquartier der T.R.U. Weit draußen zwischen Uranus und Neptun, groß, in Schwarz, Weiß und Dunkelrot und mit dem Schriftzug T.R.U.', 'Landen darf nur, wer in keinem System gesucht wird. Sonst weist dich die Hangarkontrolle per T.R.U.-Funk ab und nennt die Systeme, in denen du gesucht wirst.', 'Eigene Landung mit Begleitjägern, rotem Scan-Ring und Leitstrahl bis ins Hangartor. Eigener Katapultstart.', 'Rundgang mit fünf Bereichen im T.R.U.-Design: Kommandozentrale, Codex-Halle, Ehrenhalle, Hangar und Kantine „Letzte Warnung“. Wer alles besucht, bekommt 150 EP.', 'Neues Anleitungs-Kapitel „Bastion Null“.']],
     ['Verbessert', ['Der Landefunk von Bastion Null erscheint im T.R.U.-Design. Weiter geht es erst, wenn er ganz zu lesen und zu Ende gesprochen ist.', 'Die Fahndung sinkt pro Sprung nur noch in Systemen, die mindestens 3 Sprünge entfernt sind.', 'Die T.R.U. kommt später: ★★★★ ab Fahndung 150, ★★★★★ T.R.U. ab 300, ☠ Staatsfeind ab 500.', 'Keine Fahndung mehr für den Abschuss von Piraten und von Feinden der Polizei.', 'Notwehr: Schießt ein Schiff zuerst auf dich, bringt deine Gegenwehr keine Fahndung – auch gegen seine Begleiter. Gegen Polizei und T.R.U. gilt das nicht.']],
@@ -5816,7 +5819,7 @@ function miniR() { return miniBig() ? Math.round(Math.max(95, Math.min(180, (cv 
 function miniBtn() { const mr = miniR(), mx = cv.width - mr - 18, my = cv.height - mr - 18; return { x: mx - mr - 6, y: my - mr - 6, s: 24 }; }
 function toggleMini() { try { STORE.setItem('ksa_radar', miniBig() ? 'small' : 'big'); } catch (e) { } sfx('click'); }
 function logEvent(t) { G.log.unshift(`Tag ${G.day}: ${t}`); if (G.log.length > 60) G.log.pop(); }
-function msg(text, color = '#cfe8ff') { W.msgs.push({ text, color, t: 0 }); if (W.msgs.length > 6) W.msgs.shift(); }
+function msg(text, color = '#cfe8ff') { if (/^\s*📡/.test(text)) text = crWords(text); W.msgs.push({ text, color, t: 0 }); if (W.msgs.length > 6) W.msgs.shift(); }
 
 // ---------- Weltmodifikatoren (durch Entscheidungen) ----------
 function sysMod(sys, key) { let v = key === 'pirates' ? worldPirMod(sys) : 0; for (const m of G.mods) if (m.sys === sys && m.key === key && (!m.until || m.until >= G.day)) v += m.val; return v; }
@@ -6212,8 +6215,9 @@ function clickWorld(sx, sy) {
 // Verweigert die Fraktion, der das System gehört, die Landung? (Krieg oder Ruf ≤ −50)
 function landRefused(id) { const L = LOCS[id]; if (L.truHQ) return truDenied(); const own = sysOwner(L.sys); return !!(own && !isAnarchy(L.sys) && (atWar(G.faction, own) || (G.rep[own] || 0) <= -50)); }
 function hostilesNear(r) { return W.npcs.some(n => hostileToPlayer(n) && !n.dead && Math.hypot(n.x - G.pos.x, n.y - G.pos.y) < r); }
-function spaceAction() { // Leertaste: am Landeplatz/Tor ohne Feinde -> landen/springen, sonst schießen
-  const it = nearestInteract(); if (!it || it.kind === 'npc' || hostilesNear(700)) return false;
+function spaceAction() { // Leertaste: am Landeplatz ohne Feinde -> landen; am Tor -> springen bzw. Notsprung (0.57.30); sonst schießen
+  const it = nearestInteract(); if (!it || it.kind === 'npc') return false;
+  if (it.kind === 'gate' ? !!W.ejump : hostilesNear(700)) return false; // Notsprung lädt: Leertaste feuert, bricht nie ab
   W.spaceBlock = true; if (it.kind === 'loc') tryLand(it.id); else jump(it.g); return true;
 }
 function damagePlayer(dmg, from, quiet, ang, wt) {
@@ -6829,9 +6833,9 @@ function drawHUD() {
   // Interaktion
   if (mode === 'space') {
     const it = nearestInteract(); let t = '';
-    const sp = hostilesNear(700) ? '' : ' / ' + kn('action');
+    const sp = hostilesNear(700) ? '' : ' / ' + kn('action'), spG = W.ejump ? '' : ' / ' + kn('action');
     if (it && it.kind === 'loc') t = `[${kn('land')}${sp}] ${LOCS[it.id].type === 'planet' ? 'Landen auf' : 'Andocken an'} ${LOCS[it.id].name}`;
-    else if (it && it.kind === 'gate') t = it.g.hyper ? `[${kn('jump')}${sp}] 🌌 Galaxiesprung nach ${SYSTEMS[it.g.to].name} (${GALAXIES[SYSTEMS[it.g.to].gal].name})` : `[${kn('jump')}${sp}] ${W.ejump ? '⚠ Notsprung läuft nach' : hostilesNear(500) ? '⚠ Notsprung nach' : 'Sprung nach'} ${SYSTEMS[it.g.to].name}`;
+    else if (it && it.kind === 'gate') t = it.g.hyper ? `[${kn('jump')}${spG}] 🌌 Galaxiesprung nach ${SYSTEMS[it.g.to].name} (${GALAXIES[SYSTEMS[it.g.to].gal].name})` : `[${kn('jump')}${spG}] ${W.ejump ? '⚠ Notsprung läuft nach' : hostilesNear(500) ? '⚠ Notsprung nach' : 'Sprung nach'} ${SYSTEMS[it.g.to].name}`;
     else if (it && it.kind === 'npc') t = `[${kn('hail')}] Funkspruch an ${it.n.name}`;
     if (t) { ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,0.6)'; const w = ctx.measureText(t).width + 30; ctx.fillRect(Wd / 2 - w / 2, H - 140, w, 30); ctx.fillStyle = '#ffd700'; ctx.fillText(t, Wd / 2, H - 119); ctx.textAlign = 'left'; }
   }
@@ -9330,11 +9334,14 @@ function ttsVoice(gender) {
   return TTS_VOICES.slice().sort((a, b) => sc(b) - sc(a))[0];
 }
 // Text so aufbereiten, dass er sauber und korrekt gesprochen wird
+// 0.57.30: Im Funk und in Breaking News „Credits“ ausschreiben statt „Cr“ (auch CR/cr, mit geschütztem Leerzeichen)
+function crWords(s) { return String(s == null ? '' : s).replace(/(\d)[\s\u00a0\u202f]*(?:&nbsp;)?C[Rr]\b/g, '$1 Credits').replace(/\bC[Rr]\b(?!-)/g, 'Credits'); }
+function crNode(node) { if (!node) return node; try { const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT); const ns = []; while (w.nextNode()) ns.push(w.currentNode); ns.forEach(n => { const v = crWords(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }); } catch (e) { } return node; }
 function ttsText(s) {
   let t = String(s || '').replace(/<[^>]+>/g, ' ');
   t = t.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;|&#39;/g, '"');
   t = t.replace(/\bT\.\s?R\.\s?U\.?/g, 'T-R-U').replace(/\bTRU\b/g, 'T-R-U').replace(/\bG-Net\b/gi, 'Dschie-Nett').replace(/\bG-NET\b/g, 'Dschie-Nett');
-  t = t.replace(/(\d)\s?Cr\b/g, '$1 Credits').replace(/\bCr\b/g, 'Credits').replace(/(\d)\s?%/g, '$1 Prozent').replace(/(\d)\s?m\/s\b/g, '$1 Meter pro Sekunde').replace(/(\d)\s?km\b/g, '$1 Kilometer').replace(/(\d)\s?t\b/g, '$1 Tonnen').replace(/(\d)\s?m\b/g, '$1 Meter');
+  t = crWords(t).replace(/(\d)\s?%/g, '$1 Prozent').replace(/(\d)\s?m\/s\b/g, '$1 Meter pro Sekunde').replace(/(\d)\s?km\b/g, '$1 Kilometer').replace(/(\d)\s?t\b/g, '$1 Tonnen').replace(/(\d)\s?m\b/g, '$1 Meter');
   t = t.replace(/\bz\.\s?B\./g, 'zum Beispiel').replace(/\bu\.\s?a\./g, 'unter anderem').replace(/\bca\./g, 'circa').replace(/\bNr\./g, 'Nummer').replace(/\bbzw\./g, 'beziehungsweise').replace(/\bd\.\s?h\./g, 'das heißt').replace(/\busw\./g, 'und so weiter').replace(/\bggf\./g, 'gegebenenfalls').replace(/\binkl\./g, 'inklusive');
   t = t.replace(/[−–](?=\s?\d)/g, 'minus ').replace(/\+(?=\s?\d)/g, 'plus ').replace(/×/g, ' mal ').replace(/→/g, ', ').replace(/[–—]/g, ', ');
   t = t.replace(/★+/g, m => ` ${m.length} Sterne `).replace(/☠/g, ' ');
@@ -9464,7 +9471,7 @@ function bnPlay(it, o = {}) {
   const lines = [{ txt: `Eilmeldung aus ${S}.`, show: false }, ...it.pts.map(t => ({ txt: t, show: true })), { txt: 'Das G-Net bleibt für Sie dran.', show: false }];
   let i = 0;
   const next = () => { if (closed) return; if (i >= lines.length) { talking = false; T(close, 1600); return; }
-    const L = lines[i++]; if (L.show) { const li = document.createElement('li'); li.textContent = L.txt; ul.appendChild(li); ul.querySelectorAll('li').forEach(x => x.classList.remove('on')); li.classList.add('on'); requestAnimationFrame(() => li.classList.add('in')); ul.parentNode.scrollTop = 1e5; }
+    const L = lines[i++]; if (L.show) { const li = document.createElement('li'); li.textContent = crWords(L.txt); ul.appendChild(li); ul.querySelectorAll('li').forEach(x => x.classList.remove('on')); li.classList.add('on'); requestAnimationFrame(() => li.classList.add('in')); ul.parentNode.scrollTop = 1e5; }
     const readMs = (L.show ? 1400 : 700) + L.txt.length * 40;
     talking = true;
     if (voiceNews) { let moved = false; const go = () => { if (moved) return; moved = true; talking = false; T(next, 350); };
@@ -10911,6 +10918,7 @@ const UI = (() => {
     if (comm) { const cv2 = el('canvas', 'comm-portrait'); cv2.width = cv2.height = 160; row.appendChild(cv2); commAnimate(cv2, comm, typeof text === 'string' ? text.replace(/<[^>]+>/g, '').length : 60); }
     else if (portrait) { const img = el('img', 'portrait'); img.src = portraitURL(portrait, 140); row.appendChild(img); }
     const txt = el('div', 'modal-text'); if (typeof text === 'string') txt.innerHTML = text; else if (text) txt.appendChild(text); row.appendChild(txt); add(row);
+    if (comm) crNode(txt); // 0.57.30: „Credits“ statt „Cr“
     if (comm && typeof text === 'string') { const plain = txt.textContent; typeText(txt); commVoice(); ttsComm(comm, plain); }
     else if (comm && text) { commVoice(); ttsComm(comm, txt.textContent); } // 0.57.26: auch zusammengesetzte Funktexte vorlesen
     const ch = el('div', 'modal-choices');
@@ -11092,7 +11100,7 @@ const UI = (() => {
       <li><b>N</b> oder <b>Minimap anklicken</b>: Systemkarte. Klick ins Leere setzt einen <b>Wegpunkt</b> (türkis 📍), auch über „📍 Wegpunkt“ bei Planeten/Stationen. <b>B</b>: Wegpunkt löschen.</li>
       <li><b>L</b> oder <b>Leertaste</b>: auf Planet landen / an Station andocken (nahe heranfliegen, langsam sein)</li>
       <li><b>J</b> oder <b>Leertaste</b>: durch ein Sprungtor ins nächste Sternensystem springen</li>
-      <li>Die Leertaste landet/springt nur, wenn keine Feinde in der Nähe sind – sonst schießt sie.</li>
+      <li>Die Leertaste landet nur, wenn keine Feinde in der Nähe sind – sonst schießt sie. Am Sprungtor startet sie bei Feinden den <b>Notsprung</b>; während er lädt, schießt sie wieder (abbrechen nur mit J).</li>
       <li><b>V</b>: Funkspruch an ein Schiff in der Nähe (Händler erpressen, Piraten bestechen, Strafe zahlen …)</li>
       <li><b>M</b>: Galaxiekarte – Klick auf ein System öffnet es, Klick auf Planet/Station setzt die Route (gelber Pfeil). Missionsziele sind gold markiert (◆).</li>
       <li><b>Esc</b>: Menü (Speichern, Laden, Datei-Export) · <b>Mausrad</b>: Zoom</li>
@@ -12907,6 +12915,7 @@ const UI = (() => {
   // ---------- Funk-Einblendung (blockiert nicht) ----------
   let toastT = null;
   function commToast(name, person, text, color = '#7ad8ff') {
+    text = crWords(text);
     let t = document.getElementById('commtoast'); if (!t) { t = el('div', ''); t.id = 'commtoast'; document.body.appendChild(t); }
     t.innerHTML = ''; t.style.borderColor = color; t.className = 'show';
     const img = el('img'); img.src = portraitURL(person, 64); t.appendChild(img);
@@ -12931,7 +12940,7 @@ const UI = (() => {
     const head = el('div', 'comm-head', `<span class="comm-led"></span>📡 ${comm.kind === 'tru' ? 'T.R.U.-EINSATZFUNK' : 'FUNKVERBINDUNG'} · <b>${esc(comm.name)}</b>`); box.appendChild(head);
     const row = el('div', 'modal-row'); const pw = el('div', 'ca-pw'); const cv2 = el('canvas', 'comm-portrait'); cv2.width = cv2.height = 160; pw.appendChild(cv2); row.appendChild(pw);
     const len = text.replace(/<[^>]+>/g, '').length; commAnimate(cv2, comm, len);
-    const txt = el('div', 'modal-text', text); row.appendChild(txt); box.appendChild(row);
+    const txt = crNode(el('div', 'modal-text', text)); row.appendChild(txt); box.appendChild(row);
     const dur = o.dying ? 5 : 4.2 + len / 70; // lang genug zum Lesen
     const bar = el('div', 'ca-bar', '<i></i>'); bar.firstChild.style.animationDuration = dur + 's'; box.appendChild(bar);
     const plain = txt.textContent; document.body.appendChild(box); commPlace(box); typeText(txt); commVoice(); const say = ttsComm(comm, plain, { queue: true }); // 0.57.26: auch der letzte Funkspruch wird vorgelesen
@@ -13832,7 +13841,7 @@ const GUIDE = [
         <li><b>Stufe 3:</b> +120 % Energie, +75 % Aufladung, +35 % Boost-Tempo (Klasse 2 – ab mittleren Schiffen).</li>
         <li><b>Stufe 4:</b> +180 % Energie, +110 % Aufladung, +50 % Boost-Tempo (Klasse 3 – nur große Schiffe).</li></ul>
         Die Stufe deines Moduls steht unten links in der Boost-Anzeige.</li>
-      <li><b>Leertaste:</b> schießen – oder an einem Landeplatz/Sprungtor landen bzw. springen (wenn keine Feinde nah sind)</li>
+      <li><b>Leertaste:</b> schießen – oder an einem Landeplatz landen (wenn keine Feinde nah sind) bzw. am Sprungtor springen. Sind am Tor Feinde nah, startet sie den <b>Notsprung</b>; solange er lädt, schießt die Leertaste wieder.</li>
       <li><b>Linke Maustaste / F:</b> Feuer links · <b>Rechte Maustaste / G:</b> Feuer rechts – welche Waffe wo liegt, stellst du in der Werft ein (Standard: Kanonen links, Raketen rechts)</li>
       <li><b>Raketen:</b> Jeder Raketenwerfer hat seine <b>eigene Feuertaste</b> (linke, mittlere oder rechte Maustaste oder eine freie Taste) – einstellbar in der Werft am Raketenschacht.</li>
       <li><b>Ohne erfasstes Ziel</b> dreht sich dein Schiff beim Halten der <b>linken Maustaste</b> zum Mauszeiger (so schnell, wie es wenden kann) und die festen Waffen feuern dorthin.</li>
@@ -14327,9 +14336,9 @@ const GUIDE = [
       <li><b>Besiegbar:</b> Alle T.R.U.-Schiffe lassen sich zerstören. Große Schiffe brechen in einer eigenen Explosions-Sequenz auseinander. Jeder Abschuss erhöht aber die Fahndung weiter.</li>
       <li><b>Stärke:</b> T.R.U.-Schiffe werden mit deiner Pilotenstufe stärker und passen sich an die <b>Feuerkraft deines Schiffs</b> an (Waffen und Türme): Je stärker du bewaffnet bist, desto zäher und gefährlicher werden sie. Gegen einen ganzen Verband hilft oft nur die Flucht durch ein Sprungtor.</li>
       <li><b>Rückzug:</b> Sinkt die Fahndung unter „Gesucht“, ziehen sich die T.R.U.-Einheiten zurück.</li>
-      <li><b>🏃 Notsprung (Flucht):</b> Sind Feinde in der Nähe, ist ein normaler Sprung blockiert. Drücke am Sprungtor <b>J</b>: Der Sprungantrieb lädt auf.
+      <li><b>🏃 Notsprung (Flucht):</b> Sind Feinde in der Nähe, ist ein normaler Sprung blockiert. Drücke am Sprungtor <b>J</b> oder die <b>Leertaste</b>: Der Sprungantrieb lädt auf. Während er lädt, schießt die Leertaste wieder – du kannst dich also verteidigen, ohne den Notsprung abzubrechen.
         <ul><li>Dauer: 6 s, wenn die T.R.U. dich jagt 9 s.</li>
-        <li>Du musst in der Nähe des Tors bleiben. Fliegst du zu weit weg, bricht der Notsprung ab. Nochmal <b>J</b> bricht ihn selbst ab.</li>
+        <li>Du musst in der Nähe des Tors bleiben. Fliegst du zu weit weg, bricht der Notsprung ab. Nur nochmal <b>J</b> bricht ihn selbst ab, die Leertaste nie.</li>
         <li>Im <b>Störfeld des Warden</b> lädt er nur sehr langsam, bei einem <b>EMP</b> gar nicht.</li>
         <li>Gelingt der Sprung, verlieren die Verfolger deine Spur: etwa 2 Minuten kommen keine neuen T.R.U.-Wellen. Die <b>Fahndung sinkt dadurch nicht</b>. Weil die Fahndung pro System gilt, sucht dich im Zielsystem meist niemand – außer du wirst dort schon gesucht. Springst du zurück, geht die Jagd sofort weiter.</li>
         <li>Ohne genug Treibstoff für den Sprung geht es nicht.</li></ul></li>
@@ -14694,7 +14703,7 @@ const GUIDE = [
       <li><b>Wie kommt man davon?</b>
         <ul><li>Fahndung senken: Strafe zahlen, Kaution, Bestechen oder Ausrede (siehe „🚨 Fahndung & Polizei“).</li>
         <li>In ein ☠ Anarchie-System fliehen.</li>
-        <li><b>Notsprung</b> am Sprungtor (J): schwer, aber möglich. Danach haben die Verfolger etwa 2 Minuten deine Spur verloren.</li></ul></li>
+        <li><b>Notsprung</b> am Sprungtor (J oder Leertaste): schwer, aber möglich. Danach haben die Verfolger etwa 2 Minuten deine Spur verloren.</li></ul></li>
     </ul>` };
   const i = GUIDE.findIndex(s => s.t.includes('Fahndungsstufen & T.R.U.')); GUIDE.splice(i >= 0 ? i + 1 : GUIDE.length, 0, entry);
 })();
@@ -14842,6 +14851,7 @@ const GUIDE = [
       <li>Die Stimmen kommen von deinem Browser bzw. Gerät. Klang und Auswahl hängen davon ab.</li>
       <li>Funksprüche werden <b>bis zum Ende</b> vorgelesen. Das Funkfenster bleibt so lange offen.</li>
       <li>Kommen mehrere Funksprüche, werden sie <b>nacheinander</b> vorgelesen.</li>
+      <li><b>Geldbeträge:</b> In Funksprüchen und Breaking News steht „<b>Credits</b>“ ausgeschrieben (sonst „Cr“), damit es richtig vorgelesen wird.</li>
       <li>Ein Klick auf das Funkfenster schließt es und beendet das Vorlesen.</li>
     </ul>` });
   ins('So benutzt du die Anleitung', { t: '❓ Häufige Fragen', k: 'faq fragen hilfe problem warum wie', h: `
