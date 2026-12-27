@@ -403,6 +403,7 @@ mark{background:#ffd700;color:#000;border-radius:2px}
 #modal.comm-mode{background:transparent;justify-content:flex-start;align-items:flex-end;pointer-events:none}
 #modal.comm-mode .modal-box{pointer-events:auto;margin:0 0 178px 20px;max-height:calc(100vh - 190px);overflow-y:auto;max-width:560px;width:auto;border-width:2px;animation:commIn .25s ease-out;background:linear-gradient(rgba(8,18,34,.96),rgba(4,10,20,.96))}
 @keyframes commIn{from{transform:translateY(30px) scaleY(.2);opacity:0}to{transform:none;opacity:1}}
+.comm-box.vps{border-color:#c88a14;background:linear-gradient(180deg,#14161a,#1c1508);box-shadow:0 0 26px rgba(255,174,26,.35),inset 0 0 0 1px #c9ced6}.comm-box.vps .comm-head{background:#101215;color:#ffcf6a;border-bottom:2px solid #ffae1a}.comm-box.vps .comm-led{background:#ffae1a}
 .comm-box.tru{border-color:#9a1426;background:linear-gradient(180deg,#0b0b0d,#160609);box-shadow:0 0 30px rgba(160,16,36,.55),inset 0 0 0 1px #eceef0}.comm-box.tru .comm-head{background:#0a0a0c;color:#eceef0;border-bottom:2px solid #8a1020}.comm-box.tru .comm-led{background:#ff2030}
 #trucine{position:fixed;inset:0;z-index:9000;background:#000;cursor:pointer;transition:opacity .4s}#trucine.out{opacity:0}#trucine canvas{display:block;width:100%;height:100%}#trucine .tc-skip{position:absolute;right:16px;bottom:12px;color:#888;font:12px sans-serif;z-index:2}
 .comm-box.police{border-color:#3a7aff}.comm-box.pirate{border-color:#ff3a3a}.comm-box.trader{border-color:#ffb030}.comm-box.bounty{border-color:#ff40ff}.comm-box.boss{border-color:#ff2020;box-shadow:0 0 30px rgba(255,0,0,.4)}
@@ -531,6 +532,7 @@ mark{background:#ffd700;color:#000;border-radius:2px}
 .gn-boot-bar i{display:block;height:100%;background:linear-gradient(90deg,#1ad8ff,#7affd8);box-shadow:0 0 10px #5ae8ff;animation:fill 1.3s ease-out forwards;width:0}
 @keyframes fill{to{width:100%}}
 .mdet{display:flex;flex-direction:column;gap:8px}
+.bposter{display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid #803030;border-radius:8px;background:linear-gradient(135deg,rgba(90,20,20,.35),rgba(20,10,10,.5))}.bposter p{margin:6px 0}.bp-pic{position:relative;flex:none;width:120px;border:2px solid #c84a4a;border-radius:6px;overflow:hidden;background:#1a0c0c}.bp-pic img{display:block;width:120px;height:120px;filter:sepia(.35) contrast(1.1)}.bp-pic span{position:absolute;left:0;right:0;bottom:0;background:rgba(160,20,20,.85);color:#fff;font:bold 12px sans-serif;letter-spacing:3px;text-align:center;padding:2px 0}.bp-txt{flex:1;min-width:0}
 .md-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .md-client{display:flex;gap:10px;align-items:center}
 .md-client img{width:80px;height:80px;border-radius:10px;border:2px solid #2a5a8a}
@@ -623,7 +625,8 @@ body.commmodal #commauto{visibility:hidden}
 .mt-info{font-size:13px}
 .mt-info .mt-gal{font-size:12px;padding:3px 10px!important}
 .mt-crumb{color:#cde;margin-left:4px}
-.mt-chip{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 10px;border:1px solid #ffd700;border-radius:14px;color:#ffd700;background:rgba(0,0,0,.3)}
+.mt-chip{display:inline-block;line-height:1.8;padding:2px 4px 2px 10px;border:1px solid #ffd700;border-radius:14px;color:#ffd700;background:rgba(0,0,0,.3)}
+.mt-chip button{margin-left:6px;vertical-align:middle}
 .mt-chip.wp{border-color:#4affff;color:#4affff}
 .mt-chip button{padding:1px 7px!important;margin:0!important}
 .lg-sec i{margin-right:2px!important;width:9px!important;height:9px!important}
@@ -642,6 +645,7 @@ body.commmodal #commauto{visibility:hidden}
 .ms-acts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .ms-acts button{width:100%}
 .mm-btns{display:flex;gap:4px;flex-shrink:0}
+#mapside .mm-row{flex-direction:column;align-items:stretch}#mapside .mm-txt{min-width:0;overflow-wrap:anywhere}#mapside .mm-btns{justify-content:flex-end}.mm-meta{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:#9ab;margin-top:3px}.mm-meta span{white-space:nowrap}
 
 .gn-card{cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
 .gn-card:hover{transform:translateX(4px);box-shadow:0 0 18px color-mix(in srgb,var(--c) 35%,transparent);border-color:var(--c)!important}
@@ -903,7 +907,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.57.31';
+const GAME_VERSION = '0.57.36';
 // Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
 const GAME_CHANNEL = 'L';
 // Speicher: Live nutzt die Schlüssel „ksa_…“. Die Beta speichert getrennt unter „ksab_…“
@@ -1727,6 +1731,7 @@ function npcFoe(a, b) {
   if (!a || !b || a === b || b.dead) return false;
   const P = k => k === 'pirate' || k === 'bounty' || k === 'boss';
   if (a.kind === 'trader') return false;
+  if (a.vps) return P(b.kind) || (b.lastAtk && b.lastAtk.vcv === a.vcv && b.kind !== 'police') ; if (b.vps || b.hauler) return P(a.kind) && (b.hauler || b.lastAtk === a); // 0.57.32: VPS kämpft nur gegen Piraten und Angreifer des Konvois
   if (a.kind === 'police' && P(b.kind)) return true;
   if (P(a.kind) && (b.kind === 'trader' || b.kind === 'police')) return true;
   if (a.fac && b.fac && a.fac !== b.fac) { const r = facRel(a.fac, b.fac); if (r <= -60 && b.kind !== 'trader') return true; if (r <= -40 && (P(a.kind) || P(b.kind))) return true; }
@@ -1757,7 +1762,7 @@ function polUpdate() {
 function polDay() {
   // langsame Rückkehr zur Grundstimmung
   for (const k in G.rel) { const b = BASE_REL[k] || 0; if (Math.random() < 0.3) G.rel[k] += Math.sign(b - G.rel[k]); }
-  worldDay(); newsDay(); warDay();
+  worldDay(); newsDay(); if (typeof vpsNewsDay === 'function') vpsNewsDay(); warDay();
   if (Math.random() > 0.38) return;
   // 0.57.20: Wer mit wem? Nachbarn mit gemeinsamer Grenze, laufende Kriege und die Fraktion des Spielers sind häufiger beteiligt
   const [a, b] = polPair(); const A = FACTIONS[a].name, B = FACTIONS[b].name;
@@ -1945,6 +1950,7 @@ function localNews(sys) {
     P('🕶', `Schwarzmarkt in ${n} boomt: Glühkraut und Waffen so billig wie nie. Wer Mut hat, macht hier Geld.`, 2);
     P('💀', `Keine Polizei, keine Regeln: In ${n} wurde gestern ein Frachter am helllichten Tag geentert.`);
     P('🍺', `In den Spelunken von ${n} wird ein neuer Söldnerführer gefeiert. Er sucht noch Piloten.`);
+    P('🛳', `Großfrachter der VPS fahren durch ${n} – schwer bewacht. Die Banden schauen zu und warten auf ihre Chance.`);
   } else {
     if (pl >= 4) { P('👮', `Kontrollen verschärft: Die Behörden von ${n} scannen jedes einfliegende Schiff. Schmuggler meiden das System.`, 2); P('🚧', `Ausgangssperre auf den Handelsdecks von ${n} ab 22 Uhr Bordzeit.`); }
     else if (pl <= 1) P('🌫', `Kaum Polizei in ${n}: Die Bürger fordern mehr Patrouillen. Piraten werden dreister.`, 2);
@@ -2142,6 +2148,26 @@ function logoWithSub(w = 760) {
 // Beta-/Testmodus-Hinweise nur zwischen „// <BETA>“ und „// </BETA>“ – der Live-Build entfernt sie (build.js).
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.57.36', t: 'Ruhigere Gefechte und Tanker mit Portal', g: [
+    ['Neue Inhalte', ['Der GFN-Tanker kommt jetzt durch ein eigenes Portal ins System, fliegt zu dir, betankt dich und verschwindet danach wieder durch ein Portal.', 'Beim Tanken siehst du den Tankschlauch und einen Fortschrittsbalken.']],
+    ['Verbessert', ['Das Betanken im All dauert länger: beim GFN etwa 10 Sekunden, bei hilfsbereiten Schiffen etwa 6 Sekunden.', 'Piraten kommen in Wellen mit Atempause: Hast du eine Welle abgewehrt, bleibt es eine Weile ruhig – auch in Anarchie-Systemen.', 'Piraten springen nacheinander und oft an verschiedenen Stellen ein, nicht mehr direkt bei dir. Jäger suchen dich erst eine Weile.', 'Piratenjagd: Die Ziele sind in kleinen Trupps über das System verteilt.', 'Die Geleitschiffe der VPS sind deutlich schwächer: weniger Hülle, Schild und Schaden. Die Aegis lädt Schilde langsamer auf, die Rampart fährt seltener mit. Auch die Großfrachter halten weniger aus.']],
+    ['Fehler behoben', ['Das laute Rauschen („Staubsauger“) mitten im Kampf ist weg. Es kam von Schiffen, die in deiner Nähe von einem Planeten oder einer Station starteten oder ins System sprangen.']],
+  ] },
+  { v: '0.57.35', t: 'Boss-Kopfgelder und Verkehr passend zum System', g: [
+    ['Neue Inhalte', ['Boss-Kopfgelder im Missionsboard: Jagd gezielt einen Piraten-Boss. Der Steckbrief erzählt, warum er gesucht wird – oft mit einem zufällig erzeugten Fahndungsbild.', 'Der Boss erscheint erst, wenn du den Auftrag angenommen hast, und wartet im Zielsystem. Findest du ihn, meldet er sich per Funk – mit dem Gesicht aus dem Steckbrief.', 'Verkehr passend zum System: Passagierliner in der Hauptstadt, Schwerlastfrachter in Industriesystemen, Bergbauschiffe am Asteroidenfeld, Luxusyachten, Forschungsschiffe, Schmuggler im Piratennebel und mehr.', 'Missionen auf der Karte: Ein Klick auf eine angenommene Mission öffnet die Details mit dem Knopf „Ziel als Route festlegen“.']],
+    ['Verbessert', ['Bosse tauchen nur noch über Boss-Kopfgelder auf, nicht mehr zufällig.', 'Alle Systeme sind noch belebter – vor allem Hauptstädte und Industriesysteme.', 'Piratenjagd und Überfall: Kommst du mit aktivem Auftrag im Zielsystem an, sind die Ziele auch wirklich da. Fehlen noch Abschüsse, kommen nach kurzer Zeit neue.', 'Greifst du einen VPS-Konvoi an, flieht der Großfrachter nicht mehr zum Sprungtor. Er dreht nur langsam ab – du hast Zeit, erst das Geleit zu erledigen.', 'Letzte Funksprüche gibt es jetzt bei allen Schiffen: Händler, Polizei, Kriegsschiffe, VPS, T.R.U. und Bosse. Wer schwer beschädigt funkt, brennt im Hintergrund und schreit kurz vor der Explosion.', 'Die Missionsliste auf der Karte ist übersichtlicher und nichts wird mehr abgeschnitten.']],
+  ] },
+  { v: '0.57.34', t: 'Belebtere Systeme, größere Tanks', g: [
+    ['Verbessert', ['Alle Systeme sind belebter: mehr Frachter, öfter neuer Verkehr. In Anarchie-Systemen streifen von Anfang an Piratengruppen umher.', 'Ein Teil der Piraten jagt dich, der Rest überfällt Händler – so ist auch ohne Angriff auf dich mehr los.', 'Alle Schiffe haben doppelt so große Tanks. Verbrauch und Sprungkosten bleiben gleich, die Reichweite verdoppelt sich.']],
+    ['Fehler behoben', ['Die Meldung „Piratenschiffe auf dem Radar“ kam, obwohl gar keine Piraten einsprangen – oft war es nur ein Frachter. Jetzt springen die Piraten wirklich ein.', 'VPS-Geleitschiffe haben dich manchmal grundlos angegriffen (z. B. wenn du mit der Händlergilde verfeindet warst oder eine Gilden-Patrouille angegriffen hast). Die VPS greift jetzt nur an, wenn du ihren Konvoi angreifst.']],
+  ] },
+  { v: '0.57.33', t: 'Neue Großfrachter und VPS-Funkbild', g: [
+    ['Neue Inhalte', ['Drei neue Großfrachter-Typen im VPS-Konvoi: Tankfrachter, Erzfrachter und Kühlfrachter – jeder mit eigenem Aussehen, eigener Ladung und eigenem Tresor.', 'Die VPS hat ein eigenes Funkbild: Barett mit Abzeichen, Headset und graphitgraue Jacke mit Bernstein-Streifen.']],
+    ['Verbessert', ['Großfrachter tragen keinen VPS-Schriftzug mehr. Über dem Schiff steht jetzt, wem es gehört, z. B. „Händlergilde · im VPS-Geleit“.']],
+  ] },
+  { v: '0.57.32', t: 'VPS-Konvois und Großfrachter', g: [
+    ['Neue Inhalte', ['Großfrachter: riesige Handelsschiffe mit wertvoller Ladung und Bordtresor. Sie fahren nur im Konvoi.', 'VPS – Vanguard Protection Services: Die private Sicherheitsfirma begleitet jeden Großfrachter mit Pike, Halberd, Aegis und Rampart. Am häufigsten in Anarchie-Systemen.', 'Wer den Konvoi angreift, kämpft gegen das ganze Geleit. Das Schildschiff Aegis lädt die Schilde der anderen auf.', 'Funk mit dem VPS-Geleit, eigene VPS-Funkfenster.', 'G-Net: Meldungen über die VPS, ihre Konvois und Überfälle.', 'Anleitung: neuer Artikel „VPS – Vanguard Protection Services“, Schiffs-Chronik mit allen VPS-Schiffen.']],
+  ] },
   { v: '0.57.31', t: 'BLACK CITADEL', g: [
     ['Verbessert', ['Das T.R.U.-Hauptquartier heißt jetzt BLACK CITADEL – überall im Spiel, auch im Funk und beim Vorlesen.', 'Das Kopfbild in den Menüs der BLACK CITADEL ist bei jeder Fenstergröße vollständig zu sehen.']],
   ] },
@@ -5867,6 +5893,26 @@ const NPC_DEF = {
   patrol: { shape: 'valkyrie', color: '#5a9aff', hull: 150, shield: 90, speed: 400, turn: 3.0, dmg: 12, label: 'Kriegsschiff' },
 };
 const PATROL_NAMES = { fed: ['Wächter', 'Bastion', 'Gerechtigkeit', 'Adler'], guild: ['Goldfalke', 'Kontor', 'Dukat', 'Wechsel'], pirates: ['Blutklinge', 'Säbel', 'Krummdolch', 'Schädel'], konzern: ['Hammer', 'Amboss', 'Schmelzer', 'Turbine'], bund: ['Ährenfeld', 'Freiheit', 'Pionier', 'Präriewolf'], orden: ['Stern', 'Orakel', 'Prisma', 'Nebelseher'] };
+// 0.57.35: Verkehr passend zum System – jede Wirtschaft hat ihre eigenen zivilen Schiffstypen (Name, Form, Größe, Ladung)
+const TRAFFIC = {
+  hauptstadt: { mul: 1.4, types: [['Passagierliner', 'pendler', 1.15, ['lux', 'basis']], ['Linienkurier', 'kurier', 0.9, ['tech', 'med']], ['Regierungsshuttle', 'sperling', 0.85, ['tech']], ['Frachter', 'lastesel', 1.05, ['basis', 'ind']]] },
+  agrar: { mul: 1.1, types: [['Agrarfrachter', 'lastesel', 1.05, ['basis']], ['Kühlfrachter', 'albatros', 1.05, ['basis', 'med']], ['Farmshuttle', 'sperling', 0.85, ['basis']]] },
+  industrie: { mul: 1.3, types: [['Schwerlastfrachter', 'mammut', 1.05, ['ind', 'roh']], ['Erzfrachter', 'lastesel', 1.05, ['roh']], ['Werftschlepper', 'bulle', 1.0, ['ind']]] },
+  bergbau: { mul: 1.0, types: [['Bergbauschiff', 'bulle', 1.0, ['roh'], 'mine'], ['Erzfrachter', 'lastesel', 1.05, ['roh']], ['Prospektor', 'sperling', 0.85, ['roh'], 'mine']] },
+  forschung: { mul: 0.9, types: [['Forschungsschiff', 'komet', 1.0, ['tech', 'med']], ['Kurier', 'kurier', 0.9, ['tech']], ['Laborfrachter', 'albatros', 1.05, ['med', 'tech']]] },
+  luxus: { mul: 1.2, types: [['Luxusyacht', 'falke', 0.95, ['lux']], ['Kreuzfahrtschiff', 'palast', 1.2, ['lux']], ['Passagierliner', 'pendler', 1.15, ['lux', 'basis']]] },
+  grenze: { mul: 0.8, types: [['Siedlerschiff', 'albatros', 1.05, ['basis', 'ind']], ['Versorger', 'lastesel', 1.05, ['basis', 'med']], ['Prospektor', 'sperling', 0.85, ['roh']]] },
+  piraten: { mul: 0.7, types: [['Schmuggler', 'phantom', 0.95, ['ill']], ['Schieber', 'korsar', 1.0, ['ill', 'lux']], ['Schrottsammler', 'bulle', 1.0, ['roh']]] },
+};
+function trafficOf(sys) { return TRAFFIC[SYSTEMS[sys] && SYSTEMS[sys].econ] || TRAFFIC.grenze; }
+function trafficStyle(n) {
+  const T = pick(trafficOf(G.sys).types); const [name, shape, sz, cats, job] = T;
+  n.shape = shape; n.sz = sz; n.tclass = name; n.name = name + ' ' + pick(SURNAMES);
+  const gk = Object.keys(GOODS).filter(k => cats.includes(GOODS[k].cat) && !GOODS[k].spec); if (gk.length) { n.cargo = {}; for (let i = 0; i < 2; i++) { const g = pick(gk); n.cargo[g] = (n.cargo[g] || 0) + randi(2, 6); } }
+  if (cats.includes('ill')) { n.indep = true; n.smuggler = true; }
+  if (['mammut', 'palast', 'pendler'].includes(shape)) { n.hull *= 1.6; n.maxHull *= 1.6; n.shield *= 1.4; n.maxShield *= 1.4; n.speed *= 0.8; n.turn *= 0.8; } else if (sz < 1) { n.speed *= 1.15; n.hull *= 0.8; n.maxHull *= 0.8; }
+  if (job === 'mine' && typeof fieldOf === 'function') { const F = fieldOf(G.sys); if (F && Math.random() < 0.7) n.dest = { x: F.x + rand(-500, 500), y: F.y + rand(-500, 500) }; }
+}
 function spawnNPC(kind, x, y, extra = {}) {
   const d = NPC_DEF[kind]; const lvl = 1 + (G.pilot.level - 1) * 0.12;
   const scale = kind === 'pirate' || kind === 'bounty' || kind === 'boss' ? lvl : 1;
@@ -5875,6 +5921,7 @@ function spawnNPC(kind, x, y, extra = {}) {
   if (kind === 'police') { n.fac = n.fac || sysOwner(G.sys) || 'fed'; if (n.fac === 'pirates' || n.fac === 'bund') n.fac = 'fed'; n.name = (n.fac === 'fed' ? 'Polizei ' : FACTIONS[n.fac].name.split(/[- ]/)[0] + '-Wache ') + pick(['Alpha', 'Bravo', 'Delta', 'Echo', 'Kilo', 'Sierra']) + '-' + randi(1, 99); }
   if (kind === 'police' && n.cruiser) { n.hull = n.maxHull = 420; n.shield = n.maxShield = 280; n.dmg = 15; n.speed = 330; n.turn = 2.1; n.color = '#c8d8ff'; n.turrets = NPC_TURRETS.cruiser.map(t => Object.assign({}, t)); n.name = 'Polizeikreuzer ' + pick(['Wächter', 'Bollwerk', 'Gerechtigkeit', 'Paragraf', 'Ordnung']) + '-' + randi(1, 9); }
   if (kind === 'trader') { n.fac = n.fac || 'guild'; if (!extra.fac && Math.random() < 0.45) n.indep = true; } // freie Händler ohne Fraktion
+  if (kind === 'trader' && !extra.convoy && !extra.noStyle && !extra.fac && G.sys && SYSTEMS[G.sys]) trafficStyle(n);
   if (kind === 'pirate' || kind === 'bounty' || kind === 'boss') n.fac = n.fac || 'pirates';
   if (kind === 'patrol') { const F = FACTIONS[n.fac]; n.shape = F.ship; n.color = F.color; n.name = F.icon + ' ' + pick(PATROL_NAMES[n.fac]) + '-' + randi(1, 99); const lv = 1 + (G.pilot.level - 1) * 0.08; n.hull *= lv; n.maxHull *= lv; n.shield *= lv; n.maxShield *= lv; n.dmg *= lv; }
   if (kind === 'pirate') n.name = 'Pirat ' + pick(['Hyäne', 'Geier', 'Ratte', 'Schakal', 'Krähe', 'Viper']);
@@ -5893,12 +5940,14 @@ function pickTraderDest(n) {
 function npcDestPos(n) { return n.dest.loc ? locPos(n.dest.loc) : n.dest; }
 function piratesHostile() { return G.faction !== 'pirates' && G.rep.pirates < 25; }
 function policeHostile() { return G.wanted >= (G.faction && G.faction === sysOwner(G.sys) ? 60 : 30); }
-function npcRadius(n) { if (n.ast) return n.r * 0.85; if (n.gfn) return 70; if (n.tru) return TRU[n.tru].r; if (n.cruiser) return 30; return { trader: 18, pirate: 16, police: 16, bounty: 22, boss: 75, patrol: 18 }[n.kind] || 16; }
+function npcRadius(n) { if (n.ast) return n.r * 0.85; if (n.gfn) return 70; if (n.tru) return TRU[n.tru].r; if (n.vps) return VPS[n.vps].r; if (n.hauler) return haulerDef(n).r; if (n.cruiser) return 30; if (n.sz && n.kind === 'trader') return Math.round(16 * n.sz); return { trader: 18, pirate: 16, police: 16, bounty: 22, boss: 75, patrol: 18 }[n.kind] || 16; }
 
 function populateSystem() {
   W.npcs = []; W.shots = []; W.drops = []; W.parts = []; W.debris = []; W.rings = []; W.missiles = []; W.pmis = []; W.beams = []; W.tractor = []; W.pend = []; W.wrecks = []; W.target = null; W.truT = null; W.truPend = null; W.sos = null; W.sosT = null; W.truMisMsg = false; W.truCarMsg = false;
   const sec = sysSec(G.sys);
-  for (let i = 0; i < 3 + randi(0, 2); i++) { const a = Math.random() * TAU, d = rand(800, 3500) * sysF(G.sys); spawnNPC('trader', Math.cos(a) * d, Math.sin(a) * d); }
+  for (let i = 0; i < Math.round((5 + randi(0, 3)) * trafficOf(G.sys).mul); i++) { const a = Math.random() * TAU, d = rand(800, 3500) * sysF(G.sys); spawnNPC('trader', Math.cos(a) * d, Math.sin(a) * d); }
+  // 0.57.34: unsichere Systeme sind von Anfang an belebt – umherstreifende Piratengruppen (weit weg vom Einflugpunkt)
+  if (sec <= 1) for (let g = 0; g < (sec === 0 ? randi(1, 3) : randi(0, 1)); g++) { const a = Math.random() * TAU, d = rand(2600, 4200) * sysF(G.sys); const cx = Math.cos(a) * d, cy = Math.sin(a) * d; for (let i = 0; i < randi(1, 3); i++) spawnNPC('pirate', cx + rand(-150, 150), cy + rand(-150, 150)); }
   const pl = policeLevel(G.sys);
   for (let i = 0; i < Math.round(pl * 1.2 * Math.sqrt(sysF(G.sys))); i++) { const a = Math.random() * TAU, d = rand(800, 3000) * sysF(G.sys); spawnNPC('police', Math.cos(a) * d, Math.sin(a) * d); }
   // Fraktionsschiffe: Hausherr patrouilliert, Kriegsgegner greifen an
@@ -5906,7 +5955,7 @@ function populateSystem() {
   if (own) for (let i = 0; i < randi(1, 2); i++) { const a = Math.random() * TAU, d = rand(900, 3200) * sysF(G.sys); spawnNPC('patrol', Math.cos(a) * d, Math.sin(a) * d, { fac: own }); }
   const foes = FAC_KEYS.filter(f => f !== own && (own ? atWar(own, f) : Math.random() < 0.35));
   if (foes.length && Math.random() < 0.6) { const f = pick(foes); const a = Math.random() * TAU, d = rand(1500, 3200) * sysF(G.sys); const cnt = randi(1, 3); for (let i = 0; i < cnt; i++) spawnNPC('patrol', Math.cos(a) * d + rand(-150, 150), Math.sin(a) * d + rand(-150, 150), { fac: f }); if (own) for (let i = 0; i < cnt; i++) spawnNPC('patrol', Math.cos(a) * d * 0.6 + rand(-200, 200), Math.sin(a) * d * 0.6 + rand(-200, 200), { fac: own }); if (own) msg(`⚔ Krieg! Schiffe von ${FACTIONS[f].name} kämpfen hier gegen ${FACTIONS[own].name}.`, '#ff9a4a'); }
-  W.spawnT = rand(12, 25); W.grace = 8; W.bountySpawned = {}; W.pods = []; W.collGrace = 1.5; W.bgState = {}; scanReset(); spawnAsteroids(); genNebulae();
+  W.spawnT = rand(12, 25); W.grace = 8; W.pirQ = []; W.pirFight = false; W.pirKill = 0; W.pirCd = rand(20, 40); W.gfnPortal = null; W.bountySpawned = {}; vpsPopulate(); W.pods = []; W.collGrace = 1.5; W.bgState = {}; scanReset(); spawnAsteroids(); genNebulae();
 }
 // 0.57.8: Neue Schiffe erscheinen nie aus dem Nichts – sie springen durch ein Sprungtor ein oder starten von einem Planeten bzw. einer Station.
 // near: Ankunftsort möglichst nah an diesem Punkt · gateOnly: nur Sprungtore (z. B. große Schiffe)
@@ -5933,22 +5982,50 @@ function spawnArrive(kind, extra, near, opt = {}) {
 }
 function arriveFx(x, y, gate, r = 18) {
   const near = Math.hypot(x - G.pos.x, y - G.pos.y) < 2600;
-  if (gate) { W.rings.push({ x, y, r: 6, life: 0.55, max: 0.55, c: '#9ad8ff', grow: r * 4 + 40 }); for (let i = 0; i < 10; i++) { const a = Math.random() * TAU; W.parts.push({ x, y, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, life: 0.4, max: 0.4, color: '#cfeaff', size: 3 }); } if (near) sfxAt('warp', x, y, 2600); }
-  else { W.rings.push({ x, y, r: 4, life: 0.4, max: 0.4, c: '#ffd27a', grow: r * 2 + 20 }); if (near) sfxAt('takeoff', x, y, 1800); }
+  if (gate) { W.rings.push({ x, y, r: 6, life: 0.55, max: 0.55, c: '#9ad8ff', grow: r * 4 + 40 }); for (let i = 0; i < 10; i++) { const a = Math.random() * TAU; W.parts.push({ x, y, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, life: 0.4, max: 0.4, color: '#cfeaff', size: 3 }); } if (near) sfxArrive(x, y); }
+  else { W.rings.push({ x, y, r: 4, life: 0.4, max: 0.4, c: '#ffd27a', grow: r * 2 + 20 }); } // Start von Planet/Station: kein Ton (0.57.36)
 }
 function spawnAway(kind, dmin = 1300, dmax = 1800, extra) { const a = Math.random() * TAU, d = rand(dmin, dmax); return spawnNPC(kind, G.pos.x + Math.cos(a) * d, G.pos.y + Math.sin(a) * d, extra); }
+// ---------- 0.57.36: Piratenwellen mit Atempause ----------
+// Solange eine Welle kämpft, springt keine neue ein. Ist sie besiegt (oder abgehängt), bleibt es eine Weile ruhig.
+const PIR_WAVE = { calm: [[50, 85], [60, 100], [75, 120], [90, 150]], stagger: [1.5, 6], minDist: 2400, near: 3200 };
+function pirWaveShip(n) { return n.kind === 'pirate' && !n.dead && !n.guard && !n.raidConvoy && !n.misTarget; }
+// Bedrohung: irgendein Pirat in der Nähe – oder Jäger einer Welle, die noch im System unterwegs sind
+function pirThreat() { return piratesHostile() && W.npcs.some(n => n.kind === 'pirate' && !n.dead && Math.hypot(n.x - G.pos.x, n.y - G.pos.y) < (n.hunt && pirWaveShip(n) ? 9000 : PIR_WAVE.near)); }
+// Ankunftsorte für eine Gruppe: verteilt über Tore und Landeplätze, möglichst nicht direkt beim Spieler
+function pirArrivePoints() {
+  const all = arrivePoints('pirate'); const far = all.filter(p => Math.hypot(p.x - G.pos.x, p.y - G.pos.y) > PIR_WAVE.minDist);
+  if (far.length) return far;
+  return all.sort((a, b) => Math.hypot(b.x - G.pos.x, b.y - G.pos.y) - Math.hypot(a.x - G.pos.x, a.y - G.pos.y)).slice(0, 1);
+}
+function pirQueueWave(cnt, hunt) {
+  const pts = pirArrivePoints(); if (!pts.length) return; const main = pick(pts), split = Math.random() < 0.6; let at = 0; W.pirQ = W.pirQ || [];
+  W.pirCd = rand(...PIR_WAVE.calm[sysSec(G.sys) | 0]); // auch nach umherstreifenden Gruppen nicht sofort die nächste
+  for (let i = 0; i < cnt; i++) { W.pirQ.push({ t: at, hunt, p: split && i ? pick(pts) : main, first: i === 0 }); at += rand(PIR_WAVE.stagger[0], PIR_WAVE.stagger[1]); }
+}
+function pirWaves(dt) {
+  if (W.pirCd > 0) W.pirCd -= dt;
+  if (W.pirQ && W.pirQ.length) { const due = []; W.pirQ = W.pirQ.filter(q => { q.t -= dt; if (q.t > 0) return true; due.push(q); return false; });
+    for (const q of due) { const n = spawnArrive('pirate', q.hunt ? { hunt: true, huntT: rand(4, 18) } : {}, null, { point: q.p }); if (q.hunt) n.wander = { x: rand(-3000, 3000), y: rand(-3000, 3000) };
+      if (q.first && q.hunt && piratesHostile()) msg('⚠ Piratenschiffe auf dem Radar!', '#ff7a7a'), sfx('alarm'); } return; }
+  W.pirChk = (W.pirChk || 0) - dt; if (W.pirChk > 0) return; W.pirChk = 0.5;
+  if (pirThreat()) { W.pirFight = true; return; }
+  if (W.pirFight) { W.pirFight = false; W.pirCd = rand(...PIR_WAVE.calm[sysSec(G.sys) | 0]); if (W.pirKill > 0 && !hostilesNear(PIR_WAVE.near)) msg('✅ Piratenwelle abgewehrt – vorerst ist Ruhe.', '#7affb8'); W.pirKill = 0; }
+}
 function spawnManager(dt) {
-  W.grace -= dt; W.spawnT -= dt;
+  W.grace -= dt; W.spawnT -= dt; pirWaves(dt);
   const sec = sysSec(G.sys);
   if (W.spawnT <= 0) {
-    W.spawnT = rand(18, 35);
-    const traders = W.npcs.filter(n => n.kind === 'trader').length;
-    if (traders < Math.round(5 * Math.sqrt(sysF(G.sys)))) spawnArrive('trader');
+    W.spawnT = rand(10, 20); // 0.57.34: belebter – öfter Verkehr
+    const traders = W.npcs.filter(n => n.kind === 'trader' && !n.hauler).length;
+    if (traders < Math.round(8 * trafficOf(G.sys).mul * Math.sqrt(sysF(G.sys)))) { spawnArrive('trader'); if (Math.random() < 0.5) spawnArrive('trader'); }
     const pirates = W.npcs.filter(n => n.kind === 'pirate').length;
     const p = [0.85, 0.55, 0.3, 0.12][sec] + sysMod(G.sys, 'pirates') * 0.15;
-    if (W.grace <= 0 && pirates < 6 && Math.random() < p) {
-      const cnt = randi(1, sec <= 1 ? 3 : 2) + (threatScale().hp >= 2 ? 1 : 0) + (G.wst && G.wst[G.sys] && G.wst[G.sys].pir >= 65 ? 1 : 0); const P = arrivePoint('pirate', G.pos); // stärkere Spieler und Piratennester → größere Gruppen for (let i = 0; i < cnt; i++) spawnArrive('pirate', { hunt: true }, G.pos, { point: P });
-      if (piratesHostile()) msg('⚠ Piratenschiffe auf dem Radar!', '#ff7a7a'), sfx('alarm');
+    if (W.grace <= 0 && pirates < 8 && !(W.pirCd > 0) && !W.pirFight && !(W.pirQ && W.pirQ.length) && Math.random() < p) {
+      const cnt = randi(1, sec <= 1 ? 3 : 2) + (threatScale().hp >= 2 ? 1 : 0) + (G.wst && G.wst[G.sys] && G.wst[G.sys].pir >= 65 ? 1 : 0); // stärkere Spieler und Piratennester → größere Gruppen
+      // 0.57.34: Fehler behoben – die Piraten sprangen nie ein (Schleife stand im Kommentar), nur die Meldung kam. Ein Teil der Gruppen jagt dich, der Rest streift umher und überfällt Händler.
+      // 0.57.36: Die Schiffe kommen nacheinander und oft an verschiedenen Stellen an, nicht direkt beim Spieler.
+      pirQueueWave(cnt, Math.random() < 0.5);
     }
     const pl = policeLevel(G.sys); if (pl >= 1 && W.npcs.filter(n => n.kind === 'police').length < Math.round(pl * 1.2 * Math.sqrt(sysF(G.sys)))) { const cr = pl >= 2 && W.npcs.filter(n => n.cruiser).length < (pl >= 3 ? 2 : 1) && Math.random() < 0.4; spawnArrive('police', cr ? { cruiser: true } : {}, null, { gateOnly: cr }); }
     const own = sysOwner(G.sys); const pats = W.npcs.filter(n => n.kind === 'patrol');
@@ -5962,21 +6039,44 @@ function spawnManager(dt) {
     for (let i = 0; i < m.need - m.kills + 1; i++) toughen(spawnNPC('patrol', Math.cos(a) * d + rand(-200, 200), Math.sin(a) * d + rand(-200, 200), { fac: m.efac, warTarget: true }), m.diff);
     msg(`⚔ Kriegseinsatz: Feindliche Schiffe von ${FACTIONS[m.efac].name} geortet!`, '#ffd700');
   }
-  bossSpawnCheck(); spawnJobExtras();
+  missionTargets(dt); bossSpawnCheck(); spawnJobExtras(); vpsSpawnCheck(dt);
   // Kopfgeldziele
   for (const m of G.missions) if (m.type === 'bounty' && m.sys === G.sys && !m.done && !W.bountySpawned[m.id]) {
-    W.bountySpawned[m.id] = true; const a = Math.random() * TAU, d = rand(2200, 3600) * sysF(G.sys);
+    W.bountySpawned[m.id] = true; if (m.boss != null) { spawnMissionBoss(m); continue; } const a = Math.random() * TAU, d = rand(2200, 3600) * sysF(G.sys);
     const b = spawnNPC('bounty', Math.cos(a) * d, Math.sin(a) * d, { name: m.target, missionId: m.id }); toughen(b, m.diff); if (m.mw) { b.hull *= 1.8; b.maxHull *= 1.8; b.shield *= 1.8; b.maxShield *= 1.8; b.dmg *= 1.2; b.name = '🎯 ' + m.target; msg(`🎯 Most Wanted ${m.target} ist im System!`, '#ff5a5a'); sfx('alarm'); }
     for (let i = 0; i < m.escorts; i++) toughen(spawnNPC('pirate', b.x + rand(-80, 80), b.y + rand(-80, 80), { guard: b }), m.diff);
   }
 }
 
+// 0.57.35: Missionsziele erscheinen, sobald du mit aktivem Auftrag im Zielsystem ankommst (Piratenjagd, Überfall). Sind alle Ziele weg, kommen nach kurzer Zeit neue.
+function missionTargets(dt) {
+  W.misT = W.misT || {};
+  for (const m of G.missions) {
+    if (m.done || m.sys !== G.sys || (m.type !== 'hunt' && m.type !== 'raid')) continue;
+    const left = m.need - (m.kills || 0); if (left <= 0) continue;
+    const alive = W.npcs.filter(n => n.misTarget === m.id && !n.dead).length;
+    if (W.bountySpawned[m.id] && alive) { W.misT[m.id] = 0; continue; }
+    if (W.bountySpawned[m.id]) { W.misT[m.id] = (W.misT[m.id] || 0) + dt; if (W.misT[m.id] < 45) continue; }
+    W.bountySpawned[m.id] = true; W.misT[m.id] = 0; const cnt = Math.min(left, 6);
+    if (m.type === 'hunt') {
+      // 0.57.36: in kleinen Trupps über das System verteilt statt alle auf einem Haufen; sie nehmen nacheinander die Spur auf
+      let cx = 0, cy = 0, trupp = -1;
+      for (let i = 0; i < cnt; i++) { if (i % 2 === 0) { const a = Math.random() * TAU, d = rand(2300, 3600) * sysF(G.sys); cx = G.pos.x + Math.cos(a) * d; cy = G.pos.y + Math.sin(a) * d; const R = Math.hypot(cx, cy), RB = 5000 * sysF(G.sys); if (R > RB) { cx *= RB / R; cy *= RB / R; if (Math.hypot(cx - G.pos.x, cy - G.pos.y) < 1900) { cx = -cx; cy = -cy; } } trupp++; }
+        const p = toughen(spawnNPC('pirate', cx + rand(-180, 180), cy + rand(-180, 180)), m.diff); p.misTarget = m.id; p.hunt = true; p.huntT = trupp * 15; }
+      msg(`🎯 Piratenjagd: ${cnt} Piratenschiff${cnt > 1 ? 'e' : ''} in ${SYSTEMS[G.sys].name} geortet!`, '#ffd700'); sfx('alarm');
+    } else {
+      const P = arrivePoint('trader'); for (let i = 0; i < cnt; i++) { const t = spawnArrive('trader', {}, null, { point: P }); if (t) t.misTarget = m.id; }
+      msg(`☠ Überfall: ${cnt} Handelsschiff${cnt > 1 ? 'e' : ''} im Anflug auf ${SYSTEMS[G.sys].name}.`, '#ffd700');
+    }
+  }
+}
 function hostileToPlayer(n) {
   if (n.ast) return false;
   if (n.bribed && n.hitBy !== 'player') return false;
   if (n.kind === 'bounty' || n.kind === 'boss') return true;
   if (n.kind === 'pirate') return piratesHostile() || n.hitBy === 'player';
   if (n.kind === 'police') return policeHostile() || n.hitBy === 'player' || facHostile(n.fac) && atWar(G.faction, n.fac);
+  if (n.vps) return n.hitBy === 'player'; // 0.57.34: VPS ist keine Polizei – nur wer den Konvoi angreift
   if (n.kind === 'patrol') return n.hitBy === 'player' || facHostile(n.fac) || (n.warTarget && G.missions.some(m => m.type === 'war' && m.efac === n.fac));
   return false;
 }
@@ -5985,6 +6085,7 @@ function updateNPC(n, dt) {
   if (n.kind === 'boss') return updateBoss(n, dt);
   if (n.arriveT > 0) { n.arriveT -= dt; n.x += (n.vx || 0) * dt; n.y += (n.vy || 0) * dt; n.thrust = 1; return; } // Sprung-Ankunft: kurz unverwundbar
   if (n.scanning && scanSteer(n, dt)) return;
+  if (n.gfn && n.leaving && gfnLeave(n, dt)) return;
   if (n.fuelRun && fuelSteer(n, dt)) return;
   // Ziel suchen
   const pd = Math.hypot(G.pos.x - n.x, G.pos.y - n.y);
@@ -5994,7 +6095,8 @@ function updateNPC(n, dt) {
     else if (hostileToPlayer(n) && pd < 1700) tgt = PLAYER;
     else { let best = 1300; for (const o of W.npcs) if (o.kind === 'trader' && !o.gfn) { const d = Math.hypot(o.x - n.x, o.y - n.y); if (d < best) { best = d; tgt = o; } } }
     if (!tgt && n.guard && W.npcs.includes(n.guard)) n.wander = { x: n.guard.x, y: n.guard.y };
-    if (!tgt && n.hunt && hostileToPlayer(n) && pd < 9000) n.wander = { x: G.pos.x, y: G.pos.y }; // vom Sprungtor aus auf die Jagd
+    if (n.huntT > 0) n.huntT -= dt; // 0.57.36: Jäger suchen erst eine Weile im System, dann nehmen sie die Spur auf
+    if (!tgt && n.hunt && !(n.huntT > 0) && hostileToPlayer(n) && pd < 9000) n.wander = { x: G.pos.x, y: G.pos.y }; // vom Sprungtor aus auf die Jagd
   } else if (n.kind === 'police' || n.kind === 'patrol') {
     let best = 1600; for (const o of W.npcs) if (!o.dead && npcFoe(n, o)) { const d = Math.hypot(o.x - n.x, o.y - n.y); if (d < best) { best = d; tgt = o; } }
     if (hostileToPlayer(n) && pd < 1600 && pd < best && !nebHide(n, pd)) tgt = PLAYER;
@@ -6004,6 +6106,7 @@ function updateNPC(n, dt) {
   // Wer angegriffen wird, schlägt zurück
   if (n.kind !== 'trader' && n.lastAtk && (!tgt || tgt.kind === 'trader')) { const o = n.lastAtk; if (o.dead || !W.npcs.includes(o) || Math.hypot(o.x - n.x, o.y - n.y) > 1900) n.lastAtk = null; else tgt = o; }
   if (n.escort && n.kind !== 'trader') { const et = escortTarget(n); if (et) tgt = et; }
+  if (n.vps) tgt = vpsTarget(n, pd, tgt); // 0.57.32: VPS-Geleit
   n.target = tgt;
   let gx, gy, wantThrust = 1, fire = false;
   if (n.kind === 'trader') {
@@ -6013,12 +6116,14 @@ function updateNPC(n, dt) {
     const tx = tgt === PLAYER ? G.pos.x : tgt.x, ty = tgt === PLAYER ? G.pos.y : tgt.y; const tvx = tgt === PLAYER ? G.vel.x : tgt.vx, tvy = tgt === PLAYER ? G.vel.y : tgt.vy;
     const d = Math.hypot(tx - n.x, ty - n.y); const lead = d / 800;
     gx = tx + tvx * lead; gy = ty + tvy * lead;
-    const ts = n.tru && tgt === PLAYER ? truSteer(n, tx, ty, d) : null; if (ts) { gx = ts.x; gy = ts.y; }
+    const ts = n.tru && tgt === PLAYER ? truSteer(n, tx, ty, d) : n.vps ? vpsSteer(n, tx, ty, d) : null; if (ts) { gx = ts.x; gy = ts.y; }
     if (d < 260 && !ts) { wantThrust = 0; gx += Math.cos(W.t + n.x) * 200; gy += Math.sin(W.t + n.y) * 200; }
     const da = Math.abs(angDiff(n.a, Math.atan2(gy - n.y, gx - n.x)));
     fire = d < 650 && da < 0.25;
+    if (n.vps) fire = d < vpsFireRange(n) && Math.abs(angDiff(n.a, Math.atan2(ty + tvy * lead - n.y, tx + tvx * lead - n.x))) < 0.3;
     if (n.tru) fire = d < truFireRange(n) && Math.abs(angDiff(n.a, Math.atan2(ty + tvy * lead - n.y, tx + tvx * lead - n.x))) < 0.3;
     if (n.hull < n.maxHull * 0.2 && n.kind === 'pirate' && Math.random() < 0.002) { n.flee = 6; }
+  } else if (n.vps && vpsSlot(n)) { const s = vpsSlot(n); gx = s.x; gy = s.y; wantThrust = s.th;
   } else {
     if (!n.wander || Math.hypot(n.wander.x - n.x, n.wander.y - n.y) < 120) n.wander = { x: rand(-3500, 3500), y: rand(-3500, 3500) };
     gx = n.wander.x; gy = n.wander.y; wantThrust = 0.5;
@@ -6039,7 +6144,7 @@ function updateNPC(n, dt) {
   if (n.wt == null) n.wt = npcWType(n);
   if (n.heat) n.heat = Math.max(0, n.heat - 22 * dt); if (n.ovh > 0) { n.ovh -= dt; fire = false; }
   if (fire && n.cd <= 0 && n.dmg > 0) {
-    n.cd = n.tru ? TRU[n.tru].cd * rand(0.9, 1.2) : n.kind === 'bounty' ? 0.35 : 0.55 + Math.random() * 0.3;
+    n.cd = n.tru ? TRU[n.tru].cd * rand(0.9, 1.2) : n.vps ? VPS[n.vps].cd * rand(0.9, 1.2) : n.kind === 'bounty' ? 0.35 : 0.55 + Math.random() * 0.3;
     if (n.wt === 'laser') { n.heat = (n.heat || 0) + 11; if (n.heat >= 100) { n.ovh = 2.6; n.heat = 30; } }
     const sa = n.a + rand(-0.06, 0.06);
     W.shots.push({ x: n.x + Math.cos(n.a) * 20, y: n.y + Math.sin(n.a) * 20, vx: Math.cos(sa) * 850 + n.vx, vy: Math.sin(sa) * 850 + n.vy, life: n.tru ? truFireRange(n) / 850 + 0.1 : 1.1, dmg: n.dmg, owner: n, wt: n.wt, kind: n.wt === 'phys' ? 'bullet' : n.wt === 'energy' ? 'plasma' : 'laser', npcShot: true, color: n.wt === 'phys' ? '#ffcf7a' : n.wt === 'energy' ? '#ff8a4a' : n.kind === 'police' ? '#6aa0ff' : n.kind === 'patrol' ? n.color : '#ff4a4a' });
@@ -6047,6 +6152,7 @@ function updateNPC(n, dt) {
   }
   if (n.turrets) npcTurrets(n, dt);
   if (n.tru) truUpdate(n, dt);
+  if (n.vcv) vpsUpdate(n, dt);
 }
 
 // R gedrückt halten (ab 0,4 s): bestehende Zielerfassung aufheben – kurzer Druck erfasst wie bisher den nächsten Feind
@@ -6286,9 +6392,11 @@ function provokeNPC(n) {
   if (n.hitBy === 'player') return;
   n.hitBy = 'player'; n.provokedT = W.t;
   const sec = sysSec(G.sys);
+  if (n.vcv) vpsProvoke(n);
+  if (n.vps) { if (!n.selfDef) crimeAgainst(n, { wanted: sec > 0 ? 12 : 3, rep: [n.fac, -2], what: 'die VPS' }); return; }
   if (n.kind === 'trader' && !n.selfDef) { n.flee = 15; G.rep.pirates += 1; worldNote(G.sys, 'crime', 0.5); crimeAgainst(n, { wanted: sec > 0 ? 12 : 3, rep: ['guild', -3], what: 'einen Händler' }); }
   if (n.kind === 'police') { G.wanted += 15; G.rep[n.fac || 'fed'] -= 4; msg('Du greifst die Polizei an!', '#ff5a5a'); W.npcs.filter(o => o.kind === 'police').forEach(o => o.hitBy = 'player'); }
-  if (n.kind === 'patrol' && !facHostile(n.fac)) { if (!n.selfDef) G.rep[n.fac] -= 4; if (sysOwner(G.sys) === n.fac && !n.selfDef && !policeFoeFac(n.fac)) crimeAgainst(n, { wanted: 10, what: 'ein Schiff von ' + FACTIONS[n.fac].name }); msg(`Du greifst ${FACTIONS[n.fac].name} an!`, '#ff5a5a'); W.npcs.filter(o => o.kind === 'patrol' && o.fac === n.fac).forEach(o => o.hitBy = 'player'); }
+  if (n.kind === 'patrol' && !facHostile(n.fac)) { if (!n.selfDef) G.rep[n.fac] -= 4; if (sysOwner(G.sys) === n.fac && !n.selfDef && !policeFoeFac(n.fac)) crimeAgainst(n, { wanted: 10, what: 'ein Schiff von ' + FACTIONS[n.fac].name }); msg(`Du greifst ${FACTIONS[n.fac].name} an!`, '#ff5a5a'); W.npcs.filter(o => o.kind === 'patrol' && o.fac === n.fac && !o.vps).forEach(o => o.hitBy = 'player'); }
   if (n.kind === 'pirate' && !piratesHostile()) { G.rep.pirates -= 5; }
 }
 // Entschuldigung angenommen / Schaden bezahlt: Schiff beruhigt sich wieder
@@ -6338,7 +6446,7 @@ function dropNPCCargo(n) {
   let cargo = n.cargo;
   if (n.kind !== 'trader') { const pool = n.kind === 'police' ? ['zellen', 'medizin', 'elektronik', 'waffen'] : n.kind === 'patrol' ? ['zellen', 'metall', 'waffen', 'elektronik'] : ['waffen', 'gluehkraut', 'elektronik', 'metall', 'luxus'];
     cargo = { [pick(pool)]: randi(1, n.cruiser ? 4 : 2) }; if (Math.random() < 0.35) { const g2 = pick(pool); cargo[g2] = (cargo[g2] || 0) + 1; } }
-  for (const g in cargo) if (cargo[g] > 0) W.drops.push({ x: n.x + rand(-30, 30), y: n.y + rand(-30, 30), good: g, qty: cargo[g], life: 90 });
+  const sp = n.hauler ? 140 : 30; for (const g in cargo) if (cargo[g] > 0) W.drops.push({ x: n.x + rand(-sp, sp), y: n.y + rand(-sp, sp), good: g, qty: cargo[g], life: n.hauler ? 240 : 90 }); // 0.57.32: Großfrachter-Beute treibt 4 Minuten
 }
 // Letzte Worte: Hin und wieder funkt ein schwer getroffener Gegner kurz vor seinem Ende – manchmal bricht der Funk mitten im Satz ab (Rauschen)
 const LAST_WORDS = {
@@ -6348,26 +6456,28 @@ const LAST_WORDS = {
   mayday: ['Mayday, Mayday! Hier ist die … ich bin schwer getroffen, Position –', 'Notruf an alle: Schiff schwer beschädigt, wir brauchen sofort –', 'Mayday! Rettungskapseln klemmen, ich wiederhole, die Kapseln –'],
   police: ['Hier Polizei – dafür kommen Sie vor Gericht!', 'Alle Einheiten: Beamter unter Beschuss! Ich wiederhole –', 'Sie machen alles nur noch schlimmer, Pilot!', 'Zentrale, Schilde ausgefallen – schicken Sie Verstärkung!', 'Polizeischiff schwer beschädigt – Notruf an alle Einheiten –'],
   military: ['Staffel, ich bin getroffen – Formation halten!', 'Rumpfbruch auf Deck zwei! Ich steige gleich aus –', 'Für die Fraktion! Ich halte so lange ich kann –'],
+  boss: ['Unmöglich! Niemand besiegt mein Schiff!', 'Alle Mann in die Kapseln – nein, wartet –', 'Reaktor kritisch! Das … das darf nicht sein!', 'Du hast gewonnen, Pilot. Aber meine Leute werden dich jagen!'],
   scream: ['Aaaaaahh!', 'Neeeeein!', 'Das kann nicht –', 'Ich verliere die Kontr–', 'Reaktor kritisch – raus hier, raus!', 'Mama –'],
 };
 function lastWordsKind(n) { if (n.tru) return 'tru'; return n.kind === 'police' || n.kind === 'patrol' ? 'police' : n.kind; }
 function lastWords(n) {
-  if (n.lastWordsDone || n.kind === 'boss' || !hostileToPlayer(n) || !(n.maxHull > 0) || n.hull > n.maxHull * 0.3) return;
+  if (n.lastWordsDone || n.ast || n.gfn || !(hostileToPlayer(n) || n.hitBy === 'player') || !(n.maxHull > 0) || n.hull > n.maxHull * 0.3) return; // 0.57.35: alle Schiffe (auch Händler, VPS, Bosse)
   n.lastWordsDone = true; if (W.lastWordsT && W.t - W.lastWordsT < 18) return; if (Math.random() > 0.45) return;
   W.lastWordsT = W.t; n.lastComm = true;
   // passend zur Lage: Polizei, Militär, sonst Drohung, Flehen, Schadensmeldung oder Notruf (je nach Hülle)
   const h = n.hull / n.maxHull, L = LAST_WORDS;
-  const pool = n.kind === 'police' ? L.police : n.kind === 'patrol' ? L.military : h < 0.12 ? pick([L.mayday, L.damage, L.plea]) : pick([L.threat, L.threat, L.plea, L.damage]);
+  const pool = n.kind === 'boss' ? L.boss : n.kind === 'police' || n.tru ? L.police : n.kind === 'patrol' || n.vps ? L.military : n.kind === 'trader' ? (h < 0.15 ? L.mayday : pick([L.plea, L.damage, L.mayday])) : h < 0.12 ? pick([L.mayday, L.damage, L.plea]) : pick([L.threat, L.threat, L.plea, L.damage]);
   UI.commAuto({ person: n.kind === 'police' ? scanPerson(n) : npcPerson(n), kind: lastWordsKind(n), name: n.name }, `<p>„${esc(pick(pool))}“</p>`, { tag: n, dying: true });
 }
 function killNPC(n, byPlayer) {
-  if (byPlayer && n.kind !== 'boss') { if (n.lastComm) UI.commCut(n); else if (hostileToPlayer(n) && (!W.lastWordsT || W.t - W.lastWordsT > 18) && Math.random() < 0.15) { W.lastWordsT = W.t; UI.commAuto({ person: n.kind === 'police' ? scanPerson(n) : npcPerson(n), kind: lastWordsKind(n), name: n.name }, `<p>„${esc(pick(LAST_WORDS.scream))}“</p>`, { tag: n, cutAfter: 2.4, dying: true }); } }
+  if (byPlayer) { if (n.lastComm) UI.commCut(n); else if (!n.ast && !n.gfn && (hostileToPlayer(n) || n.hitBy === 'player') && (!W.lastWordsT || W.t - W.lastWordsT > 18) && Math.random() < 0.15) { W.lastWordsT = W.t; UI.commAuto({ person: n.kind === 'police' ? scanPerson(n) : npcPerson(n), kind: lastWordsKind(n), name: n.name }, `<p>„${esc(pick(LAST_WORDS.scream))}“</p>`, { tag: n, cutAfter: 2.4, dying: true }); } }
   if (byPlayer && (n.kind === 'pirate' || n.kind === 'bounty' || n.kind === 'boss') && hostileToPlayer(n)) noteHelp(n, 60);
-  n.dead = 'boom'; if (n.kind === 'boss') { bossDeath(n, byPlayer); return; } if (n.tru) truDeath(n); else { explode(n.x, n.y, n.color, n.kind === 'bounty' ? 70 : 45); sfxAt('boom', n.x, n.y, 2600); }
+  n.dead = 'boom'; if (n.kind === 'boss') { bossDeath(n, byPlayer); return; } if (n.tru) truDeath(n); else if (n.hauler) vpsHaulerDeath(n, byPlayer); else if (n.vps) vpsEscortKilled(n, byPlayer); else { explode(n.x, n.y, n.color, n.kind === 'bounty' ? 70 : 45); sfxAt('boom', n.x, n.y, 2600); }
   dropNPCCargo(n); if (n.convoy) convoyLost(n);
   if (!byPlayer) return;
   G.stats.kills++;
   const sec = sysSec(G.sys);
+  if (n.kind === 'pirate') W.pirKill = (W.pirKill || 0) + 1;
   if (n.kind === 'pirate' || n.kind === 'bounty') {
     worldNote(G.sys, 'pk', n.kind === 'bounty' ? 2 : 1); G.stats.pirates++; G.rep.fed += 1; G.rep.pirates -= 2; if (G.wanted > 0) { G.wanted = G.wanted - 4; if (!W.wantMsgT || W.t - W.wantMsgT > 6) { W.wantMsgT = W.t; msg('Pirat erledigt – die Polizei sieht es gern (Fahndung −4).', '#9ad8ff'); } } addXP(n.kind === 'bounty' ? 80 : 25);
     if (sec >= 1 && n.kind === 'pirate') addCredits(100 + sec * 80, 'Piratenprämie');
@@ -6379,6 +6489,7 @@ function killNPC(n, byPlayer) {
     for (const m of G.missions) if (!m.done && m.type === 'raid' && m.sys === G.sys) { m.kills++; msg(`Überfall: ${m.kills}/${m.need}`, '#ffd700'); if (m.kills >= m.need) finishMission(m); }
   }
   if (n.kind === 'police') { G.stats.police++; G.wanted += 35; G.rep[n.fac || 'fed'] -= 8; G.rep.pirates += 3; addXP(15); }
+  if (n.vps) { if (!n.selfDef) crimeKill(n, sec > 0 ? 10 : 2); else if (n.sos) n.sos = null; if (!isAnarchy(G.sys)) G.rep[n.fac] -= 2; return; } // 0.57.32: VPS ist eine Privatfirma – kein Krieg, keine Fraktionspatrouille
   if (n.kind === 'patrol') {
     const war = G.faction && atWar(G.faction, n.fac);
     if (sysOwner(G.sys) === n.fac) { const en = FAC_KEYS.filter(f => atWar(f, n.fac)); if (en.length) warHelp(G.sys, G.faction && en.includes(G.faction) ? G.faction : en[0], 2); } else if (sysOwner(G.sys) && atWar(sysOwner(G.sys), n.fac)) warHelp(G.sys, sysOwner(G.sys), 2);
@@ -6537,6 +6648,7 @@ function markSelfDef(n) { if (n.kind === 'police' || n.tru) return; n.selfDef = 
 // Fraktion ist mit der Polizei des Systems verfeindet (Krieg mit dem Systembesitzer)
 function policeFoeFac(f) { const own = sysOwner(G.sys); return !!(own && f && own !== f && atWar(own, f)); }
 function hail(n) {
+  if (n.vcv && vpsHail(n)) return;
   UI.hailDialog(n);
 }
 
@@ -6620,12 +6732,13 @@ function renderSpace(dt) {
   ctx.shadowBlur = 0;
   for (const d of W.debris) { ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.a); ctx.globalAlpha = clamp(d.life / 2, 0, 1); ctx.fillStyle = d.c; ctx.beginPath(); d.pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.fill(); ctx.restore(); }
   ctx.globalAlpha = 1;
-  drawWrecks(); drawPods(ctx); drawTRUPending(ctx, z); drawDistress(ctx, z);
+  drawGFNPortal(ctx); drawWrecks(); drawPods(ctx); drawTRUPending(ctx, z); drawDistress(ctx, z);
   for (const n of W.npcs) {
+    if (n.gfn && gfnHidden(n)) continue; // noch hinter dem Portal
     const nr = npcRadius(n), oy = Math.max(30, nr + 16);
     if (n.kind === 'police' && !n.tru && !(n.arriveT > 0)) { const blink = Math.sin(W.t * 10) > 0; ctx.strokeStyle = 'rgba(70,130,255,0.55)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(n.x, n.y, Math.max(30, nr + 12), 0, TAU); ctx.stroke(); ctx.setLineDash([]);
       const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, Math.max(40, nr + 22)); g.addColorStop(0, blink ? 'rgba(255,40,40,0.35)' : 'rgba(40,90,255,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, Math.max(40, nr + 22), 0, TAU); ctx.fill(); }
-    if (n.tru) drawTRU(ctx, n); else if (n.gfn) drawGFN(ctx, n); else drawShip2D(ctx, n.shape, shipBodyColor(n), n.x, n.y, n.a, n.kind === 'boss' ? 4.2 : n.cruiser ? 2.1 : n.kind === 'bounty' ? 1.4 : n.kind === 'police' || n.kind === 'patrol' ? 1.25 : 1.1, n.thrust);
+    if (n.tru) drawTRU(ctx, n); else if (n.gfn) drawGFNWorld(ctx, n); else if (n.vps || n.hauler) drawVPS(ctx, n); else drawShip2D(ctx, n.shape, shipBodyColor(n), n.x, n.y, n.a, n.sz ? n.sz : n.kind === 'boss' ? 4.2 : n.cruiser ? 2.1 : n.kind === 'bounty' ? 1.4 : n.kind === 'police' || n.kind === 'patrol' ? 1.25 : 1.1, n.thrust);
     if (n.turrets) drawNPCTurrets(ctx, n);
     if (n.kind === 'boss') drawBossDetails(n);
     if (n.tru) { ctx.fillStyle = '#ff5a7a'; ctx.font = `bold ${TRU[n.tru].big ? 14 : 12}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('⬢ T.R.U. ' + TRU[n.tru].name.toUpperCase(), n.x, n.y - oy - 14); ctx.textAlign = 'left'; }
@@ -6634,13 +6747,13 @@ function renderSpace(dt) {
     if (n.kind === 'bounty') { ctx.fillStyle = '#ff40ff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('☠ KOPFGELD-ZIEL', n.x, n.y - 44); ctx.textAlign = 'left'; }
     if (n.shield > 1 && n.hitBy) { ctx.strokeStyle = `rgba(100,200,255,${0.2 + 0.3 * n.shield / n.maxShield})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(n.x, n.y, npcRadius(n) + 6, 0, TAU); ctx.stroke(); }
     const host = hostileToPlayer(n);
-    const rc = relColor(n); ctx.fillStyle = rc; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(n.name, n.x, n.y - oy); if (n.kind === 'patrol') { ctx.fillStyle = rc; ctx.font = '10px sans-serif'; ctx.fillText(FACTIONS[n.fac].name + (n.target && n.target !== PLAYER ? ' ⚔' : ''), n.x, n.y - 42); }
-    if (n.hull < n.maxHull) { const bw = n.tru && TRU[n.tru].big ? 120 : 40, by = n.y - oy + 4; ctx.fillStyle = '#400'; ctx.fillRect(n.x - bw / 2, by, bw, 4); ctx.fillStyle = '#f44'; ctx.fillRect(n.x - bw / 2, by, bw * n.hull / n.maxHull, 4); ctx.fillStyle = '#4af'; ctx.fillRect(n.x - bw / 2, by + 4, bw * n.shield / n.maxShield, 2); }
+    const rc = relColor(n); ctx.fillStyle = rc; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(n.name, n.x, n.y - oy); if (n.vps || n.hauler) { ctx.fillStyle = '#ffcf6a'; ctx.font = 'bold 10px sans-serif'; ctx.fillText((n.hauler ? FACTIONS[n.fac].name + ' · im VPS-Geleit' : 'VPS · Vanguard Protection Services') + (n.target && n.target !== PLAYER ? ' ⚔' : ''), n.x, n.y - oy - 13); } else if (n.kind === 'patrol') { ctx.fillStyle = rc; ctx.font = '10px sans-serif'; ctx.fillText(FACTIONS[n.fac].name + (n.target && n.target !== PLAYER ? ' ⚔' : ''), n.x, n.y - 42); }
+    if (n.hull < n.maxHull) { const bw = n.tru && TRU[n.tru].big ? 120 : n.hauler ? 180 : n.vps === 'rampart' ? 80 : 40, by = n.y - oy + 4; ctx.fillStyle = '#400'; ctx.fillRect(n.x - bw / 2, by, bw, 4); ctx.fillStyle = '#f44'; ctx.fillRect(n.x - bw / 2, by, bw * n.hull / n.maxHull, 4); ctx.fillStyle = '#4af'; ctx.fillRect(n.x - bw / 2, by + 4, bw * n.shield / n.maxShield, 2); }
     ctx.textAlign = 'left';
   }
   if (mode !== 'dead') {
     drawShipP(ctx, SHIPS[G.ship.type].shape, G.ship.color, G.pos.x, G.pos.y, G.ang, 1.15, W.thrust || 0, G.ship.paint); drawShieldArcs(ctx);
-    drawPlayerTurrets(ctx);
+    drawPlayerTurrets(ctx); drawFuelProgress(ctx);
     drawNebulae(ctx, z);
     if (W.hit > 0) { ctx.strokeStyle = `rgba(100,200,255,${W.hit * 3})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(G.pos.x, G.pos.y, 28, 0, TAU); ctx.stroke(); }
   }
@@ -6866,27 +6979,63 @@ const BOSS_TYPES = [
   { name: 'Träger „Mutterschiff Hydra“', hull: 2100, shield: 700, color: '#2a3a2a', turrets: 3, missiles: true, fighters: true, reward: 11000 },
   { name: 'Piratenfestung „Schwarzer Mond“', hull: 3200, shield: 1300, color: '#222230', turrets: 8, missiles: true, fighters: true, reward: 18000 },
 ];
-function bossSpawnCheck() {
-  if (W.bossCheckT === undefined) W.bossCheckT = 20;
-  W.bossCheckT -= 1 / 60; if (W.bossCheckT > 0) return; W.bossCheckT = rand(25, 40);
-  if (W.grace > 0 || W.npcs.some(n => n.kind === 'boss')) return;
-  if (G.pilot.level < 2 && G.stats.kills < 6) return;              // erst nach etwas Erfahrung
-  if (G.day < (G.lastBossDay || -99) + 5) return;                  // höchstens alle 5 Tage
-  const sec = sysSec(G.sys); const chance = [0.14, 0.09, 0.04, 0][sec];
-  if (Math.random() < chance) spawnBoss();
+// 0.57.35: Bosse fliegen nicht mehr frei herum. Es gibt sie nur noch als Boss-Kopfgeld: Erst wenn du den Auftrag annimmst, wartet der Boss im Zielsystem.
+function bossSpawnCheck() { }
+const BOSS_CAPTAINS = ['Kapitän Varn Morrow', 'Admiralin Sera Kael', 'Der Eiserne Baron', 'Kommodore Haskar', 'Lady Ophira Dusk', 'Großkapitän Ruul', 'Die Schwarze Witwe', 'Marschall Teodor Grim', 'Kapitänin Nyx Valdra', 'Der Schrotthändler', 'Fürst Malachai', 'Kommandantin Ysolde Krähe'];
+const BOSS_LORE = [
+  [ // Kraken
+    'Das Schlachtschiff blockiert seit Wochen eine wichtige Handelsroute und kassiert „Wegzoll“ von jedem Frachter.',
+    'Die Crew hat einen Konvoi der Handelsgilde gekapert und die Besatzungen in Rettungskapseln ausgesetzt.',
+    'Der Kraken war früher ein Schiff der Föderationsflotte – gestohlen bei einer Meuterei, nie zurückgegeben.'],
+  [ // Höllenschlund
+    'Der Dreadnought hat eine Bergbaukolonie in Brand geschossen, weil sie kein Schutzgeld zahlen wollte.',
+    'Sechs Polizeischiffe sind beim letzten Zugriff verloren gegangen. Die Behörden suchen jetzt freie Piloten.',
+    'Die Geschütze des Höllenschlunds sind berüchtigt: Wer ihnen zu nahe kommt, wird in Sekunden zerlegt.'],
+  [ // Hydra
+    'Das Mutterschiff setzt Jägerschwärme gegen Passagierlinien ein. Die Versicherungen zahlen nicht mehr.',
+    'Die Hydra sammelt Piraten aus der ganzen Region um sich. Jeder Tag, den sie fliegt, macht sie stärker.',
+    'Ein Überlebender berichtet: „Erst kamen die kleinen Jäger, dann die Raketen. Wir hatten keine Chance.“'],
+  [ // Schwarzer Mond
+    'Die Piratenfestung ist eine schwimmende Burg: Panzerung wie eine Raumstation, Geschütze in alle Richtungen.',
+    'Der Schwarze Mond gilt als Hauptquartier der gefährlichsten Piratenbande der Galaxis.',
+    'Mehrere Fraktionen haben gemeinsam Geld zusammengelegt, damit endlich jemand diese Festung vom Himmel holt.'],
+];
+const BOSS_CRIMES = ['Piraterie in schweren Fällen', 'Angriff auf Polizeischiffe', 'Entführung von Passagieren', 'Plünderung von Handelskonvois', 'Erpressung ganzer Kolonien', 'Schmuggel von Kriegswaffen', 'Zerstörung einer Raumstation'];
+// Macht aus einem Kopfgeld-Auftrag einen Boss-Auftrag (Boss erscheint erst nach Annahme im Zielsystem)
+function makeBossBounty(m, r) {
+  const big = G.pilot.level >= 5; const idx = Math.floor(r() * (big ? 4 : 3)); const T = BOSS_TYPES[idx];
+  m.boss = idx; m.captain = spick(r, BOSS_CAPTAINS); m.target = T.name; m.escorts = idx === 3 ? 2 : Math.floor(r() * 2); m.diff = idx === 0 || idx === 2 ? 1 : 2;
+  const lv = 1 + (G.pilot.level - 1) * 0.15; m.reward = Math.round(T.reward * lv * repMult() * (0.9 + r() * 0.3) / 100) * 100;
+  m.deadline = G.day + hops(LOCS[m.from].sys, m.sys) + 7;
+  const crimes = []; while (crimes.length < 2) { const c = spick(r, BOSS_CRIMES); if (!crimes.includes(c)) crimes.push(c); }
+  m.lore = spick(r, BOSS_LORE[idx]); m.crimes = crimes;
+  m.bp = rolePerson('boss', r); m.bp.name = m.captain; m.pic = r() < 0.65; // manchmal mit Fahndungsbild
+  m.title = `Boss-Kopfgeld: ${T.name}`;
+  m.desc = `Gesucht: ${m.captain}, an Bord: ${T.name}. ${m.lore} Vorwürfe: ${crimes.join(', ')}. Der Boss wartet in ${SYSTEMS[m.sys].name}${m.escorts ? ` mit ${m.escorts} Begleitschiff(en)` : ''} – aber erst, wenn du den Auftrag angenommen hast.`;
+  return m;
 }
-function spawnBoss(typeIdx) {
+// Boss eines angenommenen Boss-Kopfgelds im Zielsystem erscheinen lassen
+function spawnMissionBoss(m) {
+  const a = Math.random() * TAU, d = rand(2600, 3800) * sysF(G.sys);
+  const b = spawnBoss(m.boss, { x: Math.cos(a) * d, y: Math.sin(a) * d, m });
+  for (let i = 0; i < (m.escorts || 0); i++) toughen(spawnNPC('pirate', b.x + rand(-160, 160), b.y + rand(-160, 160), { guard: b }), m.diff);
+  return b;
+}
+function spawnBoss(typeIdx, opt) {
   const big = G.pilot.level >= 5; const T = BOSS_TYPES[typeIdx !== undefined ? typeIdx : randi(0, big ? 3 : 2)];
-  const b = spawnArrive('boss', { name: T.name, color: T.color, bt: T }, G.pos, { gateOnly: true }); // Boss springt durch das nächste Sprungtor ein
+  const b = opt ? spawnNPC('boss', opt.x, opt.y, { name: T.name, color: T.color, bt: T }) : spawnArrive('boss', { name: T.name, color: T.color, bt: T }, G.pos, { gateOnly: true }); // Boss springt durch das nächste Sprungtor ein
   const lvl = 1 + (G.pilot.level - 1) * 0.15; b.hull = b.maxHull = T.hull * lvl; b.shield = b.maxShield = T.shield * lvl;
   b.turrets = Array.from({ length: T.turrets }, (_, i) => ({ off: (i / T.turrets) * TAU, r: 45 + (i % 2) * 20, cd: rand(0.5, 2), a: 0 }));
   b.missileT = 5; b.fighterT = 8; b.a = Math.atan2(G.pos.y - b.y, G.pos.x - b.x);
+  if (opt && opt.m) { const m = opt.m; b.missionId = m.id; b.person = m.bp; b.captain = m.captain; b.lurk = true; b.a = Math.random() * TAU;
+    msg(`☠ Boss-Kopfgeld: ${T.name} ist in ${SYSTEMS[G.sys].name} geortet! Folge der Zielmarkierung.`, '#ff5a5a'); sfx('alarm'); return b; }
   G.lastBossDay = G.day; W.bossWarn = 4.5; sfx('alarm'); setTimeout(() => sfx('alarm'), 400);
   msg(`☠ BOSS-ALARM: ${T.name} ist aufgetaucht!`, '#ff4a4a');
   return b;
 }
 function updateBoss(n, dt) {
   const T = n.bt; const dx = G.pos.x - n.x, dy = G.pos.y - n.y; const d = Math.hypot(dx, dy);
+  if (n.lurk) { if (d < 1500 || n.hitBy === 'player') { n.lurk = false; W.bossWarn = 4.5; sfx('alarm'); bossGreet(n); } else { n.a += 0.05 * dt; n.vx *= 1 - dt; n.vy *= 1 - dt; n.x += n.vx * dt; n.y += n.vy * dt; n.shield = Math.min(n.maxShield, n.shield + n.maxShield * 0.01 * dt); return; } }
   const want = Math.atan2(dy, dx); n.a += clamp(angDiff(n.a, want), -n.turn * dt, n.turn * dt);
   const thrust = d > 500 ? 1 : d < 300 ? -0.5 : 0; n.thrust = Math.max(0, thrust);
   n.vx += Math.cos(n.a) * 90 * thrust * dt; n.vy += Math.sin(n.a) * 90 * thrust * dt;
@@ -6930,7 +7079,7 @@ function bossDeath(n, byPlayer) {
   const cine = byPlayer && Math.random() < BOSS_CINE_CHANCE;
   setTimeout(() => {
     for (let i = 0; i < 6; i++) W.drops.push({ x: n.x + rand(-120, 120), y: n.y + rand(-120, 120), good: pick(['luxus', 'elektronik', 'waffen', 'medizin', 'gluehkraut']), qty: randi(2, 5), life: 120 });
-    addCredits(reward, `BOSS BESIEGT: ${n.name}`); msg('🏆 Die Föderation feiert dich als Helden!', '#ffd700');
+    const bm = n.missionId && G.missions.find(x => x.id === n.missionId && !x.done); if (bm) finishMission(bm); else addCredits(reward, `BOSS BESIEGT: ${n.name}`); msg('🏆 Die Föderation feiert dich als Helden!', '#ffd700');
   }, 3600);
   if (cine) setTimeout(() => bossCinematic(n), 4300);
   addXP(300); if (byPlayer && G.wanted > 0) G.wanted = G.wanted - 40; G.rep.fed += 6; G.rep.pirates -= 8; G.stats.kills++; logEvent(`Boss besiegt: ${n.name} (+${fmt(reward)} Cr)`);
@@ -7032,6 +7181,11 @@ function explodeSub(x, y, s) {
   for (let i = 0; i < 8 * s + 3; i++) { const a = Math.random() * TAU, sp = rand(10, 90) * s; W.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.4, 0.9), max: 0.9, size: rand(8, 18) * Math.sqrt(s), fire: true }); }
   for (let i = 0; i < 10 * s; i++) { const a = Math.random() * TAU, sp = rand(150, 400); W.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.5, max: 0.5, color: '#ffd27a', size: 2, streak: true }); }
   if (G && Math.hypot(x - G.pos.x, y - G.pos.y) < 700) W.shake = Math.max(W.shake || 0, 0.25);
+}
+// Boss meldet sich per Funk, sobald du ihn gefunden hast (mit seinem Fahndungsbild)
+function bossGreet(n) {
+  if (mode !== 'space' || !n.captain) return;
+  UI.commAuto({ person: npcPerson(n), kind: 'boss', name: n.captain + ' · ' + n.name }, `<p>„${esc(pick(['Du bist also der Kopfgeldjäger, von dem alle reden? Ich habe schon größere Schiffe als deins zerlegt.', 'Wie viel zahlen sie dir für meinen Kopf? Egal – du wirst es nie ausgeben.', 'Ich habe dein Gesicht auf dem Fahndungsaushang gesehen. Ach nein – das war ja meins. Feuer frei!', 'Noch ein Glücksritter. Meine Geschütze freuen sich schon.']))}“</p>`);
 }
 
 // ===================== POLIZEI-SCAN IM ALL =====================
@@ -8216,8 +8370,9 @@ function hitFx(s) {
 
 // ===================== TREIBSTOFF, NOTFALL-HILFE & ROUTEN-PILOT (0.57.1) =====================
 // Tank je nach Schiffsgröße, Verbrauch nur bei Schub (Boost ×3) und bei Sprüngen. Jede Landung tankt kostenlos voll.
-const FUEL = { boostMul: 3, revMul: 0.6, jumpPct: 0.04, warn1: 0.25, warn2: 0.1, gfnFee: 900, gfnUnit: 9, gfnWait: [14, 24], debtLimit: 25000, salvage: 2500 };
-function fuelCap(type = G.ship.type) { const S = SHIPS[type]; return Math.round((400 + S.hull * 1.2) / 10) * 10; }
+const FUEL = { capMul: 2, boostMul: 3, revMul: 0.6, jumpPct: 0.04, warn1: 0.25, warn2: 0.1, gfnFee: 900, gfnUnit: 9, gfnWait: [14, 24], gfnTime: 10, shipTime: 6, debtLimit: 25000, salvage: 2500 };
+// 0.57.34: größere Tanks (capMul) – Verbrauch und Sprungkosten bleiben gleich, die Reichweite wächst
+function fuelCap(type = G.ship.type) { const S = SHIPS[type]; return Math.round((400 + S.hull * 1.2) * FUEL.capMul / 10) * 10; }
 function fuelRate(type = G.ship.type) { return 1 + SHIPS[type].hull / 250; } // Verbrauch pro Sekunde Schub
 function fuelOf() { if (G.ship.fuel == null || isNaN(G.ship.fuel)) G.ship.fuel = fuelCap(); return G.ship.fuel; }
 function fuelPct() { return clamp(fuelOf() / fuelCap(), 0, 1); }
@@ -8239,7 +8394,7 @@ function burnFuel(dt, thrust, boost, reverse) {
   if (G.ship.fuel <= 0) { G.ship.fuel = 0; msg('⛽ TANK LEER – das Schiff treibt antriebslos.', '#ff5a5a'); sfx('alarm'); if (W.ap) apStop('Treibstoff leer'); setTimeout(() => { if (mode === 'space' && fuelOf() <= 0) fuelHelpMenu(); }, 900); }
   if (p > FUEL.warn1) W.fuelW1 = W.fuelW2 = false;
 }
-function jumpFuel() { return Math.round(fuelCap() * FUEL.jumpPct); }
+function jumpFuel() { return Math.round(fuelCap() * FUEL.jumpPct / FUEL.capMul); }
 
 // Funkpartner-Daten für das Funkfenster
 function fcomm(n) { return { person: n.kind === 'police' ? scanPerson(n) : npcPerson(n), kind: n.kind === 'patrol' ? 'police' : n.kind, name: n.name }; }
@@ -8287,32 +8442,96 @@ function callGFN(amt, price) {
 }
 function gfnCombat() { return W.npcs.some(n => !n.dead && hostileToPlayer(n) && Math.hypot(n.x - G.pos.x, n.y - G.pos.y) < 1700); }
 function spawnGFN(amt) {
-  const P = arrivePoint('trader', G.pos); const n = spawnArrive('trader', { gfn: true, fac: 'guild' }, G.pos, { point: P });
+  // 0.57.36: Der Tanker kommt durch ein eigenes Sprungportal, das in der Nähe des Spielers aufgeht
+  const P = gfnPortalSpot(1700), a = Math.atan2(G.pos.y - P.y, G.pos.x - P.x);
+  const n = spawnNPC('trader', P.x - Math.cos(a) * 150, P.y - Math.sin(a) * 150, { gfn: true, fac: 'guild' }); n.a = a; n.phase = 'in'; gfnPortalOpen(P.x, P.y, a);
   n.name = 'GFN-Tanker ' + pick(['Nova', 'Orion', 'Vega', 'Lyra', 'Atlas']) + '-' + randi(1, 99); n.color = '#ffd200'; n.cargo = {}; n.speed = 620; n.turn = 1.4; n.hull = n.maxHull = 9999; n.shield = n.maxShield = 9999; n.indep = false;
-  n.fuelRun = { amt, price: 0, t: 0, gfn: true }; n.home = { x: P.x, y: P.y }; W.fuelHelp = n;
-  const from = P.loc ? LOCS[P.loc].name : 'dem Sprungtor', eta = Math.max(5, Math.round(Math.hypot(G.pos.x - n.x, G.pos.y - n.y) / 560));
-  UI.commAuto(fcomm(n), `<p>„GFN-Zentrale an ${esc(G.pilot.name)}: Verstanden. ${esc(n.name)} startet von ${esc(from)} – Ankunft in etwa ${eta} Sekunden. Bitte Position halten.“</p>`, { tag: 'fuel' });
+  n.fuelRun = { amt, price: 0, t: 0, gfn: true }; W.fuelHelp = n;
+  const eta = Math.round(Math.hypot(G.pos.x - P.x, G.pos.y - P.y) / 560) + 4;
+  UI.commAuto(fcomm(n), `<p>„GFN-Zentrale an ${esc(G.pilot.name)}: Verstanden. ${esc(n.name)} springt durch ein Portal in dein System – Ankunft in etwa ${eta} Sekunden. Bitte Position halten.“</p>`, { tag: 'fuel' });
 }
 // Helfer fliegt zum Spieler, hält an und überträgt Treibstoff
 function fuelSteer(n, dt) {
   const R = n.fuelRun; const dx = G.pos.x - n.x, dy = G.pos.y - n.y, d = Math.hypot(dx, dy);
   if (mode !== 'space') return false;
+  if (n.phase === 'in') return gfnEnter(n, dt);
   // GFN wartet in sicherem Abstand, bis der Kampf vorbei ist
   if (R.gfn && gfnCombat()) { if (!R.waitMsg) { R.waitMsg = true; UI.commAuto(fcomm(n), '<p>„Hier GFN: Wir sehen Kampfhandlungen an deiner Position. Wir warten in sicherem Abstand, bis die Lage ruhig ist.“</p>', { tag: 'fuel' }); }
     const keep = d < 2400 ? -1 : 0; const want = Math.atan2(dy, dx); n.a += clamp(angDiff(n.a, keep < 0 ? want + Math.PI : want), -n.turn * dt, n.turn * dt); n.vx += ((keep < 0 ? Math.cos(n.a) * 200 : 0) - n.vx) * Math.min(1, dt * 1.5); n.vy += ((keep < 0 ? Math.sin(n.a) * 200 : 0) - n.vy) * Math.min(1, dt * 1.5); n.thrust = keep < 0 ? 0.6 : 0; n.x += n.vx * dt; n.y += n.vy * dt; return true; }
   if (R.waitMsg) { R.waitMsg = false; UI.commAuto(fcomm(n), '<p>„Lage ist ruhig – GFN-Tanker kommt jetzt längsseits.“</p>', { tag: 'fuel' }); }
   const want = Math.atan2(dy, dx); n.a += clamp(angDiff(n.a, want), -n.turn * dt, n.turn * dt);
-  if (d > (n.gfn ? 170 : 110)) { const sp = Math.min(n.speed * 1.2, d * 1.2); n.vx += (Math.cos(n.a) * sp - n.vx) * Math.min(1, dt * 2); n.vy += (Math.sin(n.a) * sp - n.vy) * Math.min(1, dt * 2); n.thrust = 1; }
-  else { n.vx *= 1 - 3 * dt; n.vy *= 1 - 3 * dt; n.thrust = 0; R.t += dt;
+  const T = R.gfn ? FUEL.gfnTime : FUEL.shipTime; R.on = d <= (n.gfn ? 205 : 110) + (R.on ? 80 : 0); // einmal angekoppelt, darf das Schiff etwas driften
+  if (!R.on) { const sp = Math.min(n.speed * 1.2, (n.gfn ? Math.max(30, d - 150) : d) * 1.2); const dr = Math.min(1, 500 / d); n.vx += (Math.cos(n.a) * sp + G.vel.x * dr - n.vx) * Math.min(1, dt * 2); n.vy += (Math.sin(n.a) * sp + G.vel.y * dr - n.vy) * Math.min(1, dt * 2); n.thrust = 1; }
+  else { // Parkplatz neben dem Spieler halten (Tanker: Bug und Tankausleger zeigen zum Schiff)
+    const f = Math.min(1, dt * 5), keep = n.gfn ? 175 : 95, m = d || 1, ex = (dx / m) * (d - keep) * 1.5, ey = (dy / m) * (d - keep) * 1.5; n.vx += (G.vel.x + ex - n.vx) * f; n.vy += (G.vel.y + ey - n.vy) * f; n.thrust = 0; R.t += dt;
+    if (!R.start) { R.start = true; msg('⛽ Betankung läuft – bitte Position halten.', '#ffd200'); sfx('lock'); }
     if (Math.random() < 0.6) W.parts.push({ x: lerp(n.x, G.pos.x, Math.random()), y: lerp(n.y, G.pos.y, Math.random()), vx: 0, vy: 0, life: 0.4, max: 0.4, color: '#ffd200', size: 2.5 });
-    if (R.t > 3.5) { const got = Math.min(R.amt, fuelCap() - fuelOf()); G.ship.fuel = fuelOf() + got; W.fuelW1 = W.fuelW2 = false;
+    if (R.t > T) { const got = Math.min(R.amt, fuelCap() - fuelOf()); G.ship.fuel = fuelOf() + got; W.fuelW1 = W.fuelW2 = false;
       if (R.price) { G.credits -= R.price; logEvent(`Treibstoff von ${n.name} gekauft: ${Math.round(got)} Einheiten für ${fmt(R.price)} Cr`); }
       msg(`⛽ ${Math.round(got)} Einheiten Treibstoff übernommen${R.price ? ` (−${fmt(R.price)} Cr)` : ' – kostenlos'}.`, '#7affb8'); sfx('ok');
       UI.commAuto(fcomm(n), R.gfn ? '„Betankung abgeschlossen. Danke, dass du das GFN gewählt hast. Gute Reise!“' : '„Tank ist voller. Pass das nächste Mal besser auf deine Anzeige auf. Gute Reise!“', { tag: 'fuel' });
-      delete n.fuelRun; W.fuelHelp = null; if (n.gfn) { const h = n.home || { x: n.x + Math.cos(n.a) * 9000, y: n.y + Math.sin(n.a) * 9000 }; n.dest = { x: h.x, y: h.y }; n.leaving = true; } } }
+      delete n.fuelRun; W.fuelHelp = null; if (n.gfn) { n.leaving = true; n.leaveT = 0; } } }
   n.x += n.vx * dt; n.y += n.vy * dt; return true;
 }
+// ---------- 0.57.36: GFN-Portal – Einflug, Abflug, Darstellung ----------
+// Freie Stelle im Abstand dist vom Spieler (nicht in Planeten, Stationen oder der Sonne, innerhalb des Systems)
+function gfnPortalSpot(dist, prefer) {
+  const RB = 5100 * sysF(G.sys); let best = null, bs = -Infinity;
+  for (let i = 0; i < 24; i++) { const a = prefer == null ? Math.random() * TAU : prefer + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.26; const x = G.pos.x + Math.cos(a) * dist, y = G.pos.y + Math.sin(a) * dist;
+    let free = RB - Math.hypot(x, y); for (const id of locsIn(G.sys)) { const p = locPos(id); free = Math.min(free, Math.hypot(p.x - x, p.y - y) - (LOCS[id].r || 60) - 260); } if (G.sys === 'sol') free = Math.min(free, Math.hypot(x, y) - 900);
+    if (free > 0) return { x, y }; if (free > bs) { bs = free; best = { x, y }; } }
+  return best;
+}
+function gfnPortalOpen(x, y, a) { W.gfnPortal = { x, y, a, k: 0, st: 'open' }; W.rings.push({ x, y, r: 10, life: 0.8, max: 0.8, c: '#ffd200', grow: 260 }); sfxArrive(x, y, 3600); }
+function gfnPortalClose() { if (W.gfnPortal) W.gfnPortal.st = 'close'; }
+function gfnPortalUpdate(dt) { const P = W.gfnPortal; if (!P) return; P.k = clamp(P.k + (P.st === 'open' ? dt / 1.4 : -dt / 1.1), 0, 1); if (P.st === 'close' && P.k <= 0) W.gfnPortal = null; }
+// Abstand des Schiffs vor der Portalebene (negativ = noch dahinter, unsichtbar)
+function gfnPortalSide(n, P) { return (n.x - P.x) * Math.cos(P.a) + (n.y - P.y) * Math.sin(P.a); }
+function gfnHidden(n) { const P = W.gfnPortal; return !!P && (n.phase === 'in' || n.phase === 'out') && gfnPortalSide(n, P) < -130; }
+function gfnEnter(n, dt) {
+  const P = W.gfnPortal; if (!P) { n.phase = null; return true; }
+  if (P.k < 1) { n.vx = n.vy = 0; n.thrust = 0; return true; }
+  n.a = P.a; n.vx = Math.cos(P.a) * 190; n.vy = Math.sin(P.a) * 190; n.thrust = 0.8; n.x += n.vx * dt; n.y += n.vy * dt;
+  if (gfnPortalSide(n, P) > 170) { n.phase = null; gfnPortalClose(); } return true;
+}
+// Nach dem Tanken: neues Portal öffnet sich etwas entfernt, der Tanker fliegt hinein und verschwindet
+function gfnLeave(n, dt) {
+  n.leaveT = (n.leaveT || 0) + dt;
+  if (n.phase !== 'out') { if (W.gfnPortal) { n.vx *= 1 - dt; n.vy *= 1 - dt; n.x += n.vx * dt; n.y += n.vy * dt; return true; }
+    const S = gfnPortalSpot(1000, Math.atan2(n.y - G.pos.y, n.x - G.pos.x)); n.phase = 'out'; gfnPortalOpen(S.x, S.y, Math.atan2(n.y - S.y, n.x - S.x)); }
+  const P = W.gfnPortal; if (!P || n.leaveT > 40) { n.dead = 'leave'; gfnPortalClose(); return true; }
+  const side = gfnPortalSide(n, P), d = Math.hypot(P.x - n.x, P.y - n.y);
+  // erst mittig vor das Portal, dann gerade hindurch
+  const lat = Math.abs(-(n.x - P.x) * Math.sin(P.a) + (n.y - P.y) * Math.cos(P.a)); const through = side < 200 && lat < 60; const ahead = through ? -400 : Math.max(0, side - 260);
+  const tx = P.x + Math.cos(P.a) * ahead, ty = P.y + Math.sin(P.a) * ahead, want = Math.atan2(ty - n.y, tx - n.x), off = angDiff(n.a, want); n.a += clamp(off, -n.turn * dt, n.turn * dt);
+  const sp = P.k < 1 && d < 420 ? 0 : Math.abs(off) > 0.6 ? 60 : clamp(d * 0.9, 220, 460), f = Math.min(1, dt * 2.5); n.vx += (Math.cos(n.a) * sp - n.vx) * f; n.vy += (Math.sin(n.a) * sp - n.vy) * f; n.thrust = sp > 60 ? 0.9 : 0.2; n.x += n.vx * dt; n.y += n.vy * dt;
+  if (gfnPortalSide(n, P) < -150) { n.dead = 'leave'; if (W.target === n) W.target = null; W.rings.push({ x: P.x, y: P.y, r: 12, life: 0.6, max: 0.6, c: '#ffd200', grow: 240 }); sfxArrive(P.x, P.y, 3000); gfnPortalClose(); }
+  return true;
+}
+function drawGFNPortal(ctx) {
+  const P = W.gfnPortal; if (!P || P.k <= 0) return; const k = P.k * P.k * (3 - 2 * P.k), H = 105 * k, B = 30 * k;
+  ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(P.a); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 190 * k + 1); g.addColorStop(0, 'rgba(255,225,130,0.5)'); g.addColorStop(0.5, 'rgba(255,190,40,0.16)'); g.addColorStop(1, 'rgba(255,170,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 190 * k + 1, 0, TAU); ctx.fill();
+  const c = ctx.createRadialGradient(0, 0, 2, 0, 0, H + 1); c.addColorStop(0, 'rgba(255,255,255,0.85)'); c.addColorStop(0.4, 'rgba(150,225,255,0.6)'); c.addColorStop(1, 'rgba(40,90,190,0.35)'); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, 0, B, H, 0, 0, TAU); ctx.fill();
+  for (let i = 0; i < 4; i++) { const q = ((W.t * 0.6 + i / 4) % 1); ctx.strokeStyle = `rgba(200,240,255,${0.55 * (1 - q)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, B * (1 - q), H * (1 - q), 0, 0, TAU); ctx.stroke(); }
+  ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = '#ffd200'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(0, 0, B, H, 0, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = '#1a1a1a'; ctx.setLineDash([14, 14]); ctx.lineDashOffset = -W.t * 40; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, 0, B, H, 0, 0, TAU); ctx.stroke(); ctx.restore();
+}
+// Tanker im All: am Portal nur der Teil, der schon durch ist; beim Tanken Schlauch und Fortschritt
+function drawGFNWorld(ctx, n) {
+  const P = W.gfnPortal, cut = P && (n.phase === 'in' || n.phase === 'out');
+  if (cut) { ctx.save(); ctx.beginPath(); const c = Math.cos(P.a), s = Math.sin(P.a), L = 3000; ctx.moveTo(P.x - s * L, P.y + c * L); ctx.lineTo(P.x + s * L, P.y - c * L); ctx.lineTo(P.x + s * L + c * L, P.y - c * L + s * L); ctx.lineTo(P.x - s * L + c * L, P.y + c * L + s * L); ctx.closePath(); ctx.clip(); }
+  const R = n.fuelRun; if (R && R.on) { const hx = n.x + Math.cos(n.a) * 134 - Math.sin(n.a) * 27, hy = n.y + Math.sin(n.a) * 134 + Math.cos(n.a) * 27; ctx.strokeStyle = '#2a2d34'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(G.pos.x, G.pos.y); ctx.stroke(); ctx.strokeStyle = '#ffd200'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]); ctx.lineDashOffset = -W.t * 60; ctx.stroke(); ctx.setLineDash([]); }
+  drawGFN(ctx, n); if (cut) ctx.restore();
+}
+// Fortschrittsbalken der Betankung (GFN und hilfsbereite Schiffe) unter dem eigenen Schiff
+function drawFuelProgress(ctx) {
+  const n = W.fuelHelp, R = n && n.fuelRun; if (!R || !R.on) return; const p = clamp(R.t / (R.gfn ? FUEL.gfnTime : FUEL.shipTime), 0, 1), x = G.pos.x - 70, y = G.pos.y + 62;
+  ctx.fillStyle = 'rgba(8,12,20,0.8)'; ctx.fillRect(x - 3, y - 3, 146, 14); ctx.fillStyle = '#ffd200'; ctx.fillRect(x, y, 140 * p, 8); ctx.strokeStyle = '#ffd200'; ctx.lineWidth = 1; ctx.strokeRect(x - 3, y - 3, 146, 14);
+  ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`⛽ Betankung ${Math.round(p * 100)} %`, G.pos.x, y + 28); ctx.textAlign = 'left';
+}
 function updateFuelHelp(dt) {
+  gfnPortalUpdate(dt);
   if (W.gfnPending) { W.gfnPending.t -= dt; if (W.gfnPending.t <= 0 && mode === 'space') { const a = W.gfnPending.amt; W.gfnPending = null; spawnGFN(a); } }
   if (W.fuelHelp && (W.fuelHelp.dead || !W.npcs.includes(W.fuelHelp))) { W.fuelHelp = null; msg('📡 Der Helfer ist nicht mehr da.', '#ffb04a'); }
   for (const n of W.npcs) if (n.leaving && !n.gfn && Math.hypot(n.x - G.pos.x, n.y - G.pos.y) > 3500) n.dead = n.gone = true;
@@ -8522,7 +8741,7 @@ function updateTRU(dt) {
   msg(`⚠ ${lv >= 5 ? 'T.R.U.-Verband' : 'Polizeiverstärkung'} im Anflug: ${names.join(', ')} – Ankunft in ${Math.round(W.truPend.t)} s!`, lv >= 5 ? '#ff4a6a' : '#ff9a4a'); sfx('alarm');
 }
 function truSpawn(cls, x, y) {
-  if (cls === 'police' || cls === 'cruiser') { const n = spawnNPC('police', x, y, cls === 'cruiser' ? { cruiser: true } : {}); n.reinf = true; n.arriveT = n.arriveMax = 0.8; sfxAt('warp', x, y, 2600); return n; }
+  if (cls === 'police' || cls === 'cruiser') { const n = spawnNPC('police', x, y, cls === 'cruiser' ? { cruiser: true } : {}); n.reinf = true; n.arriveT = n.arriveMax = 0.8; sfxArrive(x, y); return n; }
   const T = TRU[cls]; const n = spawnNPC('police', x, y, { tru: cls });
   const lvl = 1 + Math.min(0.6, (G.pilot.level - 1) * 0.04); const ps = truScale(); const hp = lvl * ps.hp, dm = lvl * ps.dmg;
   n.name = `T.R.U. ${T.name} ${pick(TRU_CALL)}-${randi(1, 9)}`; n.hull = n.maxHull = Math.round(T.hull * hp); n.shield = n.maxShield = Math.round(T.shield * hp);
@@ -8530,8 +8749,8 @@ function truSpawn(cls, x, y) {
   if (T.lance) n.lance = { st: 'cd', t: rand(3, 6), dps: Math.round(T.lance[0] * dm), range: T.lance[1], dur: T.lance[2] };
   if (T.tur) n.turrets = T.tur.map(([k, mx, my]) => k === 'beam' ? { k, dps: Math.round(45 * dm), range: 1000, m: [mx * T.sc, my * T.sc] } : { k, dmg: Math.round(13 * dm), rate: 0.3, range: 1050, speed: 1000, m: [mx * T.sc, my * T.sc] });
   n.arriveT = n.arriveMax = T.big ? 3.4 : 1.0; n.missileT = 4; n.launchT = 5; n.healT = 0;
-  if (T.big) { W.shake = Math.max(W.shake || 0, 0.5); sfxAt('warp', x, y, 4000); setTimeout(() => sfxAt('boom', x, y, 4000), 2600); msg(`⚠ ${T.name} der T.R.U. reißt ein Sprungfenster auf!`, '#ff3a4a'); }
-  else sfxAt('warp', x, y, 2600);
+  if (T.big) { W.shake = Math.max(W.shake || 0, 0.5); sfxArrive(x, y, 4000); setTimeout(() => sfxAt('boom', x, y, 4000), 2600); msg(`⚠ ${T.name} der T.R.U. reißt ein Sprungfenster auf!`, '#ff3a4a'); }
+  else sfxArrive(x, y);
   return n;
 }
 // Zusatzverhalten je Klasse (wird jede Bildrunde für T.R.U.-Schiffe aufgerufen)
@@ -8584,7 +8803,7 @@ function drawTRUExtras(ctx, n) {
   if (T.jam && hostileToPlayer(n)) { ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${0.08 + 0.05 * Math.sin(W.t * 4)})`; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { const r = ((W.t * 300 + i * T.jam / 3) % T.jam); ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, TAU); ctx.stroke(); } ctx.strokeStyle = 'rgba(190,20,40,0.3)'; ctx.setLineDash([6, 10]); ctx.beginPath(); ctx.arc(n.x, n.y, T.jam, 0, TAU); ctx.stroke(); ctx.restore(); }
 }
 function truJumpOut(n) {
-  n.dead = 'leave'; W.rings.push({ x: n.x, y: n.y, r: 10, life: 0.6, max: 0.6, c: '#ff6a7a', grow: npcRadius(n) * 3 }); sfxAt('warp', n.x, n.y, 2200);
+  n.dead = 'leave'; W.rings.push({ x: n.x, y: n.y, r: 10, life: 0.6, max: 0.6, c: '#ff6a7a', grow: npcRadius(n) * 3 }); sfxArrive(n.x, n.y, 2200);
   if (!W.truByeT || W.t - W.truByeT > 10) { W.truByeT = W.t; msg('🚓 Die T.R.U.-Einheiten ziehen sich zurück.', '#9ad8ff'); }
 }
 // Steuerung: Interceptor flankiert, schwere Schiffe halten Abstand und kreisen
@@ -10080,6 +10299,284 @@ function truDrawCanteen(cv) {
   c.fillStyle = '#e6e8ec'; c.font = '900 30px sans-serif'; c.fillText('LETZTE WARNUNG', 40, 58); c.fillStyle = '#ff2a3a'; c.font = '700 13px sans-serif'; c.fillText('KANTINE · DECK 4 · BLACK CITADEL', 42, 80);
 }
 
+// ===================== 0.57.32: VPS – VANGUARD PROTECTION SERVICES =====================
+// Private Sicherheitsfirma. Begleitet riesige Großfrachter (nur im Konvoi unterwegs), am häufigsten durch Anarchie-Systeme.
+// Neutral, solange man den Konvoi in Ruhe lässt. Wer angreift, hat es mit dem ganzen Geleit zu tun – die Beute ist dafür wertvoll.
+// Geleitschiffe sind Fraktionsschiffe (kind 'patrol') mit n.vps = Klasse, der Frachter ist ein Händler (kind 'trader') mit n.hauler.
+const VPS = {
+  pike: { name: 'Pike', role: 'Abfangjäger', hull: 210, shield: 170, speed: 510, turn: 3.6, dmg: 6, r: 24, len: 46, cd: 0.42, wt: 'laser', flank: true, desc: 'Schneller Abfangjäger. Umkreist Angreifer und greift von der Seite an.' },
+  halberd: { name: 'Halberd', role: 'Schwerer Begleitjäger', hull: 440, shield: 320, speed: 410, turn: 2.6, dmg: 10, r: 30, len: 62, cd: 0.55, wt: 'phys', tur: [['gun', -6, -15], ['gun', -6, 15]], desc: 'Gepanzerter Jäger mit Bordkanone und zwei Geschütztürmen.' },
+  aegis: { name: 'Aegis', role: 'Schildschiff', hull: 420, shield: 650, speed: 360, turn: 2.2, dmg: 5, r: 32, len: 66, cd: 0.8, wt: 'energy', keep: 620, support: true, desc: 'Lädt die Schilde des ganzen Geleits auf – zuerst ausschalten!' },
+  rampart: { name: 'Rampart', role: 'Geleitfregatte', hull: 1200, shield: 850, speed: 240, turn: 1.1, dmg: 9, r: 60, len: 140, cd: 0.7, wt: 'phys', keep: 520, tur: [['gun', 34, -17], ['gun', 34, 17], ['beam', 0, 0], ['gun', -30, -17], ['gun', -30, 17]], desc: 'Schwere Fregatte mit fünf Geschütztürmen. Fährt nur in gefährlichen Gegenden mit.' },
+};
+// 0.57.33: vier Großfrachter-Typen – jeder mit eigenem Aussehen, eigener Ladung und eigenem Tresor
+const VPS_HAULERS = {
+  container: { name: 'Containerfrachter', hull: 3800, shield: 1900, speed: 100, turn: 0.32, r: 120, len: 820, vault: 1, loot: ['luxus', 'schmuck', 'kunst', 'quantenchips', 'robotik', 'maschinen'], desc: 'Hunderte bunte Container mit Luxusgütern, Technik und Kunst.' },
+  tanker: { name: 'Tankfrachter', hull: 4400, shield: 1500, speed: 90, turn: 0.28, r: 126, len: 760, vault: 0.9, loot: ['helium3', 'drakonstaub', 'titaneis', 'zellen', 'quantenchips'], desc: 'Vier riesige Drucktanks mit Helium-3 und seltenem Drakon-Sternenstaub.' },
+  bulk: { name: 'Erzfrachter', hull: 5200, shield: 1300, speed: 82, turn: 0.26, r: 132, len: 900, vault: 1.1, loot: ['kristall', 'seltenerden', 'aurumgold', 'helionstahl', 'metall'], desc: 'Offene Schüttgut-Bunker voller Edelkristalle, Seltener Erden und Goldfiligran. Sehr zäh.' },
+  reefer: { name: 'Kühlfrachter', hull: 3200, shield: 2400, speed: 115, turn: 0.36, r: 112, len: 700, vault: 1.2, loot: ['kunstorgane', 'impfstoffe', 'medizin', 'nyxorchidee', 'marswein', 'keplerkaffee'], desc: 'Schneller, gekühlter Frachter für Kunstorgane, Impfstoffe und Orchideen. Starke Schilde, dicker Tresor.' },
+};
+const VPS_HAULER = VPS_HAULERS.container;
+function haulerDef(n) { return VPS_HAULERS[n && n.model] || VPS_HAULER; }
+const VPS_HAULER_NAMES = ['Atlas', 'Goliath', 'Meridian', 'Behemoth', 'Koloss', 'Magellan', 'Herkules', 'Kontinent', 'Ozeanus', 'Polaris', 'Ironclad', 'Monolith'];
+const VPS_CALL = ['Lancer', 'Bulwark', 'Ironside', 'Sentry', 'Warden', 'Rook', 'Falcon', 'Anvil'];
+const VPS_LOOT = ['luxus', 'schmuck', 'kunst', 'quantenchips', 'robotik', 'kunstorgane', 'kristall', 'seltenerden', 'maschinen', 'medizin', 'aurumgold', 'drakonstaub', 'nyxorchidee', 'helionstahl'];
+const VPS_COL = { hull: '#2b3038', light: '#c9ced6', amber: '#ffae1a', dark: '#14171c', glow: '#6ae0ff' };
+function vpsCv(id) { return (W.vpsCv || {})[id]; }
+function vpsConvoys() { return Object.values(W.vpsCv || {}).filter(c => !c.gone); }
+function vpsMembers(id) { return W.npcs.filter(o => !o.dead && o.vcv === id); }
+function vpsLead(C) { return W.npcs.find(o => !o.dead && o.vcv === C.id && o.vps) || C.hauler; }
+function vpsPerson(C) { return rolePerson('police', seeded('vps-' + C.id)); }
+function vpsComm(C, name) { return { person: vpsPerson(C), kind: 'vps', name: name || 'VPS-Geleit · ' + C.name }; }
+// Wie oft? In Anarchie-Systemen deutlich häufiger
+function vpsChance(start) { const an = isAnarchy(G.sys), sec = sysSec(G.sys); return start ? (an ? 0.42 : sec <= 1 ? 0.16 : 0.08) : (an ? 0.08 : sec <= 1 ? 0.03 : 0.015); }
+function vpsComp() {
+  const an = isAnarchy(G.sys), list = ['pike', 'pike', 'halberd'];
+  if (an || Math.random() < 0.3) list.push('aegis');
+  if (an && Math.random() < 0.35) list.push('rampart');
+  if (threatScale().hp >= 2.5) list.push(an ? 'halberd' : 'pike');
+  return list;
+}
+function vpsPopulate() { W.vpsCv = {}; W.vpsT = rand(40, 90); if (mode !== 'title' && Math.random() < vpsChance(true)) vpsSpawnConvoy({ mid: true }); }
+function vpsSpawnCheck(dt) {
+  W.vpsT = (W.vpsT == null ? 60 : W.vpsT) - dt; if (W.vpsT > 0) return; W.vpsT = rand(25, 45);
+  if (vpsConvoys().length || W.grace > 0) return;
+  if (Math.random() < vpsChance(false)) vpsSpawnConvoy({});
+}
+// Konvoi erzeugen: Einflug an einem Sprungtor, Ziel ein anderes Tor (oder eine Station) – mid: schon unterwegs (beim Systemeintritt)
+function vpsSpawnConvoy(opt = {}) {
+  const gates = gatesOf(G.sys); if (!gates.length) return null;
+  W.vpsCv = W.vpsCv || {};
+  const from = pick(gates), others = gates.filter(g => g !== from);
+  const stations = locsIn(G.sys).filter(l => LOCS[l].type === 'station' && openLoc(l) && LOCS[l].look !== 'pirate');
+  let to; if (others.length && (isAnarchy(G.sys) || !stations.length || Math.random() < 0.6)) { const g = pick(others); to = { x: g.x, y: g.y }; } else if (stations.length) to = { loc: pick(stations) }; else { const a = Math.random() * TAU; to = { x: Math.cos(a) * 6000, y: Math.sin(a) * 6000 }; }
+  const tp = to.loc ? locPos(to.loc) : to; let x = from.x, y = from.y;
+  if (opt.mid) { const k = rand(0.15, 0.6); x = from.x + (tp.x - from.x) * k; y = from.y + (tp.y - from.y) * k; }
+  const id = 'v' + Math.floor(W.t * 1000) + randi(0, 999), fac = Math.random() < 0.6 ? 'guild' : 'konzern', name = pick(VPS_HAULER_NAMES);
+  const model = opt.model || pick(Object.keys(VPS_HAULERS)), D = VPS_HAULERS[model];
+  const h = spawnNPC('trader', x, y, { fac }); const k = vpsScale();
+  Object.assign(h, { hauler: true, model, vcv: id, indep: false, fac, name: `🛳 ${D.name} ${name}`, shape: 'trader', color: '#8a8f98', hull: Math.round(D.hull * k.hp), maxHull: Math.round(D.hull * k.hp), shield: Math.round(D.shield * k.hp), maxShield: Math.round(D.shield * k.hp), speed: D.speed, turn: D.turn, dmg: 0, dest: to });
+  h.a = Math.atan2(tp.y - y, tp.x - x); h.vx = Math.cos(h.a) * 40; h.vy = Math.sin(h.a) * 40;
+  h.cargo = {}; const goods = D.loot.filter(g => GOODS[g]); for (let i = 0; i < 4; i++) { const g = pick(goods); h.cargo[g] = (h.cargo[g] || 0) + randi(5, 12); }
+  h.vault = Math.round((isAnarchy(G.sys) ? 9000 : 6000) * D.vault * (1 + (G.pilot.level - 1) * 0.08) * rand(0.8, 1.25) / 100) * 100;
+  const C = { id, name, fac, hauler: h, from: G.sys, born: W.t };
+  W.vpsCv[id] = C;
+  vpsComp().forEach((cls, i) => vpsSpawnEscort(C, cls, i));
+  if (!opt.mid) { arriveFx(x, y, true, 120); W.shake = Math.max(W.shake || 0, 0.3); if (Math.hypot(x - G.pos.x, y - G.pos.y) < 6000) msg(`🛳 Ein VPS-Konvoi mit dem ${D.name} „${name}“ springt ins System.`, '#ffcf6a'); }
+  return C;
+}
+function vpsScale() { const lvl = 1 + Math.min(0.5, (G.pilot.level - 1) * 0.035), ps = threatScale(); return { hp: lvl * (1 + (ps.hp - 1) * 0.7), dmg: lvl * (1 + (ps.dmg - 1) * 0.6) }; } // 0.57.36: wächst gedämpft mit
+const VPS_SLOTS = [[260, -170], [260, 170], [-220, -190], [-220, 190], [40, -260], [40, 260], [420, 0]];
+function vpsSpawnEscort(C, cls, i) {
+  const T = VPS[cls], h = C.hauler, s = VPS_SLOTS[i % VPS_SLOTS.length], k = vpsScale();
+  const x = h.x + Math.cos(h.a) * s[0] - Math.sin(h.a) * s[1], y = h.y + Math.sin(h.a) * s[0] + Math.cos(h.a) * s[1];
+  const n = spawnNPC('patrol', x, y, { fac: C.fac, noScale: true });
+  Object.assign(n, { vps: cls, vcv: C.id, slot: i, hull: Math.round(T.hull * k.hp), maxHull: Math.round(T.hull * k.hp), shield: Math.round(T.shield * k.hp), maxShield: Math.round(T.shield * k.hp), speed: T.speed, turn: T.turn, dmg: Math.round(T.dmg * k.dmg), wt: T.wt, color: VPS_COL.hull, a: h.a, vx: h.vx, vy: h.vy, dmgMul: k.dmg });
+  n.name = `VPS ${T.name} ${pick(VPS_CALL)}-${i + 1}`;
+  if (T.tur) n.turrets = T.tur.map(([kk, mx, my]) => kk === 'beam' ? { k: kk, dps: Math.round(20 * k.dmg), range: 900, m: [mx, my] } : { k: kk, dmg: Math.round(7 * k.dmg), rate: 0.4, range: 950, speed: 950, m: [mx, my] });
+  return n;
+}
+// ---------- Verhalten ----------
+// Ziel: Wer den Konvoi angreift (Spieler oder Piraten), wird bekämpft. Sonst Formation halten.
+function vpsTarget(n, pd, tgt) {
+  const C = vpsCv(n.vcv); if (!C) return tgt;
+  if (hostileToPlayer(n) && pd < 2600 && !nebHide(n, pd)) return PLAYER;
+  const h = C.hauler, cx = h && !h.dead ? h.x : n.x, cy = h && !h.dead ? h.y : n.y;
+  let best = null, bd = 1500;
+  for (const o of W.npcs) { if (o.dead || o.vcv === n.vcv) continue; const foe = o.kind === 'pirate' || o.kind === 'bounty' || o.kind === 'boss' || (o.lastAtk && o.lastAtk.vcv === n.vcv) || (o.target && o.target.vcv === n.vcv); if (!foe) continue; const d = Math.hypot(o.x - cx, o.y - cy); if (d < bd) { bd = d; best = o; } }
+  return best || (tgt && tgt !== PLAYER && !tgt.dead ? tgt : null);
+}
+function vpsSlot(n) {
+  const C = vpsCv(n.vcv), h = C && C.hauler; if (!h || h.dead || !W.npcs.includes(h)) return null;
+  const s = VPS_SLOTS[(n.slot || 0) % VPS_SLOTS.length];
+  const x = h.x + Math.cos(h.a) * s[0] - Math.sin(h.a) * s[1] + h.vx * 0.8, y = h.y + Math.sin(h.a) * s[0] + Math.cos(h.a) * s[1] + h.vy * 0.8;
+  const d = Math.hypot(x - n.x, y - n.y); return { x, y, th: clamp(d / 260, 0, 1), d };
+}
+// Abstand halten (Schildschiff, Fregatte) und Flankenangriffe (Pike)
+function vpsSteer(n, tx, ty, d) {
+  const T = VPS[n.vps];
+  if (T.keep && d < T.keep) { const a = Math.atan2(n.y - ty, n.x - tx) + 0.6; return { x: tx + Math.cos(a) * T.keep * 1.1, y: ty + Math.sin(a) * T.keep * 1.1 }; }
+  if (T.flank && d < 420) { const a = Math.atan2(n.y - ty, n.x - tx) + (n.slot % 2 ? 1.2 : -1.2); return { x: tx + Math.cos(a) * 380, y: ty + Math.sin(a) * 380 }; }
+  return null;
+}
+function vpsFireRange(n) { const T = VPS[n.vps]; return T.keep ? T.keep + 280 : 720; }
+// Jede Bildrunde: Formationsflug, Schildaufladung, Abflug wenn der Frachter weg ist, Funk bei Annäherung
+function vpsUpdate(n, dt) {
+  const C = vpsCv(n.vcv); if (!C) return;
+  // 0.57.35: Wird der Konvoi angegriffen, dreht der Großfrachter nur langsam ab und flieht nicht zum Sprungtor – du hast Zeit, erst das Geleit und dann ihn zu erledigen
+  if (n.hauler && C.aggro) { n.flee = 0; n.speed = haulerDef(n).speed * 0.45; const dp = npcDestPos(n); if (!n.stall || Math.hypot(dp.x - n.x, dp.y - n.y) < 1500) { const a = Math.random() * TAU; n.stall = true; n.dest = { x: clamp(n.x + Math.cos(a) * 3500, -9000, 9000), y: clamp(n.y + Math.sin(a) * 3500, -9000, 9000) }; } }
+  if (n.hauler) { if (n.flee > 0) n.flee = Math.min(n.flee, 2); if (!C.warned && !C.aggro && mode === 'space' && Math.hypot(n.x - G.pos.x, n.y - G.pos.y) < 650) { C.warned = true; const L = vpsLead(C); UI.commToast(L.name || 'VPS-Geleit', vpsPerson(C), pick(['Hier Vanguard Protection Services. Sie nähern sich einem geschützten Konvoi. Halten Sie Abstand.', 'VPS-Geleit an unbekanntes Schiff: Abdrehen. Jede Bedrohung des Frachters wird sofort beantwortet.', 'Hier VPS. Fracht und Crew stehen unter unserem Schutz. Fliegen Sie einfach weiter, Pilot.']), VPS_COL.amber, 'vps'); } return; }
+  const T = VPS[n.vps], h = C.hauler, hOk = h && !h.dead && W.npcs.includes(h);
+  // Formation: ohne Gegner Geschwindigkeit und Kurs des Frachters übernehmen
+  if (!n.target && hOk) { const s = vpsSlot(n); if (s && s.d < 160) { const f = Math.min(1, dt * 2); n.vx += (h.vx - n.vx) * f; n.vy += (h.vy - n.vy) * f; n.a += clamp(angDiff(n.a, h.a), -n.turn * dt, n.turn * dt); } }
+  // Schildschiff lädt die Schilde des Geleits auf
+  if (T.support) { n.healT = (n.healT || 0) - dt; n.links = []; for (const o of vpsMembers(n.vcv)) { if (o === n || Math.hypot(o.x - n.x, o.y - n.y) > 750 || o.shield >= o.maxShield) continue; o.shield = Math.min(o.maxShield, o.shield + o.maxShield * 0.04 * dt); if (n.target) n.links.push(o); } }
+  // Frachter weg (angekommen oder zerstört) und kein Kampf mehr: Geleit springt ab
+  if (!hOk && !hostileToPlayer(n)) { n.leaveT = (n.leaveT || 0) + dt; if (n.leaveT > (h && h.dead === 'leave' ? 1.5 : 25)) { arriveFx(n.x, n.y, true, T.r); n.dead = 'leave'; } }
+  if (!hOk && hostileToPlayer(n)) { n.chaseT = (n.chaseT || 0) + dt; if (n.chaseT > 75 || Math.hypot(n.x - G.pos.x, n.y - G.pos.y) > 4500) { n.hitBy = null; n.target = null; } }
+  if (!vpsMembers(C.id).length) C.gone = true;
+}
+// Angriff auf ein Konvoischiff: das ganze Geleit greift an
+function vpsProvoke(n) {
+  const C = vpsCv(n.vcv); if (!C || C.aggro) return;
+  C.aggro = true; C.aggroT = W.t;
+  for (const o of vpsMembers(C.id)) { o.hitBy = 'player'; if (o.vps) o.target = PLAYER; }
+  sfx('alarm'); msg(`⚠ Du greifst den VPS-Konvoi „${C.name}“ an – das ganze Geleit eröffnet das Feuer!`, '#ffae1a');
+  if (mode === 'space') UI.commAuto(vpsComm(C, vpsLead(C).name), `<p>„${esc(pick(['Feindkontakt! Hier Vanguard Protection Services – alle Einheiten: Bedrohung neutralisieren!', 'Sie haben gerade den teuersten Fehler Ihres Lebens gemacht, Pilot. VPS, Waffen frei!', 'Angriff auf geschützte Fracht! Geleit schließt auf. Wir haben noch nie einen Frachter verloren.']))}“</p>`, { tag: 'vps-' + C.id });
+  if (!isAnarchy(G.sys)) G.rep[C.fac] = (G.rep[C.fac] || 0) - 3;
+}
+// Großfrachter zerstört: große Explosion, Beute, Tresor, Nachrichten
+function vpsHaulerDeath(n, byPlayer) {
+  const C = vpsCv(n.vcv); explode(n.x, n.y, '#ffae1a', 140); W.shake = Math.max(W.shake || 0, 1.0); sfxAt('boom', n.x, n.y, 4000); setTimeout(() => sfxAt('boom', n.x + 60, n.y, 4000), 350);
+  W.rings.push({ x: n.x, y: n.y, r: 20, life: 0.8, max: 0.8, c: '#ffffff', grow: 520 }); W.rings.push({ x: n.x, y: n.y, r: 10, life: 1.1, max: 1.1, c: '#ffae1a', grow: 380 });
+  for (let i = 0; i < 6; i++) setTimeout(() => explode(n.x + rand(-160, 160), n.y + rand(-60, 60), '#ff8a3a', 40), 120 + i * 140);
+  const S = SYSTEMS[G.sys].name;
+  if (byPlayer) {
+    G.stats.vpsHaulers = (G.stats.vpsHaulers || 0) + 1; addXP(150);
+    if (n.vault) addCredits(n.vault, `Bordtresor der „${C ? C.name : 'Großfrachter'}“ geknackt`);
+    logEvent(`Großfrachter „${C ? C.name : '?'}“ der VPS in ${S} zerstört`);
+    NEWS_CTX = { sys: G.sys }; addNews('💥', pick([`Großfrachter „${C ? C.name : '?'}“ in ${S} zerstört – Vanguard Protection Services spricht von einem „gezielten Angriff“ und setzt eine Belohnung aus.`, `Schwerer Schlag für die VPS: In ${S} ging der Großfrachter „${C ? C.name : '?'}“ samt Ladung verloren. Versicherer schlagen Alarm.`, `Überfall in ${S}: Ein unbekannter Pilot hat das Geleit der VPS durchbrochen. Die Beute soll ein Vermögen wert sein.`]), [C ? C.fac : 'guild'], 'piraten');
+  }
+  if (C) C.lost = true;
+  if (mode === 'space' && C) { const L = W.npcs.find(o => !o.dead && o.vcv === C.id && o.vps); if (L) UI.commAuto(vpsComm(C, L.name), `<p>„${esc(pick(['Frachter verloren! Ich wiederhole: Wir haben den Frachter verloren! Alle Einheiten – holt euch diesen Piloten!', 'Zentrale, hier Geleit: Totalverlust. Wir bleiben am Täter dran.']))}“</p>`, { tag: 'vps-l-' + C.id }); }
+}
+// Abschuss eines VPS-Geleitschiffs
+function vpsEscortKilled(n, byPlayer) {
+  explode(n.x, n.y, '#ffae1a', 40 + VPS[n.vps].r);
+  if (!byPlayer) return; G.stats.vpsKills = (G.stats.vpsKills || 0) + 1;
+  addXP({ pike: 30, halberd: 45, aegis: 50, rampart: 90 }[n.vps] || 30);
+}
+// ---------- Darstellung: Graphit, helles Grau, Bernstein-Streifen, Schriftzug „VPS“ ----------
+function drawVPS(ctx, n) { if (n.hauler) drawVPSHauler(ctx, n.x, n.y, n.a, { thrust: n.thrust, model: n.model }); else drawVPSShape(ctx, n.vps, n.x, n.y, n.a, { thrust: n.thrust }); if (n.links && n.links.length) { ctx.save(); ctx.strokeStyle = `rgba(255,174,26,${0.35 + 0.25 * Math.sin(W.t * 8)})`; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -W.t * 40; for (const o of n.links) { if (o.dead) continue; ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(o.x, o.y); ctx.stroke(); } ctx.restore(); } }
+function vpsPoly(ctx, pts, f, s, lw = 1.2) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = f; ctx.fill(); if (s) { ctx.strokeStyle = s; ctx.lineWidth = lw; ctx.stroke(); } }
+function vpsFlame(ctx, x, y, w, th) { if (!(th > 0.05)) return; const g = ctx.createRadialGradient(x, y, 0, x, y, 10 + 14 * th); g.addColorStop(0, 'rgba(255,240,200,0.95)'); g.addColorStop(0.4, 'rgba(255,174,26,0.8)'); g.addColorStop(1, 'rgba(255,120,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x - 6 - 8 * th, y, 8 + 14 * th, w, 0, 0, TAU); ctx.fill(); }
+function drawVPSShape(ctx, cls, x, y, a, opt = {}) {
+  const C = VPS_COL, sc = opt.sc || 1, th = opt.thrust || 0, blink = Math.sin(W.t * 7) > 0;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
+  const P = (pts, f, s, lw) => vpsPoly(ctx, pts, f, s, lw);
+  if (cls === 'pike') {
+    vpsFlame(ctx, -20, 0, 4, th);
+    P([[26, 0], [6, -5], [-10, -20], [-18, -20], [-12, -5], [-20, -4], [-20, 4], [-12, 5], [-18, 20], [-10, 20], [6, 5]], C.hull, C.light);
+    P([[22, 0], [8, -2.5], [-16, -2], [-16, 2], [8, 2.5]], C.amber); P([[14, 0], [6, -3], [2, 0], [6, 3]], C.glow);
+    ctx.fillStyle = blink ? C.amber : C.dark; ctx.fillRect(-15, -19, 3, 2); ctx.fillRect(-15, 17, 3, 2);
+  } else if (cls === 'halberd') {
+    for (const e of [-6, 6]) vpsFlame(ctx, -28, e, 4, th);
+    P([[32, 0], [18, -7], [4, -9], [-6, -26], [-18, -28], [-14, -10], [-28, -9], [-28, 9], [-14, 10], [-18, 28], [-6, 26], [4, 9], [18, 7]], C.hull, C.light);
+    P([[-6, -26], [-18, -28], [-16, -20], [-6, -18]], C.amber); P([[-6, 26], [-18, 28], [-16, 20], [-6, 18]], C.amber);
+    P([[26, 0], [14, -3], [-22, -3], [-22, 3], [14, 3]], C.dark); P([[20, 0], [12, -3.5], [8, 0], [12, 3.5]], C.glow);
+    ctx.fillStyle = C.amber; ctx.fillRect(34, -1.5, 8, 3);
+  } else if (cls === 'aegis') {
+    for (const e of [-8, 8]) vpsFlame(ctx, -30, e, 5, th);
+    P([[30, 0], [20, -14], [-4, -18], [-26, -14], [-30, -8], [-30, 8], [-26, 14], [-4, 18], [20, 14]], C.hull, C.light);
+    ctx.strokeStyle = `rgba(255,174,26,${0.5 + 0.3 * Math.sin(W.t * 4)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 13, 0, TAU); ctx.stroke();
+    ctx.fillStyle = C.glow; ctx.beginPath(); ctx.arc(0, 0, 6, 0, TAU); ctx.fill();
+    P([[-4, -18], [-14, -30], [-24, -30], [-18, -16]], C.light, C.dark); P([[-4, 18], [-14, 30], [-24, 30], [-18, 16]], C.light, C.dark);
+    ctx.fillStyle = C.amber; ctx.fillRect(18, -2, 10, 4);
+  } else { // rampart
+    for (const e of [-14, 0, 14]) vpsFlame(ctx, -70, e, 6, th);
+    P([[70, 0], [56, -14], [30, -20], [-40, -22], [-66, -18], [-70, -10], [-70, 10], [-66, 18], [-40, 22], [30, 20], [56, 14]], C.hull, C.light, 1.6);
+    P([[20, -20], [-30, -21], [-36, -32], [10, -32]], C.light, C.dark); P([[20, 20], [-30, 21], [-36, 32], [10, 32]], C.light, C.dark);
+    P([[64, 0], [50, -5], [-60, -5], [-60, 5], [50, 5]], C.dark); ctx.fillStyle = C.amber; ctx.fillRect(-56, -26, 70, 3); ctx.fillRect(-56, 23, 70, 3);
+    P([[46, 0], [38, -6], [30, 0], [38, 6]], C.glow);
+    ctx.fillStyle = C.light; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('VPS', -14, -11); ctx.fillText('VPS', -14, 17);
+    ctx.fillStyle = blink ? C.amber : C.dark; ctx.fillRect(-68, -12, 3, 3); ctx.fillRect(-68, 9, 3, 3);
+  }
+  ctx.restore();
+}
+function drawVPSHauler(ctx, x, y, a, opt = {}) {
+  if (opt.model && opt.model !== 'container' && VPS_HAULER_DRAW[opt.model]) return VPS_HAULER_DRAW[opt.model](ctx, x, y, a, opt);
+  const C = VPS_COL, sc = opt.sc || 1, th = opt.thrust || 0, blink = Math.sin(W.t * 5) > 0;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
+  const P = (pts, f, s, lw) => vpsPoly(ctx, pts, f, s, lw);
+  for (const e of [-26, 0, 26]) { if (th > 0.05) { const g = ctx.createRadialGradient(-176, e, 0, -176, e, 40); g.addColorStop(0, 'rgba(255,240,200,0.95)'); g.addColorStop(0.5, 'rgba(255,174,26,0.6)'); g.addColorStop(1, 'rgba(255,120,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(-184 - 16 * th, e, 30 * th + 12, 10, 0, 0, TAU); ctx.fill(); } }
+  // Rückgrat
+  P([[150, -10], [150, 10], [-150, 12], [-150, -12]], '#3a3f48', '#15171c');
+  // Containerreihen (bunte Frachtmodule)
+  const cols = ['#9a4a2a', '#2a6a8a', '#8a7a2a', '#5a2a6a', '#2a7a5a', '#7a2a2a', '#4a5a6a'];
+  for (let i = 0; i < 9; i++) for (const s of [-1, 1]) for (let r = 0; r < 2; r++) { const cx = 112 - i * 28, cy = s * (14 + r * 17); ctx.fillStyle = cols[(i * 3 + r + (s > 0 ? 2 : 0)) % cols.length]; ctx.fillRect(cx - 12, cy - 7.5, 25, 15); ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 1; ctx.strokeRect(cx - 12, cy - 7.5, 25, 15); ctx.beginPath(); ctx.moveTo(cx - 4, cy - 7.5); ctx.lineTo(cx - 4, cy + 7.5); ctx.moveTo(cx + 4, cy - 7.5); ctx.lineTo(cx + 4, cy + 7.5); ctx.stroke(); }
+  // Seitenrahmen mit Bernstein-Markierung
+  for (const s of [-1, 1]) { P([[130, s * 50], [-140, s * 50], [-146, s * 56], [136, s * 56]], C.light, C.dark); ctx.fillStyle = C.amber; for (let i = 0; i < 12; i++) ctx.fillRect(120 - i * 22, s * 52 - 1.5, 10, 3); }
+  // Antriebsblock
+  P([[-140, -48], [-150, -48], [-174, -38], [-174, 38], [-150, 48], [-140, 48]], C.hull, C.light, 1.6);
+  ctx.fillStyle = C.amber; ctx.fillRect(-160, -40, 4, 80);
+  // Brücke vorn
+  P([[150, -30], [178, -22], [196, -8], [200, 0], [196, 8], [178, 22], [150, 30], [140, 24], [140, -24]], C.hull, C.light, 1.6);
+  P([[188, 0], [176, -10], [162, -10], [162, 10], [176, 10]], C.glow);
+  // Positionslichter
+  ctx.fillStyle = blink ? '#ff4a4a' : '#5a1a1a'; ctx.beginPath(); ctx.arc(-140, -56, 3, 0, TAU); ctx.fill(); ctx.fillStyle = blink ? '#4aff7a' : '#1a5a2a'; ctx.beginPath(); ctx.arc(-140, 56, 3, 0, TAU); ctx.fill();
+  ctx.fillStyle = !blink ? '#ffffff' : '#555'; ctx.beginPath(); ctx.arc(200, 0, 2.5, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+// ---------- G-Net: Meldungen über die VPS ----------
+function vpsNewsDay() {
+  if (Math.random() > 0.3) return;
+  const an = Object.keys(SYSTEMS).filter(k => isAnarchy(k)); const k = Math.random() < 0.7 && an.length ? pick(an) : pick(Object.keys(SYSTEMS)); const S = SYSTEMS[k].name, F = FACTIONS[pick(['guild', 'konzern'])].name, nm = pick(VPS_HAULER_NAMES);
+  NEWS_CTX = { sys: k };
+  addNews(pick(['🛳', '🛡', '💰']), pick([
+    `Vanguard Protection Services meldet: Großfrachter „${nm}“ hat ${S} ohne Verluste durchquert. Drei Piratenschiffe wurden abgewehrt.`,
+    `VPS erweitert die Flotte: Neue Geleitfregatten der Rampart-Klasse sollen Konvois durch die Anarchie-Systeme schützen.`,
+    `${F} verlängert den Vertrag mit der VPS. Großfrachter fahren künftig noch öfter durch ${S}.`,
+    `Rote Klinge prahlt: „Kein Geleit der VPS ist unbesiegbar.“ Die VPS antwortet: „Kommt doch.“`,
+    `Gerücht in ${S}: Ein VPS-Großfrachter soll Kunstwerke und Quantenchips im Wert von Millionen geladen haben.`,
+    `VPS-Sprecherin Dana Voss: „Unsere Piloten sind die besten, die man für Geld kaufen kann. Und wir sind teuer.“`,
+    `Konvoi-Statistik der VPS: 97 von 100 Großfrachtern erreichen ihr Ziel. Versicherer senken die Prämien.`,
+    `Söldnerbörse in ${S}: Die VPS sucht erfahrene Piloten für das Geleit von Großfrachtern.`,
+  ]), [], 'wirtschaft');
+}
+// Funk an ein Konvoischiff (Taste V): kurze, kühle Antwort – die VPS verhandelt nicht
+function vpsHail(n) {
+  const C = vpsCv(n.vcv); if (!C) return false;
+  const t = hostileToPlayer(n) ? pick(['Kein Kommentar. Waffen bleiben auf Sie gerichtet.', 'Sie wollten Ärger. Jetzt haben Sie ihn.', 'Verhandeln? Die VPS verhandelt nicht mit Angreifern.'])
+    : n.hauler ? pick([`Hier Großfrachter „${C.name}“. Wir fahren im Auftrag von ${FACTIONS[C.fac].name}. Bitte halten Sie Abstand zum Geleit.`, 'Hier Brücke. Alles ruhig an Bord – und so soll es bleiben. Die VPS passt auf uns auf.'])
+    : pick(['Hier Vanguard Protection Services. Dieser Konvoi steht unter Schutz. Fliegen Sie weiter.', 'VPS-Geleit. Kein Kontakt mit dem Frachter, keine Waffen in Richtung Konvoi. Dann gibt es auch keinen Ärger.', `Hier ${n.name}. Wir sind nicht die Polizei, Pilot. Wir sind schlimmer.`]);
+  UI.commAuto(vpsComm(C, n.name), `<p>„${esc(t)}“</p>`, { tag: 'vps-h-' + n.vcv }); return true;
+}
+
+// ---------- 0.57.33: weitere Großfrachter-Modelle ----------
+function vpsEngines(ctx, xs, ys, th, w = 30) { for (const e of ys) { if (th > 0.05) { const g = ctx.createRadialGradient(xs, e, 0, xs, e, w + 10); g.addColorStop(0, 'rgba(255,240,200,0.95)'); g.addColorStop(0.5, 'rgba(255,174,26,0.6)'); g.addColorStop(1, 'rgba(255,120,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(xs - 8 - 16 * th, e, w * th + 12, 10, 0, 0, TAU); ctx.fill(); } } }
+function vpsNavLights(ctx, xb, yb, xf) { const blink = Math.sin(W.t * 5) > 0; ctx.fillStyle = blink ? '#ff4a4a' : '#5a1a1a'; ctx.beginPath(); ctx.arc(xb, -yb, 3, 0, TAU); ctx.fill(); ctx.fillStyle = blink ? '#4aff7a' : '#1a5a2a'; ctx.beginPath(); ctx.arc(xb, yb, 3, 0, TAU); ctx.fill(); ctx.fillStyle = !blink ? '#ffffff' : '#555'; ctx.beginPath(); ctx.arc(xf, 0, 2.5, 0, TAU); ctx.fill(); }
+const VPS_HAULER_DRAW = {
+  // Tankfrachter: Gitterträger mit vier großen Drucktanks, Warnstreifen
+  tanker(ctx, x, y, a, opt) {
+    const sc = opt.sc || 1, th = opt.thrust || 0; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
+    const P = (pts, f, s, lw) => vpsPoly(ctx, pts, f, s, lw);
+    vpsEngines(ctx, -170, [-22, 22], th, 34);
+    P([[150, -9], [150, 9], [-150, 10], [-150, -10]], '#3a3f48', '#15171c');
+    ctx.strokeStyle = '#5a606c'; ctx.lineWidth = 1; for (let i = -146; i < 146; i += 12) { ctx.beginPath(); ctx.moveTo(i, -9); ctx.lineTo(i + 12, 9); ctx.moveTo(i, 9); ctx.lineTo(i + 12, -9); ctx.stroke(); }
+    for (const tx of [96, 32, -32, -96]) for (const s of [-1, 1]) { const cy = s * 30; const g = ctx.createLinearGradient(0, cy - 22, 0, cy + 22); g.addColorStop(0, '#f2f4f6'); g.addColorStop(0.5, '#b8bec6'); g.addColorStop(1, '#6a707a'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(tx, cy, 28, 22, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#3a3f48'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.fillStyle = '#c0392b'; ctx.fillRect(tx - 2, cy - 22, 4, 44); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(tx - 8, cy - 8, 8, 4, -0.4, 0, TAU); ctx.fill(); }
+    P([[-140, -46], [-150, -46], [-170, -34], [-170, 34], [-150, 46], [-140, 46]], VPS_COL.hull, VPS_COL.light, 1.6);
+    ctx.save(); ctx.beginPath(); ctx.rect(-170, -46, 30, 92); ctx.clip(); ctx.fillStyle = '#ffae1a'; for (let k = -6; k < 8; k++) { ctx.beginPath(); ctx.moveTo(-170, k * 14); ctx.lineTo(-140, k * 14 - 10); ctx.lineTo(-140, k * 14 - 3); ctx.lineTo(-170, k * 14 + 7); ctx.fill(); } ctx.restore();
+    P([[150, -22], [176, -16], [190, -6], [194, 0], [190, 6], [176, 16], [150, 22], [140, 16], [140, -16]], VPS_COL.hull, VPS_COL.light, 1.6);
+    P([[184, 0], [172, -8], [160, -8], [160, 8], [172, 8]], VPS_COL.glow); vpsNavLights(ctx, -150, 50, 194); ctx.restore();
+  },
+  // Erzfrachter: breiter Rumpf mit offenen Bunkern voller Kristalle und Erz, Ladekräne
+  bulk(ctx, x, y, a, opt) {
+    const sc = opt.sc || 1, th = opt.thrust || 0; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
+    const P = (pts, f, s, lw) => vpsPoly(ctx, pts, f, s, lw);
+    vpsEngines(ctx, -190, [-34, -12, 12, 34], th, 30);
+    P([[170, -46], [190, -30], [196, 0], [190, 30], [170, 46], [-160, 58], [-186, 46], [-186, -46], [-160, -58]], '#5a4a3a', '#2a2018', 2);
+    const R0 = seeded('vps-bulk'); const ore = ['#8affff', '#c8a0ff', '#ffd27a', '#a08060', '#6a7a8a'];
+    for (let i = 0; i < 5; i++) { const bx = 122 - i * 58; P([[bx + 24, -40], [bx + 24, 40], [bx - 24, 42], [bx - 24, -42]], '#20180f', '#8a6a3a', 1.4);
+      for (let j = 0; j < 16; j++) { ctx.fillStyle = ore[Math.floor(R0() * ore.length)]; const ox = bx + (R0() - 0.5) * 40, oy = (R0() - 0.5) * 72, rr = 4 + R0() * 6; ctx.beginPath(); ctx.moveTo(ox, oy - rr); ctx.lineTo(ox + rr, oy); ctx.lineTo(ox, oy + rr * 0.8); ctx.lineTo(ox - rr, oy); ctx.closePath(); ctx.fill(); } }
+    ctx.strokeStyle = '#ffae1a'; ctx.lineWidth = 3; for (const cx of [93, -23, -139]) { ctx.beginPath(); ctx.moveTo(cx, -52); ctx.lineTo(cx, 52); ctx.stroke(); ctx.fillStyle = '#ffae1a'; ctx.fillRect(cx - 5, -56, 10, 8); ctx.fillRect(cx - 5, 48, 10, 8); }
+    P([[196, -18], [212, -10], [216, 0], [212, 10], [196, 18]], VPS_COL.hull, VPS_COL.light, 1.4); P([[208, 0], [200, -6], [194, 0], [200, 6]], VPS_COL.glow);
+    vpsNavLights(ctx, -184, 50, 216); ctx.restore();
+  },
+  // Kühlfrachter: schlanker weiß-blauer Rumpf, isolierte Kühlmodule mit Frostglanz, Kühlrippen
+  reefer(ctx, x, y, a, opt) {
+    const sc = opt.sc || 1, th = opt.thrust || 0; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
+    const P = (pts, f, s, lw) => vpsPoly(ctx, pts, f, s, lw);
+    vpsEngines(ctx, -158, [-16, 16], th, 30);
+    P([[180, 0], [150, -26], [-120, -36], [-150, -28], [-150, 28], [-120, 36], [150, 26]], '#e8eef4', '#6a7a8a', 1.8);
+    for (let i = 0; i < 6; i++) { const mx = 110 - i * 40; const g = ctx.createLinearGradient(mx - 16, 0, mx + 16, 0); g.addColorStop(0, '#9ad8ff'); g.addColorStop(0.5, '#e8f8ff'); g.addColorStop(1, '#7ab8e8'); ctx.fillStyle = g; ctx.fillRect(mx - 16, -26, 32, 52); ctx.strokeStyle = '#4a6a8a'; ctx.lineWidth = 1; ctx.strokeRect(mx - 16, -26, 32, 52); ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillRect(mx - 12, -22, 3, 44); }
+    ctx.strokeStyle = '#5a8ab0'; ctx.lineWidth = 2; for (let i = -108; i < 130; i += 10) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(i, s * 30); ctx.lineTo(i - 4, s * 42); ctx.stroke(); }
+    ctx.fillStyle = '#2a8aff'; ctx.fillRect(-140, -3, 300, 6); ctx.fillStyle = '#ffae1a'; ctx.fillRect(-140, -32, 6, 64);
+    const pulse = 0.5 + 0.5 * Math.sin(W.t * 3); ctx.fillStyle = `rgba(140,220,255,${0.15 + 0.2 * pulse})`; ctx.beginPath(); ctx.ellipse(0, 0, 150, 44, 0, 0, TAU); ctx.fill();
+    P([[180, 0], [166, -12], [150, -12], [150, 12], [166, 12]], VPS_COL.glow);
+    vpsNavLights(ctx, -150, 34, 180); ctx.restore();
+  },
+};
+
 // ===================== HANDEL =====================
 const _hopC = {}; function hopsC(a, b) { const k = a + '>' + b; if (_hopC[k] == null) _hopC[k] = hops(a, b); return _hopC[k]; }
 function econMul(good, econ) { const G0 = GOODS[good]; return (ECON[econ].m[good] != null ? ECON[econ].m[good] : G0.em && G0.em[econ] != null ? G0.em[econ] : 1); }
@@ -10191,7 +10688,8 @@ function missionThreat(m) {
   const lvl = 1 + (G.pilot.level - 1) * 0.12; const D = DIFF[m.diff || 0];
   const unit = (def, hpM, dmgM, cd) => ({ ehp: (def.hull + def.shield) * lvl * hpM, dps: def.dmg * lvl * dmgM / cd * 0.55 });
   const list = [];
-  if (m.type === 'bounty') { list.push(unit(NPC_DEF.bounty, D.hp, D.dmg, 0.35)); for (let i = 0; i < m.escorts; i++) list.push(unit(NPC_DEF.pirate, D.hp, D.dmg, 0.7)); }
+  if (m.type === 'bounty' && m.boss != null) { const T = BOSS_TYPES[m.boss], bl = 1 + (G.pilot.level - 1) * 0.15; list.push({ ehp: (T.hull + T.shield) * bl, dps: (T.turrets * 9 + (T.missiles ? 10 : 0) + (T.fighters ? 8 : 0)) * bl }); for (let i = 0; i < m.escorts; i++) list.push(unit(NPC_DEF.pirate, D.hp, D.dmg, 0.7)); }
+  else if (m.type === 'bounty') { list.push(unit(NPC_DEF.bounty, D.hp, D.dmg, 0.35)); for (let i = 0; i < m.escorts; i++) list.push(unit(NPC_DEF.pirate, D.hp, D.dmg, 0.7)); }
   else if (m.type === 'hunt') { for (let i = 0; i < Math.min(m.need, 2 + m.diff); i++) list.push(unit(NPC_DEF.pirate, D.hp, D.dmg, 0.7)); }
   else if (m.type === 'raid') { for (let i = 0; i < 1 + m.diff; i++) list.push(unit(NPC_DEF.police, 1, 1, 0.7)); }
   else if (m.type === 'escort') { for (let i = 0; i < 2 + m.diff; i++) list.push(unit(NPC_DEF.pirate, D.hp, D.dmg, 0.7)); }
@@ -10215,10 +10713,10 @@ function boardFor(locId) {
   const pool = [];
   const add = (t, w) => { for (let i = 0; i < w; i++) pool.push(t); };
   add('cargo', 4); add('pax', 3); add('courier', 2); add('rescue', 2); if (!pirate) add('escort', 2); if (Object.keys(FIELDS).some(s => SYSTEMS[s] && hops(L.sys, s) <= 3)) add('mine', FIELDS[L.sys] || ['asteroid', 'dockyard', 'industrial', 'outpost'].includes(L.look) ? 3 : 1);
-  if (!pirate) { add('bounty', 2); add('hunt', 2); } if (L.bar >= 4) add('vip', 2);
+  if (!pirate) { add('bounty', 2); add('hunt', 2); if (G.pilot.level >= 2 || G.stats.kills >= 6) add('bossb', 1); } if (L.bar >= 4) add('vip', 2);
   if (sec <= 1 || pirate) { add('smuggle', pirate ? 3 : 1); } if (pirate) add('raid', 3);
   const n = 4 + Math.floor(r() * 4); const list = [];
-  for (let i = 0; i < n; i++) { const t = spick(r, pool); const f = pickClient(t, r, L.sys); if (!f) continue; list.push(applyClient(makeMission(t, r, locId), f)); }
+  for (let i = 0; i < n; i++) { const t = spick(r, pool); const bt = t === 'bossb' ? 'bounty' : t; const f = pickClient(bt, r, L.sys); if (!f) continue; const m = makeMission(bt, r, locId); if (t === 'bossb') { if (list.some(x => x.boss != null)) continue; makeBossBounty(m, r); } list.push(applyClient(m, f)); }
   // Premium-Aufträge für Fraktionen, bei denen man Ruf ≥ 50 hat (Vertrauensaufträge ab 20)
   for (const f of FAC_KEYS) { const v = G.rep[f] || 0; if (v < 20) continue; const types = Object.keys(CLIENT_TYPES).filter(t => CLIENT_TYPES[t].includes(f) && (t !== 'raid' || pirate) && (t !== 'smuggle' || sec <= 1 || pirate)); if (!types.length) continue;
     if (r() < (v >= 50 ? 0.9 : 0.4) + (sysOwner(L.sys) === f ? 0.2 : 0)) { const t = spick(r, types); const m = makeMission(t, r, locId); if (m.diff != null && v >= 50) m.diff = Math.min(2, m.diff + 1); list.push(applyClient(m, f, v >= 50)); } }
@@ -10347,7 +10845,7 @@ function missionShort(m) {
     case 'mine': return `⛏ ${m.mined || 0}/${m.qty}t ${GOODS[m.good].name} (${SYSTEMS[m.sys].name}) → ${LOCS[m.to].name}${d}`;
     case 'cargo': case 'smuggle': return `${m.cargo}t ${GOODS[m.good].name} → ${LOCS[m.to].name}${d}`;
     case 'pax': case 'vip': return `${m.type === 'vip' ? 'VIP ' + m.person.name : m.pax + ' Passagier(e)'} → ${LOCS[m.to].name}${d}`;
-    case 'bounty': return `Kopfgeld ${m.target} in ${SYSTEMS[m.sys].name}${d}`;
+    case 'bounty': return `${m.boss != null ? '☠ Boss ' : 'Kopfgeld '}${m.target} in ${SYSTEMS[m.sys].name}${d}`;
     case 'hunt': return `Piraten ${m.kills}/${m.need} in ${SYSTEMS[m.sys].name}${d}`;
     case 'raid': return `Händler ${m.kills}/${m.need} in ${SYSTEMS[m.sys].name}${d}`;
     case 'war': return `${FACTIONS[m.efac].icon} Kriegsschiffe ${m.kills}/${m.need} in ${SYSTEMS[m.sys].name}${d}`;
@@ -10719,6 +11217,7 @@ function sfx(name, opt = {}) {
       case 'ok': _osc('sine', 660, 660, 0.1, 0.12 * v, t); _osc('sine', 990, 990, 0.16, 0.12 * v, t + 0.08); break;
       case 'alarm': for (let i = 0; i < 2; i++) _osc('square', 880, 440, 0.22, 0.08 * v, t + i * 0.25); break;
       case 'level': [523, 659, 784, 1046].forEach((f, i) => _osc('triangle', f, f, 0.3, 0.12 * v, t + i * 0.09)); break;
+      case 'arrive': _osc('sine', 180, 520, 0.32, 0.1 * v, t); _osc('triangle', 520, 260, 0.3, 0.04 * v, t + 0.12); break; // 0.57.36: kurzer Einsprung-Ton im All (ohne Rauschen)
       case 'click': _osc('square', 1200, 600, 0.03, 0.05 * v, t); break;
       case 'lock': _osc('sine', 1200, 1200, 0.06, 0.08 * v, t); _osc('sine', 1600, 1600, 0.08, 0.08 * v, t + 0.07); break;
       case 'static': _noise(0.9, 0.22 * v, 'bandpass', 1800, 1200, t, null, 1); break;
@@ -10726,7 +11225,7 @@ function sfx(name, opt = {}) {
       // ---- lange Klänge (Animationen) ----
       case 'takeoff': return _long((out, nodes) => {
         const s = AC.createBufferSource(); s.buffer = AU.noise; s.loop = true; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(200, t); f.frequency.exponentialRampToValueAtTime(1800, t + 3); f.frequency.exponentialRampToValueAtTime(500, t + 7);
-        const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 1.2); g.gain.exponentialRampToValueAtTime(0.2, t + 7); s.connect(f); f.connect(g); g.connect(out); s.start(t); nodes.push(s);
+        const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 1.2); g.gain.exponentialRampToValueAtTime(0.2, t + 7); g.gain.exponentialRampToValueAtTime(0.0001, t + 14); s.connect(f); f.connect(g); g.connect(out); s.start(t); nodes.push(s);
         const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(55, t); o.frequency.exponentialRampToValueAtTime(160, t + 4); const og = AC.createGain(); og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.08, t + 1); const ol = AC.createBiquadFilter(); ol.type = 'lowpass'; ol.frequency.value = 500; o.connect(ol); ol.connect(og); og.connect(out); o.start(t); nodes.push(o);
         _noise(0.5, 0.25, 'lowpass', 400, 100, t, out); // Klammern lösen
       }, 30);
@@ -10757,7 +11256,13 @@ function sfx(name, opt = {}) {
   return null;
 }
 // Lautstärke nach Entfernung zum Spieler
-function sfxAt(name, x, y, range = 1400) { if (!G || !G.pos) return sfx(name); const d = Math.hypot(x - G.pos.x, y - G.pos.y); if (d > range) return null; return sfx(name, { vol: Math.pow(1 - d / range, 1.5) }); }
+// 0.57.36: Lange Klänge (Start, Landung, Sprung, Brummen) gehören nur zu den Animationen des Spielers. Im All liefen sie für jedes ankommende Schiff
+// in voller Lautstärke bis zu 30 s übereinander („Staubsauger“) – deshalb hier gesperrt.
+const LONG_SFX = ['takeoff', 'land', 'warp', 'hum'];
+let arriveSndT = 0;
+// Einsprung-Ton: höchstens einer je 0,5 s, auch wenn eine ganze Gruppe ankommt
+function sfxArrive(x, y, range = 2600) { const t = performance.now(); if (t - arriveSndT < 500) return; arriveSndT = t; sfxAt('arrive', x, y, range); }
+function sfxAt(name, x, y, range = 1400) { if (LONG_SFX.includes(name)) return null; if (!G || !G.pos) return sfx(name); const d = Math.hypot(x - G.pos.x, y - G.pos.y); if (d > range) return null; return sfx(name, { vol: Math.pow(1 - d / range, 1.5) }); }
 
 // ---------- Musik ----------
 const Music = (() => {
@@ -10917,7 +11422,7 @@ const UI = (() => {
     modalEl.innerHTML = ''; modalEl.style.display = 'flex'; modalEl.classList.toggle('comm-mode', !!comm); document.body.classList.toggle('commmodal', !!comm); // Funk-Einblendung pausiert sichtbar, solange ein Funkdialog offen ist
     const box = el('div', 'modal-box' + (wide ? ' wide' : '') + (comm ? ' comm-box ' + comm.kind : ''));
     const closer = comm ? null : modalCloser(choices, x); modalEl._closer = closer;
-    if (comm) box.appendChild(el('div', 'comm-head', `<span class="comm-led"></span>📡 ${comm.kind === 'tru' ? 'T.R.U.-EINSATZFUNK' : 'FUNKVERBINDUNG'} · <b>${esc(comm.name)}</b>`));
+    if (comm) box.appendChild(el('div', 'comm-head', `<span class="comm-led"></span>📡 ${comm.kind === 'tru' ? 'T.R.U.-EINSATZFUNK' : comm.kind === 'vps' ? 'VPS-GELEITFUNK' : 'FUNKVERBINDUNG'} · <b>${esc(comm.name)}</b>`));
     else if (title || closer) { const hd = el('div', 'modal-head'); hd.appendChild(el('h2', '', title || '')); if (closer) { const xb = el('button', 'modal-x', '✕'); xb.title = 'Fenster schließen'; xb.setAttribute('aria-label', 'Fenster schließen'); xb.addEventListener('click', e => { e.stopPropagation(); sfx('click'); closer(); }); hd.appendChild(xb); } box.appendChild(hd); }
     const scr = el('div', 'modal-scroll'); box.appendChild(scr); const add = n => scr.appendChild(n);
     const row = el('div', 'modal-row');
@@ -10932,7 +11437,7 @@ const UI = (() => {
     add(ch); modalEl.appendChild(box);
   }
   // ---------- Funkfenster: animiertes Portrait ----------
-  const COMM_TINT = { tower: '#5aff9a', police: '#3a7aff', tru: '#9a1426', pirate: '#ff3a3a', trader: '#ffb030', bounty: '#ff40ff', boss: '#ff2020' };
+  const COMM_TINT = { vps: '#ffae1a', tower: '#5aff9a', police: '#3a7aff', tru: '#9a1426', pirate: '#ff3a3a', trader: '#ffb030', bounty: '#ff40ff', boss: '#ff2020' };
   // T.R.U.-Porträt: Bild in Schwarz-Weiß, schwarzer Einsatzhelm mit dunkelrotem Streifen und Visier-Rand, Panzerkragen
   function truPortrait(c) {
     const x = c.getContext('2d'); const im = x.getImageData(0, 0, 200, 200), d = im.data;
@@ -10946,8 +11451,29 @@ const UI = (() => {
     x.strokeStyle = '#eceef0'; x.lineWidth = 2; x.beginPath(); x.moveTo(4, 182); x.quadraticCurveTo(50, 164, 72, 166); x.lineTo(128, 166); x.quadraticCurveTo(150, 164, 196, 182); x.stroke();
     x.fillStyle = '#8a1020'; x.fillRect(86, 172, 28, 12); x.fillStyle = '#fff'; x.font = '900 8px sans-serif'; x.fillText('TRU', 100, 181); x.restore();
   }
+  // 0.57.33: VPS – Graphit-Einsatzjacke mit Bernstein-Paspel, Barett mit Abzeichen, Headset mit Mikrofon
+  function vpsPortrait(c) {
+    const x = c.getContext('2d'); const im = x.getImageData(0, 0, 200, 200), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const g = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; d[i] = Math.min(255, g * 0.45 + d[i] * 0.55 + 8); d[i + 1] = Math.min(255, g * 0.45 + d[i + 1] * 0.55 + 2); d[i + 2] = Math.max(0, g * 0.45 + d[i + 2] * 0.55 - 10); } x.putImageData(im, 0, 0);
+    x.save();
+    // Barett
+    x.fillStyle = '#23272e'; x.strokeStyle = '#11141a'; x.lineWidth = 2; x.beginPath(); x.moveTo(42, 62); x.bezierCurveTo(36, 26, 92, 10, 150, 26); x.bezierCurveTo(176, 34, 172, 52, 158, 58); x.quadraticCurveTo(100, 46, 42, 62); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = '#14171c'; x.beginPath(); x.moveTo(42, 62); x.quadraticCurveTo(100, 46, 158, 58); x.lineTo(158, 64); x.quadraticCurveTo(100, 52, 42, 68); x.closePath(); x.fill();
+    x.fillStyle = '#ffae1a'; x.beginPath(); x.moveTo(66, 38); x.lineTo(80, 34); x.lineTo(82, 50); x.lineTo(73, 56); x.lineTo(64, 50); x.closePath(); x.fill(); x.fillStyle = '#23272e'; x.font = '900 7px sans-serif'; x.textAlign = 'center'; x.fillText('V', 73, 48);
+    // Headset: Ohrmuschel links, Mikrofonarm zum Mund
+    x.fillStyle = '#1a1d22'; x.beginPath(); x.ellipse(50, 98, 9, 14, 0, 0, TAU); x.fill(); x.strokeStyle = '#ffae1a'; x.lineWidth = 2; x.stroke();
+    x.strokeStyle = '#1a1d22'; x.lineWidth = 4; x.beginPath(); x.moveTo(52, 108); x.quadraticCurveTo(58, 130, 80, 128); x.stroke(); x.fillStyle = '#2b3038'; x.beginPath(); x.ellipse(82, 127, 6, 4, 0, 0, TAU); x.fill(); x.fillStyle = '#ffae1a'; x.beginPath(); x.arc(84, 127, 1.6, 0, TAU); x.fill();
+    // Einsatzjacke mit Stehkragen
+    x.fillStyle = '#23272e'; x.beginPath(); x.moveTo(0, 200); x.lineTo(0, 176); x.quadraticCurveTo(40, 156, 70, 152); x.lineTo(84, 168); x.lineTo(116, 168); x.lineTo(130, 152); x.quadraticCurveTo(160, 156, 200, 176); x.lineTo(200, 200); x.closePath(); x.fill();
+    x.strokeStyle = '#ffae1a'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(70, 152); x.lineTo(84, 168); x.lineTo(116, 168); x.lineTo(130, 152); x.stroke();
+    x.beginPath(); x.moveTo(6, 182); x.quadraticCurveTo(36, 166, 62, 162); x.moveTo(194, 182); x.quadraticCurveTo(164, 166, 138, 162); x.stroke();
+    x.fillStyle = '#14171c'; x.fillRect(124, 176, 40, 16); x.strokeStyle = '#c9ced6'; x.lineWidth = 1; x.strokeRect(124, 176, 40, 16); x.fillStyle = '#ffae1a'; x.font = '900 11px sans-serif'; x.fillText('VPS', 144, 188);
+    x.restore();
+  }
+  function commPortraitURL(person, size, kind) { if (kind !== 'vps') return portraitURL(person, size); const c = document.createElement('canvas'); c.width = c.height = 200; drawPortrait(c.getContext('2d'), person, 0, 0, 200); vpsPortrait(c); const o = document.createElement('canvas'); o.width = o.height = size; o.getContext('2d').drawImage(c, 0, 0, size, size); return o.toDataURL(); }
   function commAnimate(cv2, comm, textLen) {
     const base = document.createElement('canvas'); base.width = base.height = 200; drawPortrait(base.getContext('2d'), comm.person, 0, 0, 200);
+    if (comm.kind === 'vps') vpsPortrait(base);
     if (comm.kind === 'tru') truPortrait(base); // 0.57.19: T.R.U. in Schwarz/Weiß/Dunkelrot mit Einsatzhelm
     const x = cv2.getContext('2d'); const t0 = performance.now(); const talkUntil = 0.5 + textLen * 0.035; const tint = COMM_TINT[comm.kind] || '#4ad8ff';
     const skin = LOOK.skin[comm.person.look.skin]; let nextBlink = 1.5 + Math.random() * 2;
@@ -10962,12 +11488,13 @@ const UI = (() => {
       if (talking) { const o = Math.abs(Math.sin(t * 17)) * 0.7 + Math.abs(Math.sin(t * 7)) * 0.3; x.fillStyle = '#3a1414'; x.beginPath(); x.ellipse(100, 124, 10 + o * 2, 1 + o * 6, 0, 0, TAU); x.fill(); if (o > 0.4) { x.fillStyle = '#eee'; x.fillRect(93, 121, 14, 2); } }
       x.restore();
       // Funk-Effekte: Tönung, Scanlines, Rauschen
-      x.globalCompositeOperation = 'overlay'; x.globalAlpha = comm.kind === 'tru' ? 0.18 : 0.35; x.fillStyle = tint; x.fillRect(0, 0, 160, 160); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+      x.globalCompositeOperation = 'overlay'; x.globalAlpha = comm.kind === 'tru' ? 0.18 : comm.kind === 'vps' ? 0.2 : 0.35; x.fillStyle = tint; x.fillRect(0, 0, 160, 160); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
       x.fillStyle = 'rgba(0,0,0,0.18)'; for (let y = (t * 30) % 3; y < 160; y += 3) x.fillRect(0, y, 160, 1);
       const bar = (t * 60) % 200 - 20; x.fillStyle = 'rgba(255,255,255,0.06)'; x.fillRect(0, bar, 160, 14);
       const noise = t < 0.5 ? 1 - t / 0.5 : (Math.random() < 0.02 ? 0.4 : 0);
       if (noise > 0) { for (let i = 0; i < 400 * noise; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * 0.7})`; x.fillRect(Math.random() * 160, Math.random() * 160, 2, 1); } if (Math.random() < 0.5) { const yy = Math.random() * 160; x.drawImage(cv2, 0, yy, 160, 8, rand(-6, 6), yy, 160, 8); } }
       x.strokeStyle = tint; x.lineWidth = 3; x.strokeRect(1.5, 1.5, 157, 157);
+      if (comm.kind === 'vps') { x.strokeStyle = '#c9ced6'; x.lineWidth = 1; x.strokeRect(5, 5, 150, 150); x.fillStyle = '#14171c'; x.fillRect(6, 132, 52, 22); x.fillStyle = '#ffae1a'; x.fillRect(6, 132, 4, 22); x.font = '900 13px sans-serif'; x.textAlign = 'left'; x.fillText('VPS', 14, 148); if (Math.sin(t * 5) > 0) { x.fillStyle = '#ffae1a'; x.beginPath(); x.arc(146, 14, 4, 0, TAU); x.fill(); } }
       if (comm.kind === 'tru') { x.strokeStyle = '#fff'; x.lineWidth = 1; x.strokeRect(5, 5, 150, 150); x.fillStyle = '#0a0a0c'; x.fillRect(6, 132, 58, 22); x.fillStyle = '#c01830'; x.fillRect(6, 132, 4, 22); x.fillStyle = '#fff'; x.font = '900 13px sans-serif'; x.fillText('T.R.U.', 14, 148); if (Math.sin(t * 6) > 0) { x.fillStyle = '#ff2030'; x.beginPath(); x.arc(146, 14, 4, 0, TAU); x.fill(); } }
       requestAnimationFrame(loop);
     })();
@@ -12920,11 +13447,11 @@ const UI = (() => {
   // ---------- Funk ----------
   // ---------- Funk-Einblendung (blockiert nicht) ----------
   let toastT = null;
-  function commToast(name, person, text, color = '#7ad8ff') {
+  function commToast(name, person, text, color = '#7ad8ff', kind) {
     text = crWords(text);
     let t = document.getElementById('commtoast'); if (!t) { t = el('div', ''); t.id = 'commtoast'; document.body.appendChild(t); }
     t.innerHTML = ''; t.style.borderColor = color; t.className = 'show';
-    const img = el('img'); img.src = portraitURL(person, 64); t.appendChild(img);
+    const img = el('img'); img.src = commPortraitURL(person, 64, kind); t.appendChild(img);
     t.appendChild(el('div', 'ct-txt', `<div class="ct-head" style="color:${color}"><span class="comm-led"></span>📡 ${esc(name)}</div><div>${esc(text)}</div>`));
     const say = typeof ttsSay === 'function' ? ttsSay(text, { kind: 'comm', gender: person && person.gender, seed: name, queue: true }) : null; // 0.57.26: auch Kurz-Funk vorlesen
     clearTimeout(toastT); const t1 = performance.now(); const hide = () => { if (say && !say.done() && performance.now() - t1 < 30000) { toastT = setTimeout(hide, 300); return; } t.className = ''; }; toastT = setTimeout(hide, 6500);
@@ -12935,7 +13462,10 @@ const UI = (() => {
   function commPlace(box) { if (!box || !box.isConnected) return; box.classList.toggle('ca-st', !!document.getElementById('station') && mode !== 'space'); box.style.bottom = ''; box.style.top = '';
     const pd = document.getElementById('powdock'); if (!pd) return; const a = box.getBoundingClientRect(), b = pd.getBoundingClientRect(); if (a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom) return;
     if (box.classList.contains('ca-st')) { box.style.top = Math.min(innerHeight - a.height - 8, b.bottom + 10) + 'px'; } else box.style.bottom = (innerHeight - b.top + 10) + 'px'; }
-  function commAuto(comm, text, o = {}) { commAutoQ.push({ comm, text, o }); if (!commAutoOn) commAutoNext(); }
+  function commAuto(comm, text, o = {}) {
+    // 0.57.35: Funkt ein Schiff, das kurz vor der Explosion steht, brennt es im Hintergrund – egal welcher Schiffstyp
+    if (!o.dying && typeof W !== 'undefined' && W.npcs) { const n = o.tag && o.tag.maxHull ? o.tag : W.npcs.find(x => !x.dead && x.name && x.name === comm.name); if (n && n.maxHull > 0 && n.hull > 0 && n.hull < n.maxHull * 0.3) { o.dying = true; o.tag = n; n.lastComm = true; } }
+    commAutoQ.push({ comm, text, o }); if (!commAutoOn) commAutoNext(); }
   function commAutoNext() {
     let box = document.getElementById('commauto'); if (box) box.remove(); commCur = null;
     // 0.57.27: nicht über Breaking News oder einem offenen Funkdialog einblenden – kurz warten
@@ -12943,7 +13473,7 @@ const UI = (() => {
     const it = commAutoQ.shift();
     if (!it) { commAutoOn = false; return; } commAutoOn = true;
     const { comm, text, o } = it; box = el('div', 'modal-box comm-box ' + (comm.kind || '')); box.id = 'commauto';
-    const head = el('div', 'comm-head', `<span class="comm-led"></span>📡 ${comm.kind === 'tru' ? 'T.R.U.-EINSATZFUNK' : 'FUNKVERBINDUNG'} · <b>${esc(comm.name)}</b>`); box.appendChild(head);
+    const head = el('div', 'comm-head', `<span class="comm-led"></span>📡 ${comm.kind === 'tru' ? 'T.R.U.-EINSATZFUNK' : comm.kind === 'vps' ? 'VPS-GELEITFUNK' : 'FUNKVERBINDUNG'} · <b>${esc(comm.name)}</b>`); box.appendChild(head);
     const row = el('div', 'modal-row'); const pw = el('div', 'ca-pw'); const cv2 = el('canvas', 'comm-portrait'); cv2.width = cv2.height = 160; pw.appendChild(cv2); row.appendChild(pw);
     const len = text.replace(/<[^>]+>/g, '').length; commAnimate(cv2, comm, len);
     const txt = crNode(el('div', 'modal-text', text)); row.appendChild(txt); box.appendChild(row);
@@ -12961,7 +13491,7 @@ const UI = (() => {
     // Funkabbruch: Schiff explodiert während des Funkspruchs – Text bricht ab, Bild verrauscht
     let cutting = false;
     const cut = () => { if (done || cutting) return; if (speaking() && performance.now() - t0 < 30000) { setTimeout(cut, 200); return; } cutting = true; clearTimeout(tm); // mit Vorlesen: erst zu Ende sprechen, dann bricht die Verbindung ab
-      if (fire) { fire.burst(); setTimeout(() => cutNoise(), 1500); } else cutNoise(); };
+      if (fire) { fire.burst(); const sc = pick(['Aaaaaahh!', 'Neeeeein!', 'Aaargh –', 'Raus hier, raus –', 'Hilfe –']); const p0 = txt.querySelector('p') || txt; p0.textContent = p0.textContent.trim().replace(/[“"]$/, '').replace(/\s*[–-]\s*$/, '') + ' – ' + sc; ttsStop('comm'); ttsComm(comm, sc); sfx('alarm'); setTimeout(() => cutNoise(), 1500); } else cutNoise(); }; // 0.57.35: Schrei, bevor das Schiff explodiert
     const cutNoise = () => { if (done) return; if (fire) fire.stop(); ttsStop('comm');
       txt.innerHTML = `<p>${esc(txt.textContent.trim().replace(/[“"]$/, ''))}–</p><p class="ca-lost">✖ VERBINDUNG ABGEBROCHEN</p>`; head.innerHTML = `<span class="comm-led" style="background:#ff3a3a"></span>📡 SIGNAL VERLOREN · <b>${esc(comm.name)}</b>`; box.classList.add('ca-cut');
       const nz = el('canvas', 'ca-noise'); nz.width = nz.height = 80; pw.appendChild(nz); const nc = nz.getContext('2d'); const img = nc.createImageData(80, 80); sfx('static');
@@ -13019,9 +13549,16 @@ const UI = (() => {
     modal({ title: '🤝 Verhandeln: ' + esc(m.title), text: `<p>Du kannst <b>einmal</b> pro Auftrag verhandeln. Charisma, dein Ruf beim Auftraggeber und dein Berufsrang erhöhen die Chance.</p><ul><li>💰 <b>Mehr Lohn</b> (+12–24 %): Chance ${pc} %. Scheitert es, zieht der Auftraggeber das Angebot manchmal zurück.</li><li>💵 <b>Vorschuss</b> (30 % sofort beim Annehmen): Chance ${ac} %. Scheiterst du am Auftrag, musst du ihn zurückzahlen.</li></ul>`,
       choices: [{ t: `💰 Mehr Lohn fordern (${pc} %)`, fx: () => done(negotiate(m, 'pay')) }, { t: `💵 Vorschuss verlangen (${ac} %)`, fx: () => done(negotiate(m, 'adv')) }, { t: 'Abbrechen', fx: closeModal }] });
   }
-  function missionDetail(m, accept) {
+  // 0.57.35: Steckbrief für Boss-Kopfgelder (manchmal mit Fahndungsbild)
+  function bossPoster(m) {
+    const T = BOSS_TYPES[m.boss];
+    return `<div class="bposter">${m.pic && m.bp ? `<div class="bp-pic"><img src="${portraitURL(m.bp, 120)}"><span>GESUCHT</span></div>` : ''}<div class="bp-txt"><b class="red">☠ ${esc(m.captain || '')}</b><br><small class="muted">Kommando: ${esc(T.name)}</small>
+      <p>${esc(m.lore || '')}</p><p><small>⚖ Vorwürfe: ${esc((m.crimes || []).join(', '))}</small></p>
+      <p><small>📍 Wartet in <b>${SYSTEMS[m.sys].name}</b>${m.escorts ? ` mit ${m.escorts} Begleitschiff(en)` : ''}. Der Boss erscheint erst, wenn du den Auftrag angenommen hast und ins System fliegst.</small></p></div></div>`;
+  }
+  function missionDetail(m, accept, fromMap) {
     const from = stationId ? LOCS[stationId].sys : G.sys; const rt = route(from, m.sys) || [from, m.sys];
-    const K = MKIND[m.type] || [m.type, '']; const st = shipStats(); const person = m.person || rolePerson('client', seeded(m.id + 'client'));
+    const K = m.boss != null ? ['Boss-Kopfgeld', 'Der Boss erscheint erst nach der Annahme im Zielsystem und wartet dort (auf der Karte markiert). Er ist sehr stark: Schilde voll, Raketen mitnehmen, erst das Begleitschiff, dann der Boss.'] : MKIND[m.type] || [m.type, '']; const st = shipStats(); const person = m.person || rolePerson('client', seeded(m.id + 'client'));
     const own = sysOwner(m.sys), pl = policeLevel(m.sys), PL = POLICE_LV[pl], law = lawOf(m.sys);
     const risky = rt.filter(k => sysSec(k) <= 1); const dl = m.deadline ? m.deadline - G.day : null;
     const hopsN = rt.length - 1; const perJump = hopsN ? Math.round(m.reward / hopsN) : m.reward;
@@ -13035,7 +13572,7 @@ const UI = (() => {
     const html = `<div class="mdet">
       <div class="md-top"><div class="md-client"><img src="${portraitURL(person, 80)}"><div><small class="muted">Auftraggeber</small><br><b>${esc(person.name)}</b><br><small>${esc(K[0])}${m.illegal ? ' · <span class="red">⚠ illegal</span>' : ''}</small>${m.cf ? `<br><small style="color:${FACTIONS[m.cf].color}">${FACTIONS[m.cf].icon} im Auftrag von ${FACTIONS[m.cf].name}</small> <small style="color:${repTier(m.cf).c}">· ${repTier(m.cf).icon} ${repTier(m.cf).n} (Lohn ×${clientMul(m.cf).toFixed(2).replace('.', ',')})</small>${m.premium ? ' <span class="gold">⭐ Premium</span>' : ''}` : ''}</div></div>
         <div class="md-rew"><small class="muted">Belohnung</small><b class="gold">${fmt(m.reward)} Cr</b><small class="muted">≈ ${fmt(perJump)} Cr pro Sprung</small></div></div>
-      <p>${esc(m.desc || '')}</p><p class="muted"><small>ℹ ${K[1]}</small></p>
+      ${m.boss != null ? bossPoster(m) : `<p>${esc(m.desc || '')}</p>`}<p class="muted"><small>ℹ ${K[1]}</small></p>
       <table class="md-tab">
         ${m.type === 'rescue' ? row('🆘 Bergung', `Rettungskapseln in <b style="color:${SYSTEMS[m.sys].star}">⭐ ${SYSTEMS[m.sys].name}</b>${m.picked ? ' <span class="green">✔ geborgen</span>' : ''}`) + row('🏁 Abgabe', `<b>${esc(LOCS[m.to].name)}</b> in <b style="color:${SYSTEMS[LOCS[m.to].sys].star}">⭐ ${SYSTEMS[LOCS[m.to].sys].name}</b> <small class="muted">– nur dort wird der Auftrag abgeschlossen</small>`) : row('🎯 Ziel', `${m.to ? `<b>${esc(LOCS[m.to].name)}</b> in ` : ''}<b style="color:${SYSTEMS[m.sys].star}">⭐ ${SYSTEMS[m.sys].name}</b> <small class="muted">(🌌 ${GALAXIES[SYSTEMS[m.sys].gal].name})</small>`)}
         ${row('🧭 Route', `${hopsN} ${hopsN === 1 ? 'Sprung' : 'Sprünge'}: ${rt.map(k => `<span style="color:${isAnarchy(k) ? '#ff7a7a' : sysSec(k) <= 1 ? '#ffaa5a' : '#cfe8ff'}">${SYSTEMS[k].name}${isAnarchy(k) ? ' ☠' : ''}</span>`).join(' › ')}`)}
@@ -13054,6 +13591,12 @@ const UI = (() => {
     </div>`;
     const ch = [];
     if (accept) ch.push({ t: err ? `✖ ${err}` : '✔ Auftrag annehmen', disabled: err || '', fx: () => { closeModal(); accept(); } });
+    if (fromMap) { // 0.57.35: Missionsdetails direkt aus der Karte
+      const on = G.nav && G.nav.mid === m.id;
+      ch.push({ t: on ? '✔ Ziel ist als Route festgelegt' : '🧭 Ziel als Route festlegen', cls: 'primary', title: 'Setzt diesen Auftrag als aktive Mission und legt die Route zum Ziel fest', fx: () => { setMissionNav(m); mapSel = m.sys; msg(`🧭 Aktive Mission: ${m.title}`, '#ffd700'); sfx('lock'); closeModal(); renderMapSide(); } });
+      ch.push({ t: 'Schließen', fx: closeModal });
+      modal({ title: `${(MICON[m.type] || '◆')} ${esc(m.title)}`, text: html, wide: true, choices: ch }); return;
+    }
     if (!accept && G.missions.includes(m)) {
       if (mode === 'docked' && G.docked) ch.push({ t: '🧭 Route festlegen und starten', cls: 'primary', title: 'Setzt diesen Auftrag als aktive Mission, legt die Route fest und startet sofort ins All', fx: () => { setMissionNav(m); msg(`🧭 Aktive Mission: ${m.title}`, '#ffd700'); closeModal(); takeoff(); } });
       else ch.push({ t: '🧭 Route festlegen', cls: 'primary', title: 'Setzt diesen Auftrag als aktive Mission und legt die Route fest', fx: () => { setMissionNav(m); msg(`🧭 Aktive Mission: ${m.title}`, '#ffd700'); closeModal(); } });
@@ -13636,16 +14179,16 @@ const UI = (() => {
       body.appendChild(acts);
     } else if (mapTab === 'mis') {
       if (!act.length) body.appendChild(el('p', 'muted', '<small>Keine aktiven Missionen. Aufträge gibt es auf Stationen im Missionsboard.</small>'));
-      else body.appendChild(el('p', 'muted', '<small>Eine Mission „aktiv“ setzen = Route dorthin. Klick auf die Zeile zeigt das Zielsystem.</small>'));
+      else body.appendChild(el('p', 'muted', '<small>Eine Mission „aktiv“ setzen = Route dorthin. Klick auf eine Mission öffnet die Details – dort kannst du auch das Ziel als Route festlegen.</small>'));
       for (const m of act) {
         const on = G.nav && G.nav.mid === m.id; const hp = route(G.sys, m.sys);
         const row = el('div', 'mm-row' + (on ? ' on' : ''));
-        row.appendChild(el('div', 'mm-txt', `${MICON[m.type] || '◆'} <b>${esc(m.title)}</b><br><small class="muted">📍 ${SYSTEMS[m.sys].name}${m.sys === G.sys ? ' (hier)' : hp ? ` · ${hp.length - 1} Sprünge` : ''} · <span class="gold">${fmt(m.reward)} Cr</span>${m.deadline ? (() => { const di = dlInfo(m); return ` · <span class="dl ${di.cls}" title="${di.tip}">⏳ ${di.short} (${di.state})</span>`; })() : ''}</small>`));
+        row.appendChild(el('div', 'mm-txt', `${MICON[m.type] || '◆'} <b>${esc(m.title)}</b><div class="mm-meta"><span>📍 ${SYSTEMS[m.sys].name}${m.sys === G.sys ? ' (hier)' : hp ? ` · ${hp.length - 1} ${hp.length === 2 ? 'Sprung' : 'Sprünge'}` : ''}</span><span class="gold">💰 ${fmt(m.reward)} Credits</span>${m.deadline ? (() => { const di = dlInfo(m); return `<span class="dl ${di.cls}" title="${di.tip}">⏳ ${di.short} (${di.state})</span>`; })() : ''}</div>`));
         const bx = el('div', 'mm-btns');
         bx.appendChild(btn(on ? '✔ Aktiv' : '▶ Aktiv', e => { e.stopPropagation(); if (on) { G.nav = null; msg('Mission nicht mehr aktiv – Route gelöscht.'); } else { setMissionNav(m); msg(`🧭 Aktive Mission: ${m.title}`, '#ffd700'); sfx('lock'); } renderMapSide(); }, 'small' + (on ? ' sel' : ' primary')));
         bx.appendChild(btn('✖', e => { e.stopPropagation(); askConfirm('✖ Mission abbrechen', `<b>${esc(m.title)}</b> wirklich abbrechen?`, 'Ja, abbrechen', () => { abandonMission(m); renderMapSide(); }); }, 'small danger', false, 'Mission abbrechen'));
         row.appendChild(bx);
-        row.onclick = () => { mapSel = m.sys; renderMapSide(); };
+        row.onclick = () => { mapSel = m.sys; renderMapSide(); missionDetail(m, null, true); }; row.title = 'Klick: Missionsdetails anzeigen';
         body.appendChild(row);
       }
     } else {
@@ -13727,7 +14270,7 @@ const UI = (() => {
       for (let i = 1; i < navR.length; i++) { const a = navR[i - 1], b = navR[i]; if (SYSTEMS[a].gal === SYSTEMS[b].gal || !spAll[a] || !spAll[b]) continue; const A = spAll[a], B = spAll[b]; c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.stroke();
         const ang = Math.atan2(B.y - A.y, B.x - A.x), mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2; c.save(); c.setLineDash([]); c.translate(mx, my); c.rotate(ang); c.fillStyle = '#ffd700'; c.beginPath(); c.moveTo(12, 0); c.lineTo(-7, -9); c.lineTo(-7, 9); c.fill(); c.restore(); }
       c.restore(); }
-    c.textAlign = 'right'; c.fillStyle = '#9ab'; c.font = '12px sans-serif'; c.fillText('Klick oder Mausrad auf eine Galaxie: hineinzoomen', w - 16, 26); c.textAlign = 'left';
+    c.fillStyle = '#9ab'; c.font = '12px sans-serif'; if (w < 1000) { c.textAlign = 'left'; c.fillText('Klick oder Mausrad auf eine Galaxie: hineinzoomen', 18, 66); } else { c.textAlign = 'right'; c.fillText('Klick oder Mausrad auf eine Galaxie: hineinzoomen', w - 16, 26); } c.textAlign = 'left';
   }
   function drawSystem(c, w, h, t) {
     const S = SYSTEMS[mapSel]; const cx = w / 2 + mapSC.x, cy = h / 2 + mapSC.y; const sc = Math.min(w, h) * 0.44 / (4400 * sysF(mapSel)) * mapSZ; sysTf = { cx, cy, sc, warp: mapSel === 'sol' };
@@ -13976,6 +14519,7 @@ const GUIDE = [
       <li><b>🛬 Landeplätze:</b> Alle Planeten und Stationen, auf denen du landen kannst, haben einen <b>grünen, pulsierenden Ring</b> und ein 🛬-Abzeichen. Auf der Minimap zeigt ein grüner Ring mit ▼ jeden Landeplatz.</li>
       <li><b>Leiste oben (Zeile 1):</b> Galaxie wählen („● du“ = hier bist du) · 🏛 Fraktionsgebiete · ❔ Legende · ✖ Schließen (M).</li>
       <li><b>Zeile 2:</b> alle Systeme der gewählten Galaxie (🧭 = liegt auf deiner Route; Doppelklick öffnet das System) und rechts der Wechsel <b>🌠 Universum | 🌌 Galaxie | 🪐 System</b>.</li>
+      <li><b>📋 Reiter Missionen (rechts):</b> Alle angenommenen Aufträge. Ein <b>Klick auf eine Mission</b> öffnet ein Fenster mit allen Details. Unten steht <b>„🧭 Ziel als Route festlegen“</b>: Das macht die Mission aktiv und legt die Route zum Ziel. „▶ Aktiv“ und „✖“ (abbrechen) stehen unter jeder Mission.</li>
       <li><b>Zeile 3 (bei aktiver Route oder Wegpunkt):</b> Ziel und Anzahl der Sprünge, „👁 Zeigen“ und <b>„✖ Route löschen“</b>.</li>
       <li><b>Unten auf der Karte:</b> links <b>📍 Mich zeigen</b> (springt zu deiner Position), rechts das <b>🔍 Suchfeld</b> – die Trefferliste klappt nach oben auf. So bleibt der obere Kartenbereich frei.</li>
       <li><b>✖ Kartenrand:</b> Fährst du mit der Maus an den Rand der Karte, leuchtet ein gelber Streifen auf. Ein <b>Klick</b> darauf löscht Route und Wegpunkt auf einmal.</li>
@@ -14119,7 +14663,8 @@ const GUIDE = [
         <li>Mit <b>🗣 Funksprüche vorlesen</b> liest eine Stimme die Funksprüche vor (siehe G-Net). Jeder Funkspruch wird bis zum Ende vorgelesen: Das Fenster bleibt so lange offen, bis die Stimme fertig ist. Kommen mehrere Funksprüche, werden sie nacheinander gelesen. Auch kurze Funkmeldungen oben rechts und letzte Funksprüche werden vorgelesen.</li>
         <li>Ein Klick auf das Funkfenster schließt es sofort und beendet das Vorlesen.</li></ul></li>
       <li><b>Letzte Funksprüche:</b> Schwer getroffene Gegner melden sich öfter – mit Drohungen, Hilferufen, Schadensmeldungen oder Notrufen. Funksprüche bleiben länger sichtbar und überlagern sich nicht.</li>
-      <li><b>🔥 Explodierende Schiffe:</b> Der letzte Funkspruch bleibt 5 Sekunden offen. Im Porträt siehst du, wie das Schiff im Hintergrund <b>Feuer fängt</b>. Kurz vor der Explosion flackert alles grell auf, dann bricht die Verbindung mit Bildrauschen ab.</li>
+      <li><b>🔥 Explodierende Schiffe:</b> Der letzte Funkspruch bleibt 5 Sekunden offen. Im Porträt siehst du, wie das Schiff im Hintergrund <b>Feuer fängt</b>. Kurz vor der Explosion flackert alles grell auf, der Pilot <b>schreit</b>, dann bricht die Verbindung mit Bildrauschen ab.</li>
+      <li><b>Gilt für alle Schiffe:</b> Händler, Polizei, Kriegsschiffe, VPS, T.R.U. und Bosse. Funkt ein Schiff, das schon schwer beschädigt ist (unter 30 % Hülle), brennt es immer im Hintergrund.</li>
     </ul>` },
   { t: '🆘 Notrufe im All', k: 'notruf sos mayday rettung rettungskapseln überfall treibend treibstoff hilfe belohnung', h: `
     <ul>
@@ -14131,15 +14676,16 @@ const GUIDE = [
     </ul>` },
   { t: '⛽ Treibstoff & Notfall', k: 'treibstoff tank tanken sprit fuel gfn notfall leer versicherung schulden aufgeben', h: `
     <ul>
-      <li><b>Tank:</b> Jedes Schiff braucht Treibstoff. Große Schiffe haben größere Tanks, verbrauchen aber auch mehr. Verbraucht wird nur bei <b>Schub</b> – beim <b>Boost</b> dreimal so viel – und bei jedem <b>Sprung</b> (4 % des Tanks). Treiben lassen kostet nichts.</li>
+      <li><b>Tank:</b> Jedes Schiff braucht Treibstoff. Große Schiffe haben größere Tanks, verbrauchen aber auch mehr. Verbraucht wird nur bei <b>Schub</b> – beim <b>Boost</b> dreimal so viel – und bei jedem <b>Sprung</b> (${String(+(4 / FUEL.capMul).toFixed(2)).replace('.', ',')} % des Tanks). Treiben lassen kostet nichts. Seit Version 0.57.34 sind alle Tanks ${String(FUEL.capMul).replace('.', ',')}-mal so groß wie früher – Verbrauch und Sprungkosten blieben gleich, die Reichweite ist also entsprechend größer.</li>
       <li><b>Im Kampf sparsamer:</b> Sind Feinde in der Nähe, verbraucht Schub nur die Hälfte. Im <b>Störfeld des Warden</b> oder nach einem <b>EMP</b> nur ein Viertel. Kein Gegner kann dir Treibstoff abziehen.</li>
       <li><b>⛽ Anzeige:</b> Oben in der Statusleiste links unten. Unter 25 % und unter 10 % kommt eine Warnung.</li>
       <li><b>Kostenlos tanken:</b> <b>Jede Landung</b> auf einer Station oder einem Planeten füllt den Tank sofort und <b>kostenlos</b> voll – auch nach einer Landung durch den Routen-Piloten.</li>
       <li><b>Tank leer?</b> Dann treibt das Schiff ohne Antrieb (drehen geht noch). Das Notfall-Menü öffnet sich – jederzeit auch mit <b>U</b>:
-        <ul><li><b>📡 Schiffe um Hilfe bitten:</b> Händler, Polizei und Fraktionsschiffe in Funkreichweite. Nicht jedes hilft – das hängt von deinem Ruf, deiner Fahndung und der Lage ab. Wer hilft, fliegt zu dir und gibt dir Treibstoff, manchmal gratis, manchmal gegen Geld.</li>
+        <ul><li><b>📡 Schiffe um Hilfe bitten:</b> Händler, Polizei und Fraktionsschiffe in Funkreichweite. Nicht jedes hilft – das hängt von deinem Ruf, deiner Fahndung und der Lage ab. Wer hilft, fliegt zu dir und gibt dir in etwa 6 Sekunden Treibstoff, manchmal gratis, manchmal gegen Geld.</li>
         <li><b>🛰 GFN (Galactic Fuel Network):</b> Mobiler Tankdienst. Du wählst <b>bis zur nächsten Station</b> oder <b>volltanken</b>, der Preis steht vorher dran. Immer kostenpflichtig und deutlich teurer.
           <ul><li>Dein Pilot setzt einen <b>Notruf mit Porträt</b> ab, danach meldet sich die GFN-Zentrale mit Ankunftszeit.</li>
-          <li>Der <b>GFN-Tanker</b> ist ein großes gelb-schwarzes Schiff mit drei Kugeltanks. Er startet von der nächsten Station oder dem nächsten Planeten.</li>
+          <li>Der <b>GFN-Tanker</b> ist ein großes gelb-schwarzes Schiff mit drei Kugeltanks. Er kommt durch ein eigenes <b>Portal</b> ins System, das in deiner Nähe aufgeht, und fliegt zu dir.</li>
+          <li><b>Betankung:</b> dauert etwa <b>10 Sekunden</b>. Du siehst den Tankschlauch und einen Fortschrittsbalken unter deinem Schiff. Halte die Position: Fliegst du weg, pausiert das Tanken, bis der Tanker wieder bei dir ist. Danach fliegt er durch ein neues Portal davon.</li>
           <li>Er ist <b>neutral und nicht angreifbar</b>.</li>
           <li><b>Kampf in der Nähe?</b> Dann wartet der Tanker auf Abstand und kommt erst, wenn der Kampf vorbei ist.</li></ul></li>
         <li><b>💥 Schiff aufgeben:</b> Letzter und teuerster Ausweg. Die Versicherung birgt dich zum letzten Landeplatz. Fracht und Transportaufträge gehen verloren. Reicht dein Geld nicht, darfst du bis <b>−25.000 Cr</b> ins Minus gehen. Darunter wird dein Schiff in Zahlung gegeben und du fliegst wieder einen <b>Sperling</b> – du steckst also nie fest.</li></ul></li>
@@ -14228,9 +14774,10 @@ const GUIDE = [
       <li><b>📦 Fracht:</b> Ware zum Ziel bringen (braucht Laderaum).</li>
       <li><b>🧳 Passagiere / 🎩 VIP:</b> Personen befördern (braucht Kabinen).</li>
       <li><b>💀 Kopfgeld:</b> Einen gesuchten Verbrecher im Zielsystem abschießen (magenta markiert).</li>
-      <li><b>🎯 Piratenjagd:</b> Eine Anzahl Piraten in einem System erledigen.</li>
+      <li><b>☠ Boss-Kopfgeld:</b> Einen Piraten-Boss vernichten. Mit Steckbrief und oft mit Fahndungsbild. Der Boss erscheint erst nach der Annahme im Zielsystem.</li>
+      <li><b>🎯 Piratenjagd:</b> Eine Anzahl Piraten in einem System erledigen. Kommst du mit aktivem Auftrag im Zielsystem an, werden die Piraten <b>geortet</b> (Meldung „Piratenjagd: … geortet“). Sie sind in kleinen Trupps über das System verteilt und nehmen nacheinander deine Spur auf. Sind sie alle weg und fehlen noch Abschüsse, kommen nach etwa 45 Sekunden neue.</li>
       <li><b>🕶 Schmuggel</b> (illegal): Verbotene Ware liefern – Vorsicht vor Zollkontrollen.</li>
-      <li><b>☠ Überfall</b> (illegal): Händler in einem System angreifen.</li>
+      <li><b>☠ Überfall</b> (illegal): Händler in einem System angreifen. Kommst du mit aktivem Auftrag an, springen passende Handelsschiffe ins System.</li>
       <li><b>⛏ Bergbau:</b> Eine Menge Erz oder Edelkristalle in einem Asteroidenfeld abbauen und zum Auftraggeber bringen. Nur Brocken zählen, die du <b>nach dem Annehmen</b> im genannten Feld einsammelst. Fortschritt steht oben rechts und in den Details. Die Ware wird bei Abgabe aus dem Laderaum genommen.</li>
       <li><b>🚀 Passend zu deinem Schiff:</b> Fliegst du ein großes Schiff, bekommst du eigene Großaufträge (grün markiert „Passend zu deinem Schiff“):
         <ul><li>ab 10 Passagierplätzen: <b>Reisegruppen, Pilgerfahrten, Kreuzfahrt-Charter, Evakuierungen</b> mit vielen Passagieren</li><li>ab 60 t Laderaum: <b>Großfracht</b></li><li>ab 1.000 Hülle + Schild oder 4 Waffenplätzen: <b>Großeinsatz gegen Piratenflotten</b> und <b>Piratenfürsten</b> mit vielen Begleitern (sehr schwer, sehr gut bezahlt)</li><li>Wechselst du das Schiff, passen sich diese Aufträge sofort an.</li></ul></li>
@@ -14452,7 +14999,9 @@ const GUIDE = [
       <li>Auf der Karte mit ☠ markiert.</li>
     </ul>` },
   { t: '⚡ Ereignisse & Entscheidungen', k: 'ereignis entscheidung zufall event wahl', h: `<p>Beim Landen passieren manchmal <b>Ereignisse</b>: Hilferufe, Deals, Betrüger, Fundstücke … Deine Wahl hat Folgen – für Geld, Ruf, Fahndung, Preise oder spätere Begegnungen. Manche Optionen hängen von deinen Fähigkeiten ab (z. B. [Kampf] oder [Charisma]).</p>` },
-  { t: '☠ Piraten & Bosse', k: 'pirat boss gegner kraken hydra angriff explosion kinosequenz animation film', h: `<p>Piraten lauern vor allem in unsicheren Systemen. Selten taucht ein <b>Boss</b> auf (rote Warnung): riesige Schiffe mit Geschütztürmen, Raketen und Begleitjägern. Torpedos und Zielsuchraketen helfen sehr. Ein Sieg bringt sehr viel Geld, Erfahrung und Beute.</p>
+  { t: '☠ Piraten & Bosse', k: 'pirat boss gegner kraken hydra angriff explosion kinosequenz animation film', h: `<p>Piraten lauern vor allem in unsicheren Systemen. In ☠ Anarchie-Systemen streifen schon beim Einflug Piratengruppen umher, und immer wieder springen neue ein: Ein Teil jagt dich (Warnung „Piratenschiffe auf dem Radar“), der Rest überfällt Händler. <b>Bosse</b> fliegen nicht mehr frei herum: Es gibt sie nur über <b>Boss-Kopfgelder</b> im Missionsboard (siehe unten). Es sind riesige Schiffe mit Geschütztürmen, Raketen und Begleitjägern. Torpedos und Zielsuchraketen helfen sehr. Ein Sieg bringt sehr viel Geld, Erfahrung und Beute.</p>
+    <p><b>🌊 Piratenwellen:</b></p><ul><li>Solange Piraten dich jagen oder in deiner Nähe sind, springt <b>keine neue Welle</b> ein.</li><li>Ist die Welle besiegt oder abgehängt, folgt eine <b>Atempause</b>: in ☠ Anarchie-Systemen etwa 1 bis 1½ Minuten, in sicheren Systemen länger. Die Meldung „Piratenwelle abgewehrt“ zeigt sie an.</li><li>Die Schiffe einer Welle kommen <b>nacheinander</b> und oft an <b>verschiedenen</b> Sprungtoren oder Landeplätzen an, möglichst weit weg von dir. Jäger suchen erst eine Weile, bevor sie deine Spur aufnehmen.</li><li>Eigene Regeln gelten für Auftragsziele, Angriffe auf einen Konvoi, den du begleitest, und die Jäger eines Bosses.</li></ul>
+    <p><b>☠ Boss-Kopfgeld:</b></p><ul><li>Taucht ab Pilotenstufe 2 im Missionsboard auf (höchstens eins pro Board).</li><li>Die Beschreibung ist ein <b>Steckbrief</b>: Name des Kommandanten, Schiff, warum er gesucht wird, Vorwürfe und wo er wartet. Oft mit einem <b>Fahndungsbild</b> (jedes Mal zufällig erzeugt).</li><li>Der Boss erscheint <b>erst, wenn du den Auftrag angenommen hast</b> und ins Zielsystem fliegst. Er wartet dort an einer Stelle (Zielmarkierung) und greift an, sobald du nah kommst oder auf ihn schießt.</li><li>Dann meldet er sich per Funk – mit genau dem Gesicht aus dem Steckbrief.</li><li>Die Belohnung bekommst du, wenn der Boss zerstört ist. Den „Schwarzen Mond“ gibt es erst ab Stufe 5.</li></ul>
     <ul>
       <li><b>Boss-Explosion:</b> Der Boss treibt brennend weiter, Kettenexplosionen reißen den Rumpf auf, dann folgt eine gewaltige Explosion mit Schockwelle – und zwei glühende Rumpfhälften treiben davon.</li>
       <li><b>🎬 Kinosequenz:</b> <i>Manchmal</i> (Zufall, etwa jedes zweite Mal) folgt eine filmische 3D-Szene, die zeigt, wie du den Boss erledigst. Überspringen mit Leertaste.</li>
@@ -14652,7 +15201,14 @@ const GUIDE = [
         ${bar('Hülle', T.hull, mx.hull, '#7affa0')}${bar('Schild', T.shield, mx.shield, '#4ad8ff')}${bar('Tempo', T.speed, mx.speed, '#ffd24a')}${bar('Wendigk.', T.turn, mx.turn, '#c07aff')}
         <div class="cr-slots">📏 Länge ${fmt(TRU_LEN[k] || 100)} m</div><div class="cr-slots">🔫 ${TRU_ARMS[k] || '–'}</div><div class="cr-slots">🚨 Einsatz ab ${T.big ? '☠ Staatsfeind' : '★★★★★ T.R.U. alarmiert'}</div></div>`; }
     h += '</div>';
-    if (typeof BOSS_TYPES !== 'undefined') { h += `<h4 class="cr-role">☠ Piraten-Bosse <small>(${BOSS_TYPES.length} · nicht käuflich)</small></h4><p>Riesige Schiffe der Rote Klinge. Sie springen ab und zu in unsichere Systeme ein.</p><div class="cr-grid">`;
+    if (typeof VPS !== 'undefined') { h += `<h4 class="cr-role">🛳 VPS – Vanguard Protection Services <small>(${Object.keys(VPS).length + Object.keys(VPS_HAULERS).length} · nicht käuflich)</small></h4><p>Die Schiffe der privaten Sicherheitsfirma und ihre Großfrachter. Mehr dazu im Artikel <b>„🛳 VPS“</b>.</p><div class="cr-grid">`;
+      const VL = { pike: 46, halberd: 62, aegis: 66, rampart: 140 }, VA = { pike: 'Zwei schnelle Laser', halberd: 'Bordkanone und zwei Geschütztürme', aegis: 'Schildprojektor für das ganze Geleit', rampart: 'Fünf Geschütztürme' };
+      for (const k in VPS) { const T = VPS[k]; let img = ''; try { img = fitPic((x, cx, cy) => drawVPSShape(x, k, cx, cy, -Math.PI / 2, { sc: 2.2 }), k === 'rampart' ? 0.8 : 0.55); } catch (e) { }
+        h += `<div class="cr-card cr-npc"><img src="${img}" alt="${T.name}"><div class="cr-name"><b>${T.name}</b><small>VPS · ${T.role}</small><span class="cr-tier">🛳</span></div><p class="cr-desc">${T.desc}</p>${bar('Hülle', T.hull, 4000, '#7affa0')}${bar('Schild', T.shield, 4000, '#4ad8ff')}${bar('Tempo', T.speed, 600, '#ffd24a')}${bar('Wendigk.', T.turn, 4.5, '#c07aff')}<div class="cr-slots">📏 Länge ${VL[k]} m</div><div class="cr-slots">🔫 ${VA[k]}</div></div>`; }
+      for (const mk in VPS_HAULERS) { const D = VPS_HAULERS[mk]; let img = ''; try { img = fitPic((x, cx, cy) => drawVPSHauler(x, cx, cy, -Math.PI / 2, { sc: 0.9, thrust: 0.5, model: mk }), 1); } catch (e) { }
+        h += `<div class="cr-card cr-npc"><img src="${img}" alt="${D.name}"><div class="cr-name"><b>${D.name}</b><small>Großfrachter im VPS-Konvoi</small><span class="cr-tier">🛳</span></div><p class="cr-desc">${D.desc} Unbewaffnet, fährt nur im Konvoi.</p>${bar('Hülle', D.hull, 6000, '#7affa0')}${bar('Schild', D.shield, 6000, '#4ad8ff')}${bar('Tempo', D.speed, 600, '#ffd24a')}<div class="cr-slots">📏 Länge ${fmt(D.len)} m</div><div class="cr-slots">💰 Tresor ×${String(D.vault).replace('.', ',')}</div></div>`; }
+      h += '</div>'; }
+    if (typeof BOSS_TYPES !== 'undefined') { h += `<h4 class="cr-role">☠ Piraten-Bosse <small>(${BOSS_TYPES.length} · nicht käuflich)</small></h4><p>Riesige Schiffe der Rote Klinge. Es gibt sie nur über Boss-Kopfgelder im Missionsboard.</p><div class="cr-grid">`;
       const BL = [420, 520, 480, 560]; BOSS_TYPES.forEach((T, i) => { let img = ''; try { img = fitPic((x, cx, cy) => drawShip2D(x, 'boss', T.color, cx, cy, 0.0001, 3, 0.5), 1); } catch (e) { }
         h += `<div class="cr-card cr-npc"><img src="${img}" alt=""><div class="cr-name"><b>${T.name}</b><small>Piraten-Boss</small><span class="cr-tier">☠</span></div><p class="cr-desc">${T.turrets} Geschütztürme${T.missiles ? ', Lenkraketen' : ''}${T.fighters ? ', startet Jäger' : ''}. Stärke wächst mit deiner Pilotenstufe.</p>
           ${bar('Hülle', T.hull, 3200, '#7affa0')}${bar('Schild', T.shield, 1300, '#4ad8ff')}<div class="cr-slots">📏 Länge ${BL[i] || 450} m</div></div>`; });
@@ -14774,6 +15330,48 @@ const GUIDE = [
         <li>Lösung: Ein Teil mit hohem Verbrauch gegen ein sparsameres tauschen.</li></ul></li>
       <li>Die blaue <b>Energieleiste</b> in der Werft zeigt alles auf einen Blick und lässt sich verschieben (siehe „🔫 Waffen, Raketen & Module“).</li>
     </ul>` });
+  ins('Piraten & Bosse', { t: '🛳 VPS – Vanguard Protection Services', k: 'vps vanguard protection services konvoi großfrachter frachter geleit söldner sicherheitsfirma beute tresor pike halberd aegis rampart', h: `
+    <p><b>Vanguard Protection Services (VPS)</b> ist eine private Sicherheitsfirma. Händlergilde und Helion-Konzern bezahlen sie dafür, ihre <b>Großfrachter</b> sicher durch das All zu bringen. Ein Großfrachter fährt <b>nie allein</b>, sondern immer im <b>Konvoi</b> mit einem Geleit aus VPS-Schiffen.</p>
+    <ul>
+      <li><b>Wo?</b> In allen Systemen möglich, <b>am häufigsten in ☠ Anarchie-Systemen</b>, weil die Fracht dort am meisten Schutz braucht. Ein Konvoi springt an einem Sprungtor ein und fliegt langsam zu einem anderen Tor oder einer Station.</li>
+      <li><b>Erkennen:</b> Graphitgraue Schiffe mit bernsteinfarbenen Streifen und dem Schriftzug <b>VPS</b>. Darüber steht „VPS · Vanguard Protection Services“. Der Großfrachter ist riesig, trägt bunte Containerreihen und <b>keinen</b> VPS-Schriftzug: Er gehört der Händlergilde oder dem Helion-Konzern (steht über dem Schiff mit „im VPS-Geleit“).</li>
+      <li><b>Keine Polizei:</b> Die VPS greift <b>nur</b> Schiffe an, die den Konvoi angreifen, den sie gerade begleitet. Auch wenn du mit der Händlergilde oder dem Helion-Konzern verfeindet bist oder gesucht wirst, lässt sie dich in Ruhe.</li>
+      <li><b>Neutral, solange du nichts tust:</b> Kommst du nahe heran, meldet sich das Geleit per Funk und bittet um Abstand. Die VPS hat ein eigenes Funkbild: Barett mit Abzeichen, Headset und graphitgraue Jacke mit Bernstein-Streifen, dazu ein bernsteinfarbenes Funkfenster. Mit <b>V</b> kannst du die Schiffe anfunken.</li>
+      <li><b>Der Großfrachter flieht nicht:</b> Wird der Konvoi angegriffen, dreht der Frachter nur langsam ab und fliegt nicht mehr zum Sprungtor. Du hast also Zeit, erst das Geleit und dann den Frachter zu erledigen.</li>
+      <li><b>Wer angreift, kämpft gegen alle:</b> Triffst du den Frachter oder ein Geleitschiff mit Absicht, eröffnet das <b>ganze Geleit</b> das Feuer. Hast du den Frachter zerstört, bleibt das Geleit noch eine Weile an dir dran.</li>
+      <li><b>Piraten:</b> Die VPS verteidigt den Konvoi auch gegen Piraten. Oft siehst du Gefechte zwischen Piraten und dem Geleit.</li>
+    </ul>
+    <p><b>Die Schiffe der VPS</b> (sie wachsen etwas mit der Feuerkraft deines Schiffs mit. Einzeln sind sie gut zu schaffen, gefährlich ist das ganze Geleit zusammen):</p>
+    <ul>
+      <li><b>Pike</b> – schneller Abfangjäger. Umkreist dich und greift von der Seite an.</li>
+      <li><b>Halberd</b> – gepanzerter Begleitjäger mit Bordkanone und zwei Geschütztürmen.</li>
+      <li><b>Aegis</b> – Schildschiff. Lädt die Schilde des ganzen Geleits auf (bernsteinfarbene Linien). <b>Zuerst ausschalten!</b></li>
+      <li><b>Rampart</b> – schwere Geleitfregatte mit fünf Geschütztürmen. Fährt vor allem in Anarchie-Systemen mit.</li>
+      <li><b>Großfrachter</b> – unbewaffnet, aber mit starker Hülle und Schilden.</li>
+    </ul>
+    <p><b>Vier Großfrachter-Typen</b> (jeder mit eigenem Aussehen und eigener Ladung):</p>
+    <ul>
+      <li><b>Containerfrachter</b> – bunte Containerreihen: Luxusgüter, Schmuck, Kunstwerke, Quantenchips, Robotik, Maschinen.</li>
+      <li><b>Tankfrachter</b> – vier riesige Drucktanks: Helium-3, Drakon-Sternenstaub, Titan-Methaneis, Treibstoffzellen. Etwas kleinerer Tresor.</li>
+      <li><b>Erzfrachter</b> – offene Bunker voller Kristalle: Edelkristalle, Seltene Erden, Aurum-Goldfiligran, Helion-Sternenstahl. Die dickste Hülle, aber langsam.</li>
+      <li><b>Kühlfrachter</b> – weiß-blau mit Kühlmodulen: Kunstorgane, Impfstoffe, Medizin, Nyx-Orchideen, Mars-Rotwein. Schneller, starke Schilde und der größte Tresor. Verderbliche Ware schnell verkaufen!</li>
+    </ul>
+    <p><b>Zusammensetzung:</b> Mindestens zwei Pike und ein Halberd. In Anarchie-Systemen kommt immer eine Aegis und in etwa jedem dritten Konvoi eine Rampart dazu. Sehr starke Spieler treffen auf ein zusätzliches Schiff.</p>
+    <p><b>Die Beute:</b></p>
+    <ul>
+      <li>Der Großfrachter hat <b>wertvolle Fracht</b> geladen, z. B. Luxusgüter, Schmuck, Kunstwerke, Quantenchips, Robotik, Kunstorgane oder Spezialitäten. Sie treibt nach der Zerstörung <b>4 Minuten</b> im All (Traktorstrahl hilft).</li>
+      <li>Zerstörst du den Frachter selbst, knackst du den <b>Bordtresor</b>: etwa 6.000 Cr, in Anarchie-Systemen etwa 9.000 Cr (steigt mit deiner Stufe; Tankfrachter ×0,9, Erzfrachter ×1,1, Kühlfrachter ×1,2). Dazu gibt es <b>150 EP</b>.</li>
+      <li>Geleitschiffe bringen EP: Pike 30, Halberd 45, Aegis 50, Rampart 90.</li>
+    </ul>
+    <p><b>Gesetz und Ruf:</b></p>
+    <ul>
+      <li>In <b>☠ Anarchie-Systemen</b> gibt es keine Fahndung.</li>
+      <li>In Systemen mit Gesetz gilt ein Angriff auf den Konvoi wie ein Überfall auf einen Händler: Sieht die Polizei es oder kommt ein Notruf durch, steigt die Fahndung (siehe „🚨 Fahndung & Polizei“).</li>
+      <li>Die VPS arbeitet für <b>Händlergilde</b> oder <b>Helion-Konzern</b>. Ein Angriff kostet außerhalb von Anarchie-Systemen etwas Ruf bei dieser Fraktion.</li>
+      <li>Hat ein VPS-Schiff zuerst auf dich geschossen, gilt deine Gegenwehr als <b>Notwehr</b>.</li>
+    </ul>
+    <p><b>Tipps:</b> Erst die Aegis, dann die Pike ausschalten. Abstand zur Rampart halten. Mit genug Laderaum anreisen. Der Frachter ist langsam, du hast also Zeit.</p>
+    <p><b>G-Net:</b> In den Nachrichten liest du regelmäßig von der VPS: Erfolge, neue Schiffe, Gerüchte über wertvolle Ladungen und Überfälle.</p>` });
   ins('Die T.R.U. – Tactical Response Unit', { t: '🛡 BLACK CITADEL – T.R.U.-Hauptquartier', k: 'black citadel zitadelle bastion null hauptquartier tru t.r.u. station sol rundgang codex kantine ehrenhalle hangar kommandozentrale besuch landen fahndung', h: `
     <p>Das Hauptquartier der T.R.U. liegt im <b>Sol-System</b>, weit draußen zwischen <b>Uranus und Neptun</b>. Du erkennst die schwarz-weiß-rote Festung am großen Schriftzug <b>T.R.U.</b> Ihr Name <b>BLACK CITADEL</b> (früher „Bastion Null“) wird englisch ausgesprochen, auch beim Vorlesen. Das Kopfbild in den Menüs passt sich jeder Fenstergröße an.</p>
     <ul>
@@ -14792,6 +15390,18 @@ const GUIDE = [
         <li>☕ <b>Kantine „Letzte Warnung“:</b> Kaffee (+10 EP), „Rotes Visier“ (+1 Kampf heute), Codex-Tee (+1 Charisma heute), Einsatzration (eine Geschichte). Jedes einmal pro Tag. Dazu drei Leute zum Ansprechen.</li></ul></li>
       <li><b>Belohnung:</b> Wer alle fünf Bereiche besucht hat, bekommt einmalig <b>150 EP</b>. Oben in jedem Bereich zeigt die Leiste „🗺 Rundgang“, was du schon gesehen hast.</li>
       <li><b>Sicher:</b> Wirst du später gesucht und dein Schiff wird zerstört, startest du nicht auf der BLACK CITADEL, sondern im Orbital-Hub Aurora.</li>
+    </ul>` });
+  ins('Piraten & Bosse', { t: '🚚 Verkehr im All', k: 'verkehr händler frachter schiffe belebt system wirtschaft passagierliner yacht schmuggler bergbau agrar industrie forschung', h: `<p>Jedes System ist belebt – und zwar mit den Schiffen, die zu seiner Wirtschaft passen:</p>
+    <ul>
+      <li><b>🏛 Hauptstadt:</b> sehr viel Verkehr – Passagierliner, Linienkuriere, Regierungsshuttles und Frachter. Dazu viel Polizei.</li>
+      <li><b>🌾 Agrar:</b> Agrarfrachter, Kühlfrachter und Farmshuttles mit Nahrung und Medizin.</li>
+      <li><b>🏭 Industrie:</b> viel Verkehr – Schwerlastfrachter, Erzfrachter und Werftschlepper.</li>
+      <li><b>⛏ Bergbau:</b> Bergbauschiffe und Prospektoren am Asteroidenfeld, dazu Erzfrachter.</li>
+      <li><b>🔬 Forschung:</b> Forschungsschiffe, Kuriere und Laborfrachter mit Technik und Medizin.</li>
+      <li><b>💎 Luxus:</b> Luxusyachten, Kreuzfahrtschiffe und Passagierliner.</li>
+      <li><b>🌵 Grenze:</b> weniger Verkehr – Siedlerschiffe, Versorger und Prospektoren.</li>
+      <li><b>☠ Piraten:</b> Schmuggler, Schieber und Schrottsammler mit illegaler Ware – und natürlich Piraten.</li>
+      <li>Große Schiffe (Schwerlastfrachter, Kreuzfahrtschiffe, Passagierliner) halten mehr aus und sind langsamer. Die Ladung passt zum Schiff – das merkst du an der Beute.</li>
     </ul>` });
   ins('Piraten & Bosse', { t: '📈 Gegnerstärke (Bedrohung)', k: 'gegner stärke skalierung bedrohung feuerkraft piraten kopfgeld streife stärker schwer', h: `
     <p>Gegner wachsen mit deiner Feuerkraft mit. So bleibt der Kampf spannend, auch mit gutem Schiff.</p>
@@ -14822,9 +15432,9 @@ const GUIDE = [
     <h4>Fliegen</h4>
     <ul>
       <li><b>Boost:</b> 100 Energie, Verbrauch 28/s, Aufladung 16/s nach 1 s Pause. Boost-Modul Stufe 1–4: +30/70/120/180 % Energie, +20/45/75/110 % Aufladung, +10/20/35/50 % Tempo.</li>
-      <li><b>Treibstoff:</b> Tankgröße = (400 + Hülle × 1,2), auf 10 gerundet. Verbrauch beim Schub: 1 + Hülle ÷ 250 pro Sekunde. Boost ×3, rückwärts ×0,6.</li>
+      <li><b>Treibstoff:</b> Tankgröße = (400 + Hülle × 1,2) × ${String(FUEL.capMul).replace('.', ',')}, auf 10 gerundet. Verbrauch beim Schub: 1 + Hülle ÷ 250 pro Sekunde. Boost ×3, rückwärts ×0,6.</li>
       <li><b>Im Kampf</b> verbrauchst du weniger: ×0,5 mit Feind im Umkreis von 1,6 km, ×0,25 unter Störfeld oder EMP.</li>
-      <li><b>Sprung:</b> kostet 4 % des vollen Tanks und 1 Tag.</li>
+      <li><b>Sprung:</b> kostet (400 + Hülle × 1,2) × 4 % Treibstoff – also ${String(+(4 / FUEL.capMul).toFixed(2)).replace('.', ',')} % des vollen Tanks – und 1 Tag.</li>
     </ul>
     <h4>Kampf</h4>
     <ul>
@@ -14869,6 +15479,7 @@ const GUIDE = [
       <li><b>Meine Laser feuern nicht mehr.</b> Sie sind überhitzt. Warten, bis die Wärme unter 30 % ist.</li>
       <li><b>Gegner halten so viel aus.</b> Gegner wachsen mit deiner Feuerkraft mit (siehe „📈 Gegnerstärke“). Wähle die passende Waffenart.</li>
       <li><b>Ich darf nicht auf der BLACK CITADEL landen.</b> Das T.R.U.-Hauptquartier nimmt nur Besucher auf, die in <b>keinem</b> System gesucht werden (siehe „🛡 BLACK CITADEL“).</li>
+      <li><b>Wo sind die Bosse?</b> Bosse fliegen nicht mehr frei herum. Nimm im Missionsboard ein <b>☠ Boss-Kopfgeld</b> an – dann wartet der Boss im Zielsystem (siehe „☠ Piraten & Bosse“).</li>
       <li><b>Kann ich die Fahndung durch Hin- und Herspringen loswerden?</b> Nein. Pro Sprung sinkt sie nur in Systemen, die mindestens 3 Sprünge entfernt sind. Auch der Notsprung senkt sie nicht.</li>
       <li><b>Ich habe mein Schiff verloren.</b> Mit der Versicherung startest du neu (siehe „💥 Schiff zerstört?“).</li>
       
@@ -14879,7 +15490,7 @@ const GUIDE = [
 const GUIDE_CATS = [
   ['🚀 Einstieg', ['So benutzt', 'Häufige Fragen', 'Schnellstart', 'Pilot erstellen', 'Spielziel', 'Charaktere']],
   ['🎮 Fliegen & Reisen', ['Steuerung im All', 'Steuerung anpassen', 'Landen, Andocken', 'Karte, Route', 'Galaxien', 'Routen-Pilot', 'Treibstoff', 'Nebel', 'Sonnensystem', 'Vollbild']],
-  ['⚔ Kampf & Ausrüstung', ['Kampf & Zielerfassung', 'Kampfmechanik', 'Waffen, Raketen', 'Energie & Überlast', 'Schiffsklassen', 'Schiffs-Chronik', 'Traktorstrahl', 'Piraten', 'Gegnerstärke', 'Schiff zerstört', 'Design-Studio', 'Schiffsfarben']],
+  ['⚔ Kampf & Ausrüstung', ['Kampf & Zielerfassung', 'Kampfmechanik', 'Waffen, Raketen', 'Energie & Überlast', 'Schiffsklassen', 'Schiffs-Chronik', 'Traktorstrahl', 'Piraten', 'VPS', 'Verkehr im All', 'Gegnerstärke', 'Schiff zerstört', 'Design-Studio', 'Schiffsfarben']],
   ['🏠 Stationen, Handel & Aufträge', ['Stationsmenü', 'Missionsarten', 'Abschlussbericht', 'Notrufe', 'Bergbau', 'Stationstypen', 'Heimatbasis']],
   ['🚨 Gesetz & Politik', ['Fahndung & Polizei', 'Fahndungsstufen', 'T.R.U. –', 'BLACK CITADEL', 'Polizeidichte', 'Polizei-Scan', 'Anarchie', 'Ruf & Fraktionen', 'Politik', 'Weltlage', 'Ereignisse']],
   ['📡 Funk & Medien', ['Funk: Schiffe', 'G-Net', 'Sprachausgabe', 'Musik', 'Kino-Animationen', 'Reiter-Animationen']],
@@ -14926,6 +15537,8 @@ const GUIDE_INTRO = {
   'Weltlage': 'Piraterie, Stimmung und Wohlstand jedes Systems.',
   'Fahndungsstufen': 'Die sechs Stufen der Fahndung und die T.R.U.',
   'T.R.U. –': 'Geschichte, Codex und Ausrüstung der Eliteeinheit.',
+  'Verkehr im All': 'Welche Schiffe in welchem System unterwegs sind.',
+  'VPS': 'Private Sicherheitsfirma mit schwer bewachten Großfrachter-Konvois.',
   'BLACK CITADEL': 'Das Hauptquartier der T.R.U. im Sol-System – ein Rundgang für Besucher ohne Fahndung.',
   'Ruf & Fraktionen': 'Dein Ansehen bei den Fraktionen und was es bringt.',
   'Politik': 'Bündnisse, Kriege und Diplomatie zwischen den Fraktionen.',
@@ -14935,7 +15548,7 @@ const GUIDE_INTRO = {
   'Abschlussbericht': 'Die Auswertung nach jedem Auftrag.',
   'Anarchie': 'Systeme ohne Gesetz – frei, aber gefährlich.',
   'Ereignisse': 'Zufällige Ereignisse mit Entscheidungen.',
-  'Piraten': 'Piraten, ihre Bosse und wie du sie besiegst.',
+  'Piraten': 'Piraten, Boss-Kopfgelder und wie du sie besiegst.',
   'Gegnerstärke': 'Gegner wachsen mit deiner Feuerkraft mit.',
   'Traktorstrahl': 'Fracht und Beute einsammeln.',
   'Bergbau': 'Asteroiden abbauen und Erz verkaufen.',
