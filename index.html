@@ -22,24 +22,16 @@
 section{padding:34px 0}
 section h2{font-size:30px;margin:0 0 6px;text-align:center}
 section .unter{text-align:center;color:var(--muted);margin:0 auto 28px;max-width:700px}
-.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.karte{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:20px}
-.karte .ic{font-size:30px}
-.karte h3{margin:6px 0 4px;color:var(--cyan);font-size:19px}
-.karte p{margin:0;color:#c3d4e6;font-size:15.5px}
-
-
 /* Trailer */
 .trailer{display:block;width:100%;max-width:960px;aspect-ratio:16/9;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:#000;box-shadow:0 0 40px #4ad8ff22}
 
-/* Schritte */
-.schritte{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;counter-reset:s}
-.schritt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 18px 64px;position:relative}
-.schritt::before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:18px;width:32px;height:32px;border-radius:50%;
-  background:linear-gradient(var(--cyan),var(--violet));color:#021;font-weight:800;display:flex;align-items:center;justify-content:center}
-.schritt b{display:block;margin-bottom:2px}
-.schritt span{color:#c3d4e6;font-size:15.5px}
-.start-unten{text-align:center;margin-top:34px}
+/* Kurzvorstellung unter dem Trailer */
+.kurz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px;max-width:1040px;margin:0 auto}
+.kurz>div{display:flex;gap:12px;align-items:flex-start}
+.kurz .ic{font-size:28px;line-height:1.2}
+.kurz p{margin:0;color:#c3d4e6;font-size:15.5px}
+.kurz b{display:block;color:var(--cyan);font-size:17px}
+.los{margin:26px auto 0;max-width:820px;text-align:center;color:var(--muted);font-size:15.5px}
 kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-radius:5px;padding:0 6px;font-size:14px;font-family:inherit}
 
 /* ---------- Unterlogo „by Kris“ und Feedback-Link ---------- */
@@ -110,38 +102,16 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
 
   <section>
     <div class="wrap">
-      <h2>Was ist Open Starways?</h2>
-      <p class="unter">Ein offenes Weltraumspiel ohne festen Weg. Du erstellst deinen Piloten, bekommst ein kleines Schiff und entscheidest selbst, ob du Händler, Kopfgeldjäger, Bergarbeiter oder Schmuggler wirst.</p>
-      <div class="raster">
-        <div class="karte"><div class="ic">🧑‍🚀</div><h3>Eigener Pilot</h3><p>Gesicht, Hautton, Frisur, Brille, Implantate, Kleidung, Herkunft und Fähigkeiten: Gestalte deinen Charakter genau so, wie du willst.</p></div>
-        <div class="karte"><div class="ic">🛸</div><h3>Selbst fliegen</h3><p>Steuere dein Schiff durch Sonnensysteme, weiche Asteroiden, Schiffen und Stationen aus, docke von Hand an oder lass den Autopiloten ran.</p></div>
-        <div class="karte"><div class="ic">📦</div><h3>Handeln</h3><p>Kaufe günstig, verkaufe teuer. Lokale Spezialitäten, verderbliche Ware, Schmuggelgüter, ein Handelscomputer und Handelsränge.</p></div>
-        <div class="karte"><div class="ic">📜</div><h3>Aufträge</h3><p>Fracht, Passagiere, Eskorten, Rettungen, Eilkuriere, Piratenjagd und Kopfgelder auf gefürchtete Bosse. Verhandle die Bezahlung und steige in deinen Berufsrängen auf.</p></div>
-        <div class="karte"><div class="ic">🏛️</div><h3>Fraktionen mit eigenem Willen</h3><p>Föderation, Händlergilde, die Piraten der Roten Klinge und weitere Mächte verfolgen eigene Pläne wie Feldzüge oder Embargos. Militär, Händler und Bevölkerung drängen auf Krieg oder Frieden. Dein Ruf entscheidet, wo du landen darfst und wer dich jagt.</p></div>
-        <div class="karte"><div class="ic">⛏️</div><h3>Bergbau</h3><p>Schieße Asteroiden in Feldern und Gürteln auseinander, sammle das Erz ein und verkaufe es dort, wo es am meisten wert ist.</p></div>
-        <div class="karte"><div class="ic">🚨</div><h3>Polizei, Schmuggel &amp; T.R.U.</h3><p>Die Hafenpolizei scannt dein Schiff. Wer es zu weit treibt, wird gesucht, und ab hoher Fahndung schickt die T.R.U. ihre schweren Verbände. Ihr Hauptquartier BLACK CITADEL lässt nur Piloten ohne offene Fahndung landen.</p></div>
-        <div class="karte"><div class="ic">🗺️</div><h3>Riesige Karte</h3><p>Galaxien, Systeme, Planeten und Monde, und jede Galaxie hat ihre eigene Besonderheit. Plane Routen über mehrere Sprünge und durch Portale.</p></div>
-        <div class="karte"><div class="ic">🔧</div><h3>Werft</h3><p>Rüste dein Schiff per Drag &amp; Drop aus: feste Waffen oder Türme, Raketen, Schilde und Module in drei Klassen. Die Energie deines Schiffs entscheidet, was du gleichzeitig einbauen kannst.</p></div>
-        <div class="karte"><div class="ic">🧭</div><h3>Routen-Pilot</h3><p>Mit diesem Modul fliegt dein Schiff die geplante Route selbst ab, durch Sprungtore, mit Tankstopps und automatischer Landung. Weicht Hindernissen aus und reagiert auf Angriffe.</p></div>
-        <div class="karte"><div class="ic">🌍</div><h3>Lebendige Weltlage</h3><p>Jedes System hat Piraterie, Stimmung und Wohlstand. Kriege, Notstände und Aufstände verändern die Galaxis Tag für Tag, und dein Verhalten verändert sie mit. Riesige Großfrachter ziehen im Geleit der Sicherheitsfirma VPS durch die Systeme.</p></div>
-        <div class="karte"><div class="ic">📡</div><h3>G-Net Breaking News</h3><p>Passiert irgendwo etwas Großes, etwa ein Machtwechsel oder ein neuer Krieg, meldet sich das G-Net nach der Landung mit einer Eilmeldung. Auf Wunsch liest das Spiel Nachrichten und Funksprüche vor.</p></div>
+      <h2>Worum geht's?</h2>
+      <p class="unter">Du startest mit einem kleinen Schiff und ohne festen Weg. Was daraus wird, entscheidest du: Händler, Kopfgeldjäger, Schmuggler oder Entdecker.</p>
+      <div class="kurz">
+        <div><span class="ic">🛸</span><p><b>Fliegen und kämpfen</b>Steuere selbst, rüste dein Schiff aus und leg dich mit gefürchteten Bossen an.</p></div>
+        <div><span class="ic">📜</span><p><b>Handeln und Aufträge</b>Hunderte Aufträge, fortlaufende Geschichten und Märkte, die sich bewegen.</p></div>
+        <div><span class="ic">🌍</span><p><b>Lebendige Galaxis</b>Fraktionen führen Krieg, schließen Frieden und merken sich, was du tust.</p></div>
       </div>
+      <p class="los">Keine Installation, kein Konto: Spiel starten, Pilot erstellen und mit <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> losfliegen. Dein Spielstand bleibt in diesem Browser gespeichert.</p>
     </div>
   </section>
-
-  <section>
-    <div class="wrap">
-      <h2>So geht's los</h2>
-      <p class="unter">Keine Installation, kein Konto. Nur ein aktueller Browser.</p>
-      <div class="schritte">
-        <div class="schritt"><b>Spiel starten</b><span>Auf „Spiel starten“ klicken. Das Spiel lädt kurz (ca. 2,5 MB).</span></div>
-        <div class="schritt"><b>Pilot erstellen</b><span>Charakter gestalten und „Abenteuer beginnen“ drücken.</span></div>
-        <div class="schritt"><b>Losfliegen</b><span>Steuerung mit <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, die Tastenbelegung lässt sich im Spiel ändern.</span></div>
-        <div class="schritt"><b>Weiterspielen</b><span>Dein Spielstand wird automatisch in diesem Browser auf diesem Gerät gespeichert. Dazu gibt es drei eigene Speicherplätze.</span></div>
-      </div>
-    </div>
-  </section>
-
 
   <!-- Feedback-Popup (öffnet über den Link „Feedback ist willkommen“) -->
       <dialog id="fb-dialog" class="fb-dialog" aria-labelledby="fb-titel">
@@ -161,7 +131,7 @@ kbd{background:#132542;border:1px solid #3a5a7a;border-bottom-width:3px;border-r
           <label class="fb-feld">Was könnte man besser machen?<textarea name="besser" rows="3"></textarea></label>
           <label class="fb-feld">Fehler melden: Was hast du gemacht, und was ist passiert?<textarea name="bug" rows="3" placeholder="z. B. „Auf einer Station angedockt, dann ‚Handel‘ geklickt, das Fenster bleibt leer.“"></textarea></label>
           <div class="fb-zeile">
-            <label class="fb-feld">Spielversion (steht unten im Hauptmenü)<input name="version" type="text" placeholder="z. B. 0.57.36"></label>
+            <label class="fb-feld">Spielversion (steht unten im Hauptmenü)<input name="version" type="text" placeholder="z. B. 0.58.6"></label>
             <label class="fb-feld">Browser und Gerät<input name="geraet" type="text"></label>
           </div>
           <label class="fb-feld">Dein Name oder Spitzname (freiwillig)<input name="name" type="text"></label>
