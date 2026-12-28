@@ -947,7 +947,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.58.7';
+const GAME_VERSION = '0.58.8';
 // Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
 const GAME_CHANNEL = 'L';
 // Speicher: Live nutzt die Schlüssel „ksa_…“. Die Beta speichert getrennt unter „ksab_…“
@@ -2194,6 +2194,9 @@ function logoWithSub(w = 760) {
 // Beta-/Testmodus-Hinweise nur zwischen „// <BETA>“ und „// </BETA>“ – der Live-Build entfernt sie (build.js).
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.58.8', t: 'Aufgabe per Funk erfragen', g: [
+    ['Verbessert', ['Was ein Schiff vorhat, erfährst du jetzt per Funk statt in der Zielanzeige. Auch Polizei, Fraktionsschiffe und Piraten kannst du nach ihrem Auftrag fragen.', 'Streifen nennen dir ihre Strecke, befreundete Piraten ihr Versteck. Feinde verraten nichts.']],
+  ] },
   { v: '0.58.7', t: 'Jedes Schiff hat eine Aufgabe', g: [
     ['Verbessert', ['Im All sind deutlich weniger Schiffe unterwegs, in Sol zum Beispiel rund 40 statt 70.', 'Kein Schiff kreist mehr ziellos um Planeten oder um dich. Frachter fliegen ihre Handelsroute, Zubringer pendeln zwischen Nachbarorten, Bergbauschiffe schürfen am Asteroidenfeld.', 'Polizei und Fraktionsschiffe fliegen feste Streifen mit kurzem Halt an jedem Ort. Piraten lauern neben Handelsrouten.', 'Erfasst du ein Schiff, siehst du in Gelb seine Aufgabe, zum Beispiel Start und Ziel seiner Route.']],
   ] },
@@ -7923,8 +7926,8 @@ function drawHUD() {
     ctx.fillStyle = '#ffcf8a'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('🪨 ' + t.name, 22, y0 + 20);
     ctx.fillStyle = '#9ab'; ctx.font = '12px sans-serif'; ctx.fillText(`Ø ${Math.round(t.r * 2)} m · ${fmt(Math.hypot(t.x - G.pos.x, t.y - G.pos.y))} m · ${ml ? '⛏ Bergbaulaser bereit' : '⚠ Ohne Bergbaulaser kaum Abbau'}`, 22, y0 + 37);
     bar(22, y0 + 46, 280, 14, t.hp / t.max, '#c89a5a', `Gestein ${Math.round(100 * t.hp / t.max)} %`);
-  } else if (W.target) { const t = W.target, host = hostileToPlayer(t); const y0 = (W.hudH || 110) + 14, tk = npcTask(t), th = tk ? 104 : 86; W.tgtB = y0 + th;
-    ctx.fillStyle = 'rgba(5,15,30,0.8)'; ctx.fillRect(12, y0, 300, th); ctx.strokeStyle = host ? '#ff4a4a' : relColor(t); ctx.strokeRect(12, y0, 300, th); if (tk) { ctx.fillStyle = '#ffe08a'; ctx.font = '12px sans-serif'; fillTextFit(tk, 22, y0 + 95, 282); }
+  } else if (W.target) { const t = W.target, host = hostileToPlayer(t); const y0 = (W.hudH || 110) + 14; W.tgtB = y0 + 86;
+    ctx.fillStyle = 'rgba(5,15,30,0.8)'; ctx.fillRect(12, y0, 300, 86); ctx.strokeStyle = host ? '#ff4a4a' : relColor(t); ctx.strokeRect(12, y0, 300, 86);
     ctx.fillStyle = relColor(t); ctx.font = 'bold 14px sans-serif'; ctx.fillText('🎯 ' + t.name, 22, y0 + 20);
     ctx.fillStyle = '#9ab'; ctx.font = '12px sans-serif'; fillTextFit(`${NPC_DEF[t.kind].label}${t.fac && !t.indep ? ' · ' + FACTIONS[t.fac].icon + ' ' + FACTIONS[t.fac].name : ' · fraktionslos'} · ${host ? 'FEINDLICH' : 'neutral'} · ${fmt(Math.hypot(t.x - G.pos.x, t.y - G.pos.y))} m · [${kn('hail')}] Funk`, 22, y0 + 37, 284);
     bar(22, y0 + 44, 280, 14, t.shield / t.maxShield, '#3a8aff', `Schild ${Math.round(t.shield)}`); bar(22, y0 + 62, 280, 14, t.hull / t.maxHull, '#d04040', `Hülle ${Math.round(Math.max(0, t.hull))}`);
@@ -12078,14 +12081,20 @@ function idleSteer(n, dt) {
   else if (d < 260 || n.halt != null) { n.halt = (n.halt == null ? rand(6, 14) : n.halt) - dt; if (n.halt > 0) return { x: W1.x, y: W1.y, th: 0, still: true }; n.halt = null; n.wander = patrolWander(n); }
   return { x: n.wander.x, y: n.wander.y, th: 0.5 };
 }
-// Aufgabe eines Schiffs in einem Satz (Anzeige bei erfasstem Ziel)
-function npcTask(n) {
-  const nm = e => e.loc ? LOCS[e.loc].name : e.to ? 'Tor ' + SYSTEMS[e.to].name : e.field ? 'Asteroidenfeld' : 'Außenposten', at = I => I.field ? 'Asteroidenfeld' : I.loc ? LOCS[I.loc].name : SYSTEMS[I.sys].name;
-  if (n.dead || n.ast || n.boss != null || n.kind === 'boss' || n.gen || n.plat || n.base || n.mineE) return ''; if (n.target) return n.target === PLAYER ? '⚔ Greift dich an' : `⚔ Verfolgt ${n.target.name || 'ein Schiff'}`;
-  if (n.guard) return `🛡 Begleitet ${n.guard.name || 'ein Schiff'}`; if (n.convoy || n.vcv || n.gfn || n.fuelRun || n.tru || n.ein) return '';
-  if (n.kind === 'trader') { if (n.stay) return '⛏ Schürft im Asteroidenfeld'; if (!n.route) return ''; const R = n.route, c = Object.entries(n.cargo || {}).filter(([, v]) => v > 0)[0]; return `${R.empty ? '⛏' : R.pax ? '🧳' : '📦'} ${at(R.A)} → ${at(R.B)}${R.pax ? ` · ${R.pax} Passagiere` : c && !R.empty && !n.smuggler ? ` · ${GOODS[c[0]].name}` : ''}`; }
-  if (n.kind === 'pirate') return n.hunt && !(n.huntT > 0) ? '☠ Sucht Beute' : n.lurk ? `☠ Lauert zwischen ${nm(n.lurk.a)} und ${nm(n.lurk.b)}` : '';
-  if (n.beat) { const B = n.beat, l = B.p.length; return `${n.kind === 'bounty' ? '🏃 Auf der Flucht' : '🛡 Streife'}: ${nm(B.p[B.pi != null ? B.pi : (B.i + l - 1) % l])} → ${nm(B.p[B.i])}`; } return '';
+// Antwort auf „Was ist euer Auftrag?“ per Funk. Zivile Schiffe nennen ihre Route (routeSpeech), alle anderen ihre Aufgabe.
+function taskSpeech(n) {
+  const nm = e => e.loc ? `<b>${esc(LOCS[e.loc].name)}</b>` : e.to ? `dem Sprungtor nach <b>${esc(SYSTEMS[e.to].name)}</b>` : e.field ? 'dem Asteroidenfeld' : 'einem Außenposten';
+  const wer = o => `<b>${esc(o.name || 'ein Schiff')}</b>`;
+  if (n.kind === 'trader') return routeSpeech(n);
+  if (hostileToPlayer(n)) return pick(n.kind === 'pirate' ? ['Unser Auftrag? Du bist unser Auftrag!', 'Das geht dich gar nichts an. Kümmere dich lieber um deine Schilde!'] : n.kind === 'police' ? ['Die Fragen stellen hier wir!', 'Unser Auftrag sind gerade Sie.'] : ['Das würdest du wohl gern wissen. Keine Auskunft an Feinde!', 'Unsere Befehle gehen dich nichts an.']);
+  if (n.escort) return 'Wir begleiten gerade dich. Flieg voraus, wir bleiben an dir dran.';
+  if (n.target && n.target !== PLAYER) return `Keine Zeit für Fragen, wir verfolgen ${wer(n.target)}!`;
+  if (n.guard) return `Wir begleiten ${wer(n.guard)} und halten ${n.kind === 'pirate' ? 'dem Schiff den Rücken frei' : 'Piraten fern'}.`;
+  if (n.convoy || n.gfn || n.tru || n.ein || n.fuelRun) return 'Wir sind im Einsatz. Mehr darf ich über Funk nicht sagen.';
+  if (n.kind === 'pirate') return n.lurk && !(n.hunt && !(n.huntT > 0)) ? `Unter uns: Wir liegen auf der Lauer, zwischen ${nm(n.lurk.a)} und ${nm(n.lurk.b)}. Da kommt immer ein fetter Frachter vorbei.` : 'Wir sind auf der Jagd. Mal sehen, was uns heute vor die Kanonen fliegt.';
+  if (n.kind === 'bounty') return 'Ich? Ich mache nur einen kleinen Ausflug. Ganz ohne Grund und ganz ohne Eile.';
+  if (n.beat) { const B = n.beat, l = B.p.length, A = B.p[B.pi != null ? B.pi : (B.i + l - 1) % l], Z = B.p[B.i], L = B.p.filter(q => q !== A && q !== Z); return `Wir fliegen Streife, gerade zwischen ${nm(A)} und ${nm(Z)}.${L.length ? ` Zu unserer Runde gehören auch ${L.map(q => nm(q).replace(/^dem /, 'das ').replace(/^einem /, 'ein ')).join(' und ')}.` : ''}`; }
+  return 'Wir halten hier die Augen offen. Ein festes Ziel haben wir gerade nicht.';
 }
 
 // ===================== 0.58.2: FESTE HANDELSROUTEN =====================
@@ -16476,6 +16485,7 @@ const UI = (() => {
       if (!n.taunted) ch.push({ t: '😤 Provozieren [Charisma]', fx: () => { n.taunted = true; const ok = check('charisma', 5); if (ok) { n.shield = n.shield * 0.6; } reply(ok ? '<p>„WAS?! Du … du …! Alle Energie auf die Waffen!“</p><p class="green">Der Kommandant ist so wütend, dass er Schildenergie umleitet (−40 % Schild).</p>' : '<p>„Netter Versuch. Feuer frei!“</p>', false); } });
       ch.push({ t: '🏳 Um Gnade bitten', fx: () => reply('<p>„Gnade? Ich kenne das Wort nicht.“</p>', false) });
     }
+    if (n.kind !== 'trader' && n.kind !== 'boss') ch.push({ t: '🧭 „Was ist euer Auftrag, und wohin fliegt ihr?“', fx: () => reply(`<p>„${taskSpeech(n)}“</p>`) });
     ch.push({ t: 'Funk beenden', fx: back });
     modal({ comm: C, text: `<p>${text}</p>`, choices: ch });
   }
@@ -18201,7 +18211,7 @@ ${bossGuide()}
       <li><b>Flugrouten:</b> Zivile Schiffe pendeln zwischen Sprungtoren, Planeten, Stationen und Asteroidenfeldern. Auf diesen Strecken triffst du die meisten. Einige fliegen zu zweit.</li>
       <li><b>🧭 Feste Handelsrouten:</b> Zwischen je zwei Orten verläuft eine feste Route mit festen Waren. Geladen wird, was am Start billig und am Ziel gefragt ist. Hinter einem Sprungtor geht es immer zum selben Ort im Nachbarsystem weiter. Jede Richtung hat ihre eigene Spur (rechts), Gegenverkehr kommt also auf der anderen Seite vorbei. Bergbauschiffe pendeln zwischen Asteroidenfeld und Abnehmern.</li>
       <li><b>📡 Route erfragen:</b> Funke ein ziviles Schiff an (V). Es sagt dir sofort, <b>was es von wo nach wo</b> bringt. Unter „Was transportiert ihr, und wohin?“ steht alles übersichtlich, dort kannst du auch gleich eine Route zu seinem Ziel setzen. So findest du lohnende Waren und Abnehmer.</li>
-      <li><b>🎯 Jedes Schiff hat eine Aufgabe:</b> Niemand kreist mehr ziellos. Frachter und Passagierschiffe fliegen ihre Handelsroute, <b>Zubringer</b> pendeln zwischen benachbarten Orten, <b>Bergbauschiffe</b> halten am Asteroidenfeld still, schürfen und bringen das Erz zum Abnehmer. <b>Polizei und Fraktionsschiffe</b> fliegen Streife zwischen drei bis vier Orten und halten dort kurz an. <b>Piraten</b> lauern neben einer Handelsroute, bis Beute vorbeikommt.</li><li><b>Aufgabe ansehen:</b> Erfasse ein Schiff mit <b>Tab</b> (nächstes Ziel). Unter Schild und Hülle steht in Gelb, was es gerade tut, zum Beispiel „📦 Mars → Helion · Stahl“ oder „🛡 Streife: Erde → Venus“.</li>
+      <li><b>🎯 Jedes Schiff hat eine Aufgabe:</b> Niemand kreist mehr ziellos. Frachter und Passagierschiffe fliegen ihre Handelsroute, <b>Zubringer</b> pendeln zwischen benachbarten Orten, <b>Bergbauschiffe</b> halten am Asteroidenfeld still, schürfen und bringen das Erz zum Abnehmer. <b>Polizei und Fraktionsschiffe</b> fliegen Streife zwischen drei bis vier Orten und halten dort kurz an. <b>Piraten</b> lauern neben einer Handelsroute, bis Beute vorbeikommt.</li><li><b>📡 Aufgabe erfragen:</b> Was ein Schiff vorhat, erfährst du <b>per Funk</b>. Erfasse es mit <b>Tab</b> und funke es mit <b>V</b> an. Zivile Schiffe fragst du „Was transportiert ihr, und wohin?“, alle anderen „Was ist euer Auftrag, und wohin fliegt ihr?“. Streifen nennen dir ihre Strecke, befreundete Piraten ihr Versteck. Feinde verraten dir nichts.</li>
       <li><b>Wie viele?</b> Das hängt von Wirtschaft und Systemgröße ab: von rund zehn Schiffen in kleinen Systemen bis etwa 40 in Sol. Werden Schiffe zerstört oder springen ab, kommen nach und nach neue durch Tore oder von Landeplätzen. Auf den Routen zwischen den Orten triffst du die meisten, abseits davon ist es ruhig. Das gilt in jedem System, auch in neu entdeckten.</li>
       <li><b>Streifen:</b> Polizei und Kriegsschiffe des Hausherrn fliegen die Tore, Planeten und Stationen ab.</li>
       <li><b>Im Kampf</b> fliegen Unbeteiligte einfach auf ihrer Route weiter. Sie triffst du nur, wenn du sie anvisierst.</li>
