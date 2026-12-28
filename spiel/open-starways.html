@@ -947,7 +947,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.58.6';
+const GAME_VERSION = '0.58.7';
 // Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
 const GAME_CHANNEL = 'L';
 // Speicher: Live nutzt die Schlüssel „ksa_…“. Die Beta speichert getrennt unter „ksab_…“
@@ -2194,6 +2194,9 @@ function logoWithSub(w = 760) {
 // Beta-/Testmodus-Hinweise nur zwischen „// <BETA>“ und „// </BETA>“ – der Live-Build entfernt sie (build.js).
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.58.7', t: 'Jedes Schiff hat eine Aufgabe', g: [
+    ['Verbessert', ['Im All sind deutlich weniger Schiffe unterwegs, in Sol zum Beispiel rund 40 statt 70.', 'Kein Schiff kreist mehr ziellos um Planeten oder um dich. Frachter fliegen ihre Handelsroute, Zubringer pendeln zwischen Nachbarorten, Bergbauschiffe schürfen am Asteroidenfeld.', 'Polizei und Fraktionsschiffe fliegen feste Streifen mit kurzem Halt an jedem Ort. Piraten lauern neben Handelsrouten.', 'Erfasst du ein Schiff, siehst du in Gelb seine Aufgabe, zum Beispiel Start und Ziel seiner Route.']],
+  ] },
   { v: '0.58.6', t: 'Dunkler Nebel am Systemrand', g: [
     ['Verbessert', ['Der Nebel am Systemrand ist jetzt fast so dunkel wie das All. Du erkennst ihn daran, dass die Sterne darin verschwinden.']],
   ] },
@@ -6885,12 +6888,12 @@ function populateSystem() {
   const sec = sysSec(G.sys);
   populateTraffic(); // 0.57.44: Verkehr auf Flugrouten
   // 0.57.34: unsichere Systeme sind von Anfang an belebt – umherstreifende Piratengruppen (weit weg vom Einflugpunkt)
-  if (sec <= 1) for (let g = 0; g < (sec === 0 ? randi(1, 3) : randi(0, 1)); g++) { const a = Math.random() * TAU, d = rand(2600, 4200) * sysF(G.sys); const cx = Math.cos(a) * d, cy = Math.sin(a) * d; for (let i = 0; i < randi(1, 3); i++) spawnNPC('pirate', cx + rand(-150, 150), cy + rand(-150, 150)); }
+  if (sec <= 1) for (let g = 0; g < (sec === 0 ? randi(1, 3) : randi(0, 1)); g++) { const a = Math.random() * TAU, d = rand(2600, 4200) * sysF(G.sys); const cx = Math.cos(a) * d, cy = Math.sin(a) * d; const lk = pickLurk({ x: cx, y: cy }), P = lurkPoint(lk, rand(-420, 420)); for (let i = 0, c = randi(1, 3); i < c; i++) { const x = P.x + rand(-170, 170), y = P.y + rand(-170, 170); Object.assign(spawnNPC('pirate', x, y), { lurk: lk, wander: { x, y }, lurkT: rand(35, 75) }); } }
   const pl = policeLevel(G.sys);
-  for (let i = 0; i < Math.round(pl * 1.2 * Math.sqrt(sysF(G.sys))); i++) { const a = Math.random() * TAU, d = rand(800, 3000) * sysF(G.sys); spawnNPC('police', Math.cos(a) * d, Math.sin(a) * d); }
+  for (let i = 0; i < Math.round(pl * 0.9 * Math.sqrt(sysF(G.sys))); i++) { const a = Math.random() * TAU, d = rand(800, 3000) * sysF(G.sys); onBeat(spawnNPC('police', Math.cos(a) * d, Math.sin(a) * d)); }
   // Fraktionsschiffe: Hausherr patrouilliert, Kriegsgegner greifen an
   const own = sysOwner(G.sys);
-  if (own) for (let i = 0, c = randi(Math.max(1, patrolGoal() - 1), patrolGoal()); i < c; i++) { const a = Math.random() * TAU, d = rand(900, 3200) * sysF(G.sys); spawnNPC('patrol', Math.cos(a) * d, Math.sin(a) * d, { fac: own }); }
+  if (own) for (let i = 0, c = randi(Math.max(1, patrolGoal() - 1), patrolGoal()); i < c; i++) { const a = Math.random() * TAU, d = rand(900, 3200) * sysF(G.sys); onBeat(spawnNPC('patrol', Math.cos(a) * d, Math.sin(a) * d, { fac: own })); }
   const foes = FAC_KEYS.filter(f => f !== own && (own ? atWar(own, f) : Math.random() < 0.35));
   if (foes.length && Math.random() < 0.6) { const f = pick(foes); const a = Math.random() * TAU, d = rand(1500, 3200) * sysF(G.sys); const cnt = randi(1, 3); for (let i = 0; i < cnt; i++) spawnNPC('patrol', Math.cos(a) * d + rand(-150, 150), Math.sin(a) * d + rand(-150, 150), { fac: f }); if (own) for (let i = 0; i < cnt; i++) spawnNPC('patrol', Math.cos(a) * d * 0.6 + rand(-200, 200), Math.sin(a) * d * 0.6 + rand(-200, 200), { fac: own }); if (own) msg(`⚔ Krieg! Schiffe von ${FACTIONS[f].name} kämpfen hier gegen ${FACTIONS[own].name}.`, '#ff9a4a'); }
   W.spawnT = rand(12, 25); W.grace = 8; W.pirQ = []; W.pirFight = false; W.pirKill = 0; W.pirCd = rand(20, 40); W.gfnPortal = null; W.bountySpawned = {}; W.bossQ = {}; W.goneT = {}; vpsPopulate(); W.pods = []; W.collGrace = 1.5; W.bgState = {}; scanReset(); spawnAsteroids(); genNebulae();
@@ -6944,7 +6947,7 @@ function pirQueueWave(cnt, hunt) {
 function pirWaves(dt) {
   if (W.pirCd > 0) W.pirCd -= dt;
   if (W.pirQ && W.pirQ.length) { const due = []; W.pirQ = W.pirQ.filter(q => { q.t -= dt; if (q.t > 0) return true; due.push(q); return false; });
-    for (const q of due) { const n = spawnArrive('pirate', q.hunt ? { hunt: true, huntT: rand(4, 18) } : {}, null, { point: q.p }); if (q.hunt) n.wander = { x: rand(-3000, 3000), y: rand(-3000, 3000) };
+    for (const q of due) { const n = spawnArrive('pirate', q.hunt ? { hunt: true, huntT: rand(4, 18) } : {}, null, { point: q.p }); 
       if (q.first && q.hunt && piratesHostile()) msg('⚠ Piratenschiffe auf dem Radar!', '#ff7a7a'), sfx('alarm'); } return; }
   W.pirChk = (W.pirChk || 0) - dt; if (W.pirChk > 0) return; W.pirChk = 0.5;
   if (pirThreat()) { W.pirFight = true; return; }
@@ -6963,7 +6966,7 @@ function spawnManager(dt) {
       // 0.57.36: Die Schiffe kommen nacheinander und oft an verschiedenen Stellen an, nicht direkt beim Spieler.
       pirQueueWave(cnt, Math.random() < 0.5);
     }
-    const pl = policeLevel(G.sys); if (pl >= 1 && W.npcs.filter(n => n.kind === 'police').length < Math.round(pl * 1.2 * Math.sqrt(sysF(G.sys)))) { const cr = pl >= 2 && W.npcs.filter(n => n.cruiser).length < (pl >= 3 ? 2 : 1) && Math.random() < 0.4; spawnArrive('police', cr ? { cruiser: true } : {}, null, { gateOnly: cr }); }
+    const pl = policeLevel(G.sys); if (pl >= 1 && W.npcs.filter(n => n.kind === 'police').length < Math.round(pl * 0.9 * Math.sqrt(sysF(G.sys)))) { const cr = pl >= 2 && W.npcs.filter(n => n.cruiser).length < (pl >= 3 ? 2 : 1) && Math.random() < 0.4; spawnArrive('police', cr ? { cruiser: true } : {}, null, { gateOnly: cr }); }
     const own = sysOwner(G.sys); const pats = W.npcs.filter(n => n.kind === 'patrol');
     if (own && pats.filter(n => n.fac === own).length < patrolGoal() && Math.random() < 0.5) spawnArrive('patrol', { fac: own });
     const foes = FAC_KEYS.filter(f => f !== own && own && atWar(own, f));
@@ -7047,10 +7050,10 @@ function updateNPC(n, dt) {
   if (n.escort && n.kind !== 'trader') { const et = escortTarget(n); if (et) tgt = et; }
   if (n.vps) tgt = vpsTarget(n, pd, tgt); // 0.57.32: VPS-Geleit
   n.target = tgt;
-  let gx, gy, wantThrust = 1, fire = false;
+  let gx, gy, wantThrust = 1, fire = false, still = false;
   if (n.kind === 'trader') {
     if (n.flee > 0) { n.flee -= dt; gx = n.x + (n.x - G.pos.x); gy = n.y + (n.y - G.pos.y); }
-    else { const d = npcDestPos(n); gx = d.x; gy = d.y; if (n.hold) wantThrust = 0; const ts = n.loop || n.via || n.stay ? trafficSteer(n, dt) : null; if (ts) { gx = ts.x; gy = ts.y; wantThrust = ts.th; if (pd < 150 && !(n.flee > 0)) { gx = n.x + (n.x - G.pos.x) * 3; gy = n.y + (n.y - G.pos.y) * 3; wantThrust = 1; } } else if (Math.hypot(gx - n.x, gy - n.y) < arriveDist(n) && !trafficArrived(n)) { if (n.convoy) convoyArrived(n); n.dead = 'leave'; return; } else if (!n.hold) { const rs = routeSteer(n); if (rs) { gx = rs.x; gy = rs.y; } } }
+    else { const d = npcDestPos(n); gx = d.x; gy = d.y; if (n.hold) wantThrust = 0; const ts = n.stay ? trafficSteer(n, dt) : null; if (ts) { gx = ts.x; gy = ts.y; wantThrust = ts.th; if (ts.still) { still = true; gx = n.x + Math.cos(n.a) * 100; gy = n.y + Math.sin(n.a) * 100; } if (pd < 150 && !(n.flee > 0)) { gx = n.x + (n.x - G.pos.x) * 3; gy = n.y + (n.y - G.pos.y) * 3; wantThrust = 1; } } else if (Math.hypot(gx - n.x, gy - n.y) < arriveDist(n) && !trafficArrived(n)) { if (n.convoy) convoyArrived(n); n.dead = 'leave'; return; } else if (!n.hold) { const rs = routeSteer(n); if (rs) { gx = rs.x; gy = rs.y; } } }
   } else if (tgt) {
     const tx = tgt === PLAYER ? G.pos.x : tgt.x, ty = tgt === PLAYER ? G.pos.y : tgt.y; const tvx = tgt === PLAYER ? G.vel.x : tgt.vx, tvy = tgt === PLAYER ? G.vel.y : tgt.vy;
     const d = Math.hypot(tx - n.x, ty - n.y); const lead = d / 800;
@@ -7064,17 +7067,16 @@ function updateNPC(n, dt) {
     if (n.hull < n.maxHull * 0.2 && n.kind === 'pirate' && Math.random() < 0.002) { n.flee = 6; }
   } else if (n.vps && vpsSlot(n)) { const s = vpsSlot(n); gx = s.x; gy = s.y; wantThrust = s.th;
   } else {
-    if (!n.wander || Math.hypot(n.wander.x - n.x, n.wander.y - n.y) < 120) n.wander = n.kind === 'police' || n.kind === 'patrol' ? patrolWander(n) : { x: rand(-3500, 3500), y: rand(-3500, 3500) };
-    gx = n.wander.x; gy = n.wander.y; wantThrust = 0.5;
+    const is = idleSteer(n, dt); gx = is.x; gy = is.y; wantThrust = is.th; if (is.still) { still = true; gx = n.x + Math.cos(n.a) * 100; gy = n.y + Math.sin(n.a) * 100; } // 0.58.7: Streife, Hinterhalt oder Begleitung
   }
   if (n.flee > 0 && n.kind !== 'trader') { n.flee -= dt; gx = n.x * 2 - G.pos.x; gy = n.y * 2 - G.pos.y; fire = false; }
-  const want = Math.atan2(gy - n.y, gx - n.x) + (n.hold || n.plat ? 0 : avoidSteer(n, dt, tgt ? 2 : n.vps ? 1 : 0)); const da = angDiff(n.a, want);
+  const want = Math.atan2(gy - n.y, gx - n.x) + (n.hold || n.plat ? 0 : avoidSteer(n, dt, tgt ? 2 : n.vps ? 1 : 0) * (still ? 0 : 1)); const da = angDiff(n.a, want);
   n.a += clamp(da, -n.turn * dt, n.turn * dt);
   n.thrust = Math.abs(da) < 0.8 ? wantThrust : 0.1;
-  const sp = n.pace && n.via ? n.pace : n.speed * (n.hurry > W.t && pd > 900 ? 2.4 : 1) * (n.flee > 0 && n.kind === 'trader' ? 1.25 : n.assist && W.t < n.assist ? 1.35 : 1);
+  const sp = n.speed * (n.flee > 0 && n.kind === 'trader' ? 1.25 : n.assist && W.t < n.assist ? 1.35 : 1);
   n.vx += Math.cos(n.a) * sp * 1.2 * n.thrust * dt; n.vy += Math.sin(n.a) * sp * 1.2 * n.thrust * dt;
   const v = Math.hypot(n.vx, n.vy); if (v > sp) { n.vx *= sp / v; n.vy *= sp / v; }
-  n.vx *= 1 - 0.5 * dt; n.vy *= 1 - 0.5 * dt;
+  { const dr = still ? 1.5 : 0.5; n.vx *= 1 - dr * dt; n.vy *= 1 - dr * dt; }
   n.x += n.vx * dt; n.y += n.vy * dt;
   n.shield = Math.min(n.maxShield, n.shield + n.maxShield * 0.03 * dt);
   if (n.ff) n.ff = Math.max(0, n.ff - dt * 0.25);
@@ -7722,7 +7724,7 @@ function renderSpace(dt) {
     drawNebulae(ctx, z);
     if (W.hit > 0) { ctx.strokeStyle = `rgba(100,200,255,${W.hit * 3})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(G.pos.x, G.pos.y, 28, 0, TAU); ctx.stroke(); }
   }
-  for (const p of W.parts) if (p.smoke) { ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, TAU); ctx.fill(); }
+  for (const p of W.parts) if (p.smoke) { ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0, p.size), 0, TAU); ctx.fill(); }
   ctx.globalCompositeOperation = 'lighter';
   for (const p of W.parts) { if (p.smoke) continue; const a = clamp(p.life / p.max, 0, 1); ctx.globalAlpha = a;
     if (p.fire) { const r = p.size * (1.6 - a * 0.6); const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, a > 0.6 ? '#ffffff' : '#ffe08a'); g.addColorStop(0.35, '#ff9a2a'); g.addColorStop(0.7, 'rgba(200,40,0,0.5)'); g.addColorStop(1, 'rgba(80,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill(); }
@@ -7730,7 +7732,7 @@ function renderSpace(dt) {
     else { ctx.fillStyle = p.color; ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); } }
   ctx.globalCompositeOperation = 'source-over';
   drawMissiles(); drawBossFx(ctx); drawWaypointWorld(); drawScanWorld(ctx, z);
-  for (const r of W.rings) { const a = clamp(r.life / r.max, 0, 1); ctx.globalAlpha = a; if (r.fill) { const g = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, r.r); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.4, 'rgba(255,200,80,0.6)'); g.addColorStop(1, 'rgba(255,80,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.fill(); } else { ctx.strokeStyle = r.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke(); } }
+  for (const r of W.rings) { if (!(r.r > 0)) continue; const a = clamp(r.life / r.max, 0, 1); ctx.globalAlpha = a; if (r.fill) { const g = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, r.r); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.4, 'rgba(255,200,80,0.6)'); g.addColorStop(1, 'rgba(255,80,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.fill(); } else { ctx.strokeStyle = r.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke(); } }
   ctx.globalAlpha = 1;
   if (W.target && mode !== 'dead') {
     const t = W.target, host = hostileToPlayer(t), c = relColor(t);
@@ -7921,8 +7923,8 @@ function drawHUD() {
     ctx.fillStyle = '#ffcf8a'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('🪨 ' + t.name, 22, y0 + 20);
     ctx.fillStyle = '#9ab'; ctx.font = '12px sans-serif'; ctx.fillText(`Ø ${Math.round(t.r * 2)} m · ${fmt(Math.hypot(t.x - G.pos.x, t.y - G.pos.y))} m · ${ml ? '⛏ Bergbaulaser bereit' : '⚠ Ohne Bergbaulaser kaum Abbau'}`, 22, y0 + 37);
     bar(22, y0 + 46, 280, 14, t.hp / t.max, '#c89a5a', `Gestein ${Math.round(100 * t.hp / t.max)} %`);
-  } else if (W.target) { const t = W.target, host = hostileToPlayer(t); const y0 = (W.hudH || 110) + 14; W.tgtB = y0 + 86;
-    ctx.fillStyle = 'rgba(5,15,30,0.8)'; ctx.fillRect(12, y0, 300, 86); ctx.strokeStyle = host ? '#ff4a4a' : relColor(t); ctx.strokeRect(12, y0, 300, 86);
+  } else if (W.target) { const t = W.target, host = hostileToPlayer(t); const y0 = (W.hudH || 110) + 14, tk = npcTask(t), th = tk ? 104 : 86; W.tgtB = y0 + th;
+    ctx.fillStyle = 'rgba(5,15,30,0.8)'; ctx.fillRect(12, y0, 300, th); ctx.strokeStyle = host ? '#ff4a4a' : relColor(t); ctx.strokeRect(12, y0, 300, th); if (tk) { ctx.fillStyle = '#ffe08a'; ctx.font = '12px sans-serif'; fillTextFit(tk, 22, y0 + 95, 282); }
     ctx.fillStyle = relColor(t); ctx.font = 'bold 14px sans-serif'; ctx.fillText('🎯 ' + t.name, 22, y0 + 20);
     ctx.fillStyle = '#9ab'; ctx.font = '12px sans-serif'; fillTextFit(`${NPC_DEF[t.kind].label}${t.fac && !t.indep ? ' · ' + FACTIONS[t.fac].icon + ' ' + FACTIONS[t.fac].name : ' · fraktionslos'} · ${host ? 'FEINDLICH' : 'neutral'} · ${fmt(Math.hypot(t.x - G.pos.x, t.y - G.pos.y))} m · [${kn('hail')}] Funk`, 22, y0 + 37, 284);
     bar(22, y0 + 44, 280, 14, t.shield / t.maxShield, '#3a8aff', `Schild ${Math.round(t.shield)}`); bar(22, y0 + 62, 280, 14, t.hull / t.maxHull, '#d04040', `Hülle ${Math.round(Math.max(0, t.hull))}`);
@@ -9040,7 +9042,7 @@ function escortTarget(n) {
   if (W.t > n.escort || hostileToPlayer(n)) { n.escort = 0; if (!n.dead && !hostileToPlayer(n)) msg(`🛡 ${n.name}: „Begleitschutz beendet. Gute Reise!“`, '#7ab0ff'); return null; }
   let best = null, bd = 2200;
   for (const o of W.npcs) { if (o === n || o.dead || !hostileToPlayer(o)) continue; const d = Math.hypot(o.x - G.pos.x, o.y - G.pos.y); if (d < bd) { bd = d; best = o; } }
-  if (!best) { const a = (n.x * 7 + n.y) % TAU; n.wander = { x: G.pos.x + Math.cos(a) * 220 + G.vel.x * 0.6, y: G.pos.y + Math.sin(a) * 220 + G.vel.y * 0.6 }; }
+  if (!best) { const a = (n.x * 7 + n.y) % TAU; n.halt = null; n.lurkOn = false; n.wander = { x: G.pos.x + Math.cos(a) * 220 + G.vel.x * 0.6, y: G.pos.y + Math.sin(a) * 220 + G.vel.y * 0.6 }; }
   else best.lastAtk = best.lastAtk || n;
   return best;
 }
@@ -9303,7 +9305,7 @@ function updateNebula(dt) {
   if (N) for (const n of W.npcs) {
     if (n.dead || (n.kind !== 'police' && n.kind !== 'patrol')) continue;
     const pd = Math.hypot(G.pos.x - n.x, G.pos.y - n.y);
-    if (n.target === PLAYER && pd > NEB.hideD) { n.wander = { x: G.pos.x + rand(-600, 600), y: G.pos.y + rand(-600, 600) }; if (!W.nebLostT || W.t - W.nebLostT > 4) { W.nebLostT = W.t; msg(`🌫 ${n.name || 'Ein Polizeischiff'} hat deine Spur im Nebel verloren!`, '#7affd8'); } }
+    if (n.target === PLAYER && pd > NEB.hideD) { n.halt = null; n.wander = { x: G.pos.x + rand(-600, 600), y: G.pos.y + rand(-600, 600) }; if (!W.nebLostT || W.t - W.nebLostT > 4) { W.nebLostT = W.t; msg(`🌫 ${n.name || 'Ein Polizeischiff'} hat deine Spur im Nebel verloren!`, '#7affd8'); } }
   }
 }
 function drawNebulae(ctx, z) {
@@ -11963,14 +11965,16 @@ if (typeof document !== 'undefined') setInterval(() => { try { flowTick(); } cat
 // Neue Wirtschaft (ECON)? Dann in TRAFFIC (4_game.js) und SHUTTLES (unten) eigene Schiffstypen ergänzen, sonst gelten die Typen von „grenze“.
 // Vor jeder Auslieferung mit neuen Systemen: tests/dichte.js laufen lassen (misst alle Systeme, meldet „ZU LEER“).
 
-// Zielgröße: zivile Schiffe im Umlauf (ohne Pendler an den Landeplätzen), je nach Wirtschaft, Systemgröße und Zahl der Ziele.
-// W.lone regelt im Flug nach: Bleibt es um den Spieler herum leer, steigt die Zahl der Schiffe um bis zu 50 %.
+// 0.58.7: Weniger Schiffe, dafür hat jedes eine Aufgabe und einen festen Weg. Niemand kreist mehr um Planeten oder um den Spieler.
+//   Zivile Schiffe: feste Route (setRoute) · Zubringer: zwischen einem Ort und seinem Nachbarn · Bergbau: Feld, schürfen, Abnehmer
+//   Polizei, Fraktionen, Kopfgeldziele: feste Runde über mehrere Orte (n.beat) · Piraten: Hinterhalt an einer Handelsroute (n.lurk)
+// Zielgröße: zivile Schiffe im Umlauf (ohne Zubringer), je nach Wirtschaft, Systemgröße und Zahl der Ziele.
 function trafficGoal(sys = G.sys) {
-  const S = SYSTEMS[sys] || {}, base = 11 * trafficOf(sys).mul * Math.pow(sysF(sys), 0.85), spots = locsIn(sys).length + gatesOf(sys).length;
-  const n = Math.max(base, spots * 1.6) * (S.traffic || 1) * (sys === G.sys ? 1 + 0.5 * clamp(((W.lone || 0) - 0.2) / 0.4, 0, 1) : 1); return clamp(Math.round(n), 9, 48);
+  const S = SYSTEMS[sys] || {}, base = 7 * trafficOf(sys).mul * Math.pow(sysF(sys), 0.9), spots = locsIn(sys).length + gatesOf(sys).length;
+  return clamp(Math.round(Math.max(base, spots * 1.0) * (S.traffic || 1)), 6, 34);
 }
-function shuttleGoal(id) { const L = LOCS[id]; return L.hq || L.tru ? 0 : sysF(L.sys) >= 1 ? 2 : 1; }
-function patrolGoal(sys = G.sys) { const f = sysF(sys); return f >= 3 ? 5 : f >= 2 ? 4 : 2; }
+function shuttleGoal(id) { const L = LOCS[id]; return L.hq || L.tru || sysF(L.sys) < 1 || locsIn(L.sys).length < 2 ? 0 : 1; }
+function patrolGoal(sys = G.sys) { const f = sysF(sys); return f >= 3 ? 4 : f >= 2 ? 3 : 2; }
 // Gewöhnlicher Frachter/Zivilist, den der Verkehrsleiter lenken darf (keine Konvois, Aufträge, Notrufe, Tankhelfer)
 function civilFree(n) { return n.kind === 'trader' && !n.dead && !n.ast && !n.convoy && !n.hauler && !n.vcv && !n.gfn && !n.fuelRun && !n.hold && !n.sosVictim && !n.misTarget && !n.protect && !(n.flee > 0) && !(n.arriveT > 0); }
 function trafficSpots(sys = G.sys) {
@@ -12005,77 +12009,83 @@ function wingmates(n, cnt) {
     Object.assign(w, { shape: n.shape, sz: n.sz, speed: n.speed, turn: n.turn, tclass: n.tclass, indep: n.indep, smuggler: n.smuggler, dest: Object.assign({}, n.dest), route: n.route && Object.assign({}, n.route, { off: n.route.off + s * b }), miner: n.miner, cats: n.cats, cargo: Object.assign({}, n.cargo), a: n.a, vx: n.vx, vy: n.vy }); if (n.tclass) w.name = n.tclass + ' ' + pick(SURNAMES); if (n.arriveT > 0) w.arriveT = n.arriveT; }
 }
 const SHUTTLES = { hauptstadt: ['Orbitalfähre', 'Lotsenboot'], agrar: ['Farmfähre', 'Zubringer'], industrie: ['Werftschlepper', 'Wartungsboot'], bergbau: ['Erzpendler', 'Wartungsboot'], forschung: ['Laborfähre', 'Messboot'], luxus: ['Lufttaxi', 'Orbitalfähre'], grenze: ['Zubringer', 'Siedlerfähre'], piraten: ['Schieberboot', 'Zubringer'] };
-// Pendler: kreist eine Weile um seinen Landeplatz und landet dann
+// Zubringer: fliegt vom Landeplatz zum nächstgelegenen Nachbarort und landet dort
 function shuttleShip(loc, launch) {
-  const c = locPos(loc), L = LOCS[loc], r0 = (L.r || 60) + rand(150, 330), a = rand(0, TAU), r = launch ? (L.r || 60) + 20 : r0;
-  const n = spawnNPC('trader', c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, { noStyle: true });
-  Object.assign(n, { shape: pick(['sperling', 'kurier', 'bulle']), sz: rand(0.62, 0.78), speed: rand(120, 165), turn: 2.6, indep: true, name: pick(SHUTTLES[SYSTEMS[G.sys].econ] || SHUTTLES.grenze) + ' ' + randi(2, 98), dest: { loc }, loop: { loc, r: r0, dir: Math.random() < 0.5 ? 1 : -1, t: launch ? rand(45, 120) : rand(15, 110) } });
-  n.tclass = n.name.split(' ')[0]; n.cargo = { [pick(tradeGoods())]: randi(1, 3) }; n.a = a + Math.PI / 2 * n.loop.dir; return n;
+  const all = trafficSpots().filter(s => s.loc), A = all.find(s => s.loc === loc), B = nearestSpot(all.filter(s => s.loc !== loc), A); if (!A || !B) return null; const back = !launch && Math.random() < 0.5, S = back ? B : A, T = back ? A : B;
+  const n = spawnNPC('trader', S.x, S.y, { noStyle: true });
+  Object.assign(n, { shape: pick(['sperling', 'kurier', 'bulle']), sz: rand(0.62, 0.78), speed: rand(120, 165), turn: 2.6, indep: true, name: pick(SHUTTLES[SYSTEMS[G.sys].econ] || SHUTTLES.grenze) + ' ' + randi(2, 98), ferry: loc }); n.tclass = n.name.split(' ')[0];
+  setRoute(n, S, T); n.cargo = { [pick(tradeGoods())]: randi(1, 3) }; const d = Math.hypot(T.x - S.x, T.y - S.y) || 1, k = launch ? 0 : rand(0.1, 0.85), r = (LOCS[S.loc].r || 60) + 20; n.a = Math.atan2(T.y - S.y, T.x - S.x); const q = Math.max(r, d * k); n.x = S.x + Math.cos(n.a) * q; n.y = S.y + Math.sin(n.a) * q; return n;
 }
 
 function populateTraffic() {
   const spots = trafficSpots(), at = nearestSpot(spots, G.pos || { x: 0, y: 0 }); let left = trafficGoal();
   // Ein guter Teil fliegt dort, wo der Spieler gleich entlangkommt: auf seiner Route, sonst zu den nächsten Orten
   const L = playerLane(spots), close = spots.filter(s => s !== at).sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y)).slice(0, 3);
-  while (left > 0) { const q = Math.random(), n = q < 0.45 ? laneShip(spots, at, L && L.to !== at ? L.to : pick(close)) : laneShip(spots, q < 0.65 ? at : null); left--; if (left > 0 && Math.random() < 0.2) { const c = Math.min(left, randi(1, 2)); wingmates(n, c); left -= c; } }
+  while (left > 0) { const q = Math.random(), n = q < 0.35 ? laneShip(spots, at, L && L.to !== at ? L.to : pick(close)) : laneShip(spots, q < 0.5 ? at : null); left--; if (left > 0 && Math.random() < 0.12) { const c = Math.min(left, 1); wingmates(n, c); left -= c; } }
   for (const id of locsIn(G.sys)) for (let i = 0; i < shuttleGoal(id); i++) shuttleShip(id);
-  W.lone = 0; W.trafT = rand(3, 6); W.liveT = 1; W.trafSnd = 0;
-}
-// Punkt vor dem Spieler (in Flugrichtung), seitlich versetzt, damit nichts zusammenstößt
-function passPoint() {
-  const v = Math.hypot(G.vel.x, G.vel.y), a = v > 40 ? Math.atan2(G.vel.y, G.vel.x) : rand(0, TAU), f = clamp(v * 2.5, 250, 1500), s = (Math.random() < 0.5 ? -1 : 1) * rand(280, 520);
-  return { x: G.pos.x + Math.cos(a) * f - Math.sin(a) * s, y: G.pos.y + Math.sin(a) * f + Math.cos(a) * s, t: 14 };
+  W.trafT = rand(3, 6); W.trafSnd = 0;
 }
 function trafficLaunch(near) {
   const pts = arrivePoints('trader'); if (!pts.length) return null; pts.sort((a, b) => Math.hypot(a.x - G.pos.x, a.y - G.pos.y) - Math.hypot(b.x - G.pos.x, b.y - G.pos.y));
-  const all = trafficSpots(), lane = Math.random() < 0.75 + (W.lone || 0) ? playerLane(all) : null, T = lane && !lane.to.field ? lane.to : null; // Gegenverkehr auf der Route des Spielers
+  const all = trafficSpots(), lane = Math.random() < 0.55 ? playerLane(all) : null, T = lane && !lane.to.field ? lane.to : null; // Gegenverkehr auf der Route des Spielers
   const P = near ? pts[0] : T ? nearestSpot(pts, T) : pick(pts); const loud = P.gate && W.t - (W.trafSnd || 0) > 15; if (loud) W.trafSnd = W.t;
   const n = spawnArrive('trader', {}, null, { point: P, quiet: !loud }); const spots = all.filter(s => Math.hypot(s.x - P.x, s.y - P.y) > 200); const F = n.miner && spots.find(s => s.field), nf = spots.filter(s => !s.field); if (F || nf.length) setRoute(n, nearestSpot(all.filter(s => !s.field), P), F || (T && !near && nf.includes(lane.from) ? lane.from : near && lane && nf.includes(lane.to) ? lane.to : pick(nf))); // nicht zum Startpunkt zurück
-  if (Math.random() < 0.18) wingmates(n, randi(1, 2)); return n;
+  if (Math.random() < 0.1) wingmates(n, 1); return n;
 }
 function trafficDirector(dt) {
-  if (W.trafT == null) { W.trafT = 2; W.liveT = 4; }
-  W.trafT -= dt; W.liveT -= dt;
+  if (W.trafT == null) W.trafT = 2; W.trafT -= dt;
   if (W.trafT <= 0) {
-    const all = W.npcs.filter(n => n.kind === 'trader' && !n.dead && !n.hauler && !n.loop), goal = trafficGoal(); W.trafT = all.length < goal * 0.6 ? rand(1.8, 3.5) : rand(4, 8);
-    if (all.length < goal) trafficLaunch(Math.random() < 0.4);
-    for (const id of locsIn(G.sys)) if (W.npcs.filter(n => n.loop && n.loop.loc === id && !n.dead).length < shuttleGoal(id) && Math.random() < 0.3) { shuttleShip(id, true); break; }
-  }
-  if (W.liveT <= 0) { // In der Nähe nichts los? Dann führt die Route eines Schiffs am Spieler vorbei
-    W.liveT = rand(1.5, 2.8); if (hostilesNear(2600)) return; // im Kampf keine Unbeteiligten herbeiholen
-    const D = n => Math.hypot(n.x - G.pos.x, n.y - G.pos.y); const want = trafficOf(G.sys).mul >= 1.2 ? 5 : 4;
-    { const alone = !W.npcs.some(n => !n.dead && !n.ast && D(n) < 760); W.lone = (W.lone || 0) * 0.94 + (alone ? 0.06 : 0); } // gleitender Anteil der Zeit ohne Schiff in Sichtweite
-    const near = W.npcs.filter(n => !n.dead && !n.ast && (D(n) < 640 || n.via && D(n) < 2000)).length; if (near >= want) return;
-    { let b = null, bd = 6000 * Math.max(1, sysF(G.sys) * 0.6); for (const n of W.npcs) { if (!civilFree(n) || !n.route || n.loop || n.via || n.stay || n.hurry > W.t) continue; const d = D(n); if (d > 900 && d < bd && towardPlayer(n)) { bd = d; b = n; } } if (b) b.hurry = W.t + Math.min(14, 2 + bd / 600); } // 0.58.2: Wer auf seiner Route ohnehin hier vorbeikommt, legt einen Zahn zu
-    const c = W.npcs.filter(n => civilFree(n) && roamer(n) && !n.loop && !n.stay && !n.via && D(n) >= 640 && D(n) < 4500 * Math.max(1, sysF(G.sys) * 0.6)).sort((a, b) => D(a) - D(b));
-    const n = c[0] || (W.npcs.filter(x => x.kind === 'trader').length < trafficGoal() + 14 && Math.random() < 0.5 ? trafficLaunch(true) : null); if (n && !n.hold && roamer(n)) n.via = { s: (Math.random() < 0.5 ? -1 : 1) * rand(170, 400), t: 16 + Math.min(20, D(n) / 420) };
+    const all = W.npcs.filter(n => n.kind === 'trader' && !n.dead && !n.hauler && !n.ferry), goal = trafficGoal(); W.trafT = all.length < goal * 0.6 ? rand(3, 6) : rand(6, 11);
+    if (all.length < goal) trafficLaunch(Math.random() < 0.15);
+    for (const id of locsIn(G.sys)) if (W.npcs.filter(n => n.ferry === id && !n.dead).length < shuttleGoal(id) && Math.random() < 0.3) { shuttleShip(id, true); break; }
   }
 }
-// Lenkung ziviler Schiffe: Pendelkreis, Zwischenpunkt, Aufenthalt am Feld. Rückgabe: Zielpunkt oder null (normal zum Ziel)
+// Bergbauschiff am Feld: hält still und schürft, danach geht es mit dem Erz zum Abnehmer
 function trafficSteer(n, dt) {
-  if (n.loop) { const o = n.loop, c = locPos(o.loc); o.t -= dt; if (o.t <= 0) { n.loop = null; return null; } const a = Math.atan2(n.y - c.y, n.x - c.x) + o.dir * 0.55; return { x: c.x + Math.cos(a) * o.r, y: c.y + Math.sin(a) * o.r, th: 0.75 }; }
-  if (n.stay) { n.stay.t -= dt; if (n.stay.t <= 0) { n.stay = null; const all = trafficSpots(), s = all.filter(q => !q.field), F = all.find(q => q.field); if (s.length) setRoute(n, F || s[0], pick(s)); return null; } const a = Math.atan2(n.y - n.stay.y, n.x - n.stay.x) + 0.6; return { x: n.stay.x + Math.cos(a) * 130, y: n.stay.y + Math.sin(a) * 130, th: 0.18 }; }
-  if (n.via) { // dem Spieler entgegen (Punkt wird laufend vorausberechnet), danach ein Stück gemeinsamer Weg oder weiter zum eigenen Ziel
-    const o = n.via, v = Math.hypot(G.vel.x, G.vel.y), a = v > 40 ? Math.atan2(G.vel.y, G.vel.x) : G.ang || 0, d0 = Math.hypot(G.pos.x - n.x, G.pos.y - n.y), T = o.mate ? 0.6 : clamp(d0 / (n.speed * (d0 > 3000 ? 3.2 : 1.4) + v), 0, 12); o.t -= dt;
-    const fw = v * T + (o.mate ? o.f : 0), x = G.pos.x + Math.cos(a) * fw - Math.sin(a) * o.s, y = G.pos.y + Math.sin(a) * fw + Math.cos(a) * o.s, d = Math.hypot(x - n.x, y - n.y);
-    if (o.t <= 0 || (o.mate && (v < 60 || d0 > 1800 || hostilesNear(1800)))) { n.via = null; n.pace = 0; return null; }
-    if (!o.mate && d < 220) { const q = npcDestPos(n), sp = Math.cos(Math.atan2(q.y - n.y, q.x - n.x) - a) > 0.75 && Math.hypot(q.x - n.x, q.y - n.y) > 900; // nur wer ohnehin in dieselbe Richtung muss, fliegt ein Stück mit
-      if (v > 60 && sp && W.npcs.filter(q => q.via && q.via.mate).length < 3 && Math.random() < 0.7) { n.via = { mate: true, s: Math.sign(o.s) * rand(170, 330), f: rand(-220, 320), t: rand(25, 50) * Math.max(1, Math.sqrt(sysF(G.sys)) * 0.9) }; } else { n.via = null; n.pace = 0; return null; } }
-    n.pace = o.mate ? clamp(v * 1.03 + (d > 160 ? 90 : 0), 60, 620) : d0 > 3000 ? n.speed * clamp(d0 / 1100, 3, 4.6) : d0 > 1300 ? n.speed * 1.9 : n.speed; return { x, y, th: 1 }; }
-  return null;
+  n.stay.t -= dt; if (n.stay.t <= 0) { n.stay = null; const all = trafficSpots(), s = all.filter(q => !q.field), F = all.find(q => q.field); if (s.length) setRoute(n, F || s[0], pick(s)); return null; }
+  return { x: n.stay.x, y: n.stay.y, th: 0, still: true };
 }
-// Am Ziel: am Feld schürfen, durchs Tor springen, an Planeten landen oder in die Warteschleife. true = bleibt im System
+// Am Ziel: am Feld schürfen, durchs Tor springen oder landen. true = bleibt im System
 function trafficArrived(n) {
-  if (!civilFree(n)) return false; const d = n.dest;
-  if (d.field) { n.stay = { x: d.x, y: d.y, t: rand(35, 80) }; return true; }
-  if (d.loc && !n.looped && Math.random() < 0.4) { n.looped = true; const L = LOCS[d.loc]; n.loop = { loc: d.loc, r: (L.r || 60) + rand(170, 300), dir: Math.random() < 0.5 ? 1 : -1, t: rand(12, 30) }; return true; }
+  if (!civilFree(n)) return false; const d = n.dest; if (d.field) { n.stay = { x: n.x, y: n.y, t: rand(35, 80) }; return true; }
   if (d.gate) W.rings.push({ x: n.x, y: n.y, r: 8, life: 0.45, max: 0.45, c: '#9ad8ff', grow: npcRadius(n) * 4 + 30 }); // Absprung sichtbar, ohne Ton
   return false;
 }
-// Streifen fliegen die Routen ab: Tore, Planeten, Stationen, ab und zu am Spieler vorbei
-function patrolWander(n) {
-  if (Math.random() < 0.22 && !hostilesNear(2600) && Math.hypot(n.x - G.pos.x, n.y - G.pos.y) < 6000) { const p = passPoint(); return { x: p.x, y: p.y }; }
-  const s = trafficSpots(); s.sort((a, b) => Math.hypot(a.x - n.x, a.y - n.y) - Math.hypot(b.x - n.x, b.y - n.y)); const q = pick(s.slice(0, 5)); return { x: q.x + rand(-450, 450), y: q.y + rand(-450, 450) };
+// ---------- Streife: feste Strecke über drei bis vier Orte, hin und zurück, an jedem Ort kurzer Halt ----------
+function makeBeat(n) {
+  const all = trafficSpots(), S = nearestSpot(all, n), rest = all.filter(s => s !== S); const L = [S]; while (L.length < 4 && rest.length) L.push(rest.splice(randi(0, rest.length - 1), 1)[0]);
+  const cx = L.reduce((q, s) => q + s.x, 0) / L.length, cy = L.reduce((q, s) => q + s.y, 0) / L.length; L.sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx)); // der Reihe nach: kein Zickzack
+  n.beat = { p: L.map(spotEnd), i: L.indexOf(S), o: rand(-0.7, 0.7) }; return n.beat;
+}
+function patrolWander(n) { const B = n.beat || makeBeat(n); const l = B.p.length; if (B.i + (B.d || 1) >= l || B.i + (B.d || 1) < 0) B.d = -(B.d || 1); B.pi = B.i; B.i += B.d || 1; const q = endPos(B.p[B.i]), r = (B.p[B.i].loc ? LOCS[B.p[B.i].loc].r || 60 : 60) + 330, a = Math.atan2(n.y - q.y, n.x - q.x) + B.o; return { x: q.x + Math.cos(a) * r, y: q.y + Math.sin(a) * r }; }
+function onBeat(n) { const B = makeBeat(n), a = endPos(B.p[B.i]); n.wander = patrolWander(n); const k = rand(0.1, 0.9); n.x = lerp(a.x, n.wander.x, k); n.y = lerp(a.y, n.wander.y, k); n.a = Math.atan2(n.wander.y - n.y, n.wander.x - n.x); return n; }
+// ---------- Hinterhalt: Piraten warten neben einer Handelsroute und wechseln ab und zu die Stelle ----------
+function lurkPoint(L, side) { const a = endPos(L.a), b = endPos(L.b), d = Math.hypot(b.x - a.x, b.y - a.y) || 1; let P = null, bs = -1; for (let i = 0; i < 6; i++) { const k = rand(0.2, 0.8), q = { x: lerp(a.x, b.x, k) - (b.y - a.y) / d * side, y: lerp(a.y, b.y, k) + (b.x - a.x) / d * side }, s = Math.min(Math.hypot(q.x, q.y), 2600 * Math.sqrt(sysF(G.sys))) + Math.min(Math.hypot(q.x - G.pos.x, q.y - G.pos.y), 2200); if (s > bs) { bs = s; P = q; } } return P; } // nicht mitten im System und nicht direkt beim Spieler
+function pickLurk(n) { // die Route, die gerade am nächsten liegt
+  const s = trafficSpots(); let best = null, bd = 1e9; for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) { const A = s[i], B = s[j], d = Math.hypot(A.x - B.x, A.y - B.y); if (d < 1400) continue; const q = Math.hypot((A.x + B.x) / 2 - n.x, (A.y + B.y) / 2 - n.y) * rand(0.8, 1.6); if (q < bd) { bd = q; best = { a: spotEnd(A), b: spotEnd(B) }; } }
+  return best || { a: spotEnd(s[0]), b: spotEnd(s[1]) };
+}
+// Kurs ohne Gegner: Rückgabe { x, y, th }
+function idleSteer(n, dt) {
+  const W1 = n.wander, d = W1 ? Math.hypot(W1.x - n.x, W1.y - n.y) : 0;
+  if (n.guard && W.npcs.includes(n.guard)) return { x: n.guard.x, y: n.guard.y, th: d < 230 ? 0 : 0.7, still: d < 230 }; // Begleiter bleiben bei ihrem Schiff
+  if (W1 && (n.kind === 'pirate' ? n.hunt && !(n.huntT > 0) && piratesHostile() : n.assist && W.t < n.assist)) { n.halt = null; n.lurkOn = false; if (d > 200) return { x: W1.x, y: W1.y, th: n.hunt ? 0.6 : 1 }; } // auf der Jagd bzw. zu Hilfe: nicht anhalten
+  if (n.kind === 'pirate') {
+    if (n.ein && W1) n.lurkT = 30; // Wachen am Auftragsort bleiben dort
+    if (!W1) { n.lurk = n.lurk || pickLurk(n); n.wander = lurkPoint(n.lurk, rand(-420, 420)); n.lurkT = rand(35, 75); n.lurkOn = false; }
+    else if (d < 200 || n.lurkOn) { n.lurkOn = true; n.lurkT = (n.lurkT == null ? rand(20, 40) : n.lurkT) - dt; if (n.lurkT <= 0) { n.wander = null; n.lurkT = null; } return { x: W1.x, y: W1.y, th: 0, still: true }; }
+  } else if (!W1) n.wander = patrolWander(n);
+  else if (d < 260 || n.halt != null) { n.halt = (n.halt == null ? rand(6, 14) : n.halt) - dt; if (n.halt > 0) return { x: W1.x, y: W1.y, th: 0, still: true }; n.halt = null; n.wander = patrolWander(n); }
+  return { x: n.wander.x, y: n.wander.y, th: 0.5 };
+}
+// Aufgabe eines Schiffs in einem Satz (Anzeige bei erfasstem Ziel)
+function npcTask(n) {
+  const nm = e => e.loc ? LOCS[e.loc].name : e.to ? 'Tor ' + SYSTEMS[e.to].name : e.field ? 'Asteroidenfeld' : 'Außenposten', at = I => I.field ? 'Asteroidenfeld' : I.loc ? LOCS[I.loc].name : SYSTEMS[I.sys].name;
+  if (n.dead || n.ast || n.boss != null || n.kind === 'boss' || n.gen || n.plat || n.base || n.mineE) return ''; if (n.target) return n.target === PLAYER ? '⚔ Greift dich an' : `⚔ Verfolgt ${n.target.name || 'ein Schiff'}`;
+  if (n.guard) return `🛡 Begleitet ${n.guard.name || 'ein Schiff'}`; if (n.convoy || n.vcv || n.gfn || n.fuelRun || n.tru || n.ein) return '';
+  if (n.kind === 'trader') { if (n.stay) return '⛏ Schürft im Asteroidenfeld'; if (!n.route) return ''; const R = n.route, c = Object.entries(n.cargo || {}).filter(([, v]) => v > 0)[0]; return `${R.empty ? '⛏' : R.pax ? '🧳' : '📦'} ${at(R.A)} → ${at(R.B)}${R.pax ? ` · ${R.pax} Passagiere` : c && !R.empty && !n.smuggler ? ` · ${GOODS[c[0]].name}` : ''}`; }
+  if (n.kind === 'pirate') return n.hunt && !(n.huntT > 0) ? '☠ Sucht Beute' : n.lurk ? `☠ Lauert zwischen ${nm(n.lurk.a)} und ${nm(n.lurk.b)}` : '';
+  if (n.beat) { const B = n.beat, l = B.p.length; return `${n.kind === 'bounty' ? '🏃 Auf der Flucht' : '🛡 Streife'}: ${nm(B.p[B.pi != null ? B.pi : (B.i + l - 1) % l])} → ${nm(B.p[B.i])}`; } return '';
 }
 
 // ===================== 0.58.2: FESTE HANDELSROUTEN =====================
@@ -12100,10 +12110,6 @@ function setRoute(n, S, T) {
   const g = A.field ? laneGoods({ sys: G.sys }, B, ['roh'], key) : laneGoods(A, B, n.cats, key); n.cargo = {};
   if (g[0]) n.cargo[g[0]] = randi(3, 7); if (g[1]) n.cargo[g[1]] = randi(1, 4); if (['pendler', 'palast'].includes(n.shape)) n.route.pax = randi(8, 60) * (n.shape === 'palast' ? 10 : 1); return n;
 }
-// Führt die Route dieses Schiffs noch am Spieler vorbei?
-function towardPlayer(n) { const b = npcDestPos(n), dx = b.x - n.x, dy = b.y - n.y, d = Math.hypot(dx, dy) || 1, px = G.pos.x + G.vel.x * 4 - n.x, py = G.pos.y + G.vel.y * 4 - n.y, s = (px * dx + py * dy) / d; return s > 600 && s < d + 300 && Math.abs(px * dy - py * dx) / d < 520; }
-// Kleine freie Schiffe dürfen für einen Abstecher am Spieler vorbei, Frachter bleiben auf ihrer Route
-function roamer(n) { return !n.route || (n.sz && n.sz < 1); }
 // Zielpunkt auf der eigenen Spur, ein Stück voraus
 function routeSteer(n) {
   const R = n.route; if (!R || n.convoy || n.vcv) return null; const a = endPos(R.from), b = npcDestPos(n), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 900) return null;
@@ -12123,7 +12129,7 @@ function shipRoute(n) { // { from, to, cargo, note } als fertige Texte, für jed
 }
 function laneBack(s, n, q, l) { return ((s.x - n.x) * (q.x - n.x) + (s.y - n.y) * (q.y - n.y)) / ((Math.hypot(s.x - n.x, s.y - n.y) || 1) * l); }
 function routeSpeech(n) {
-  if (n.loop && !n.route) return `Wir pendeln zwischen dem Orbit und ${endName({ loc: n.loop.loc, sys: G.sys })}. Kurze Wege, volle Tage.`;
+  if (n.ferry && !n.route) return `Wir pendeln zwischen dem Orbit und ${endName({ loc: n.ferry, sys: G.sys })}. Kurze Wege, volle Tage.`;
   const R = shipRoute(n); if (!R.to) return 'Unser Kurs steht gerade nicht fest. Wir weichen erst einmal aus.';
   if (n.misTarget || n.smuggler) return `Offiziell? Ersatzteile. Unter uns: ${R.cargo || 'Der Laderaum ist leer'}. Von ${R.from || 'weit weg'} nach ${R.to}, und mehr musst du nicht wissen.`;
   if (R.empty) return `Wir kommen von ${R.from} und fliegen zum Asteroidenfeld, Erz schürfen.${R.cargo ? ` An Bord sind nur ${R.cargo} als Ersatzteile.` : ''}`;
@@ -18192,13 +18198,13 @@ ${bossGuide()}
       <li><b>💎 Luxus:</b> Luxusyachten, Kreuzfahrtschiffe und Passagierliner.</li>
       <li><b>🌵 Grenze:</b> Siedlerschiffe, Versorger und Prospektoren.</li>
       <li><b>☠ Piraten:</b> Schmuggler, Schieber und Schrottsammler mit illegaler Ware – und natürlich Piraten.</li>
-      <li><b>Flugrouten:</b> Zivile Schiffe pendeln zwischen Sprungtoren, Planeten, Stationen und Asteroidenfeldern. Auf diesen Strecken triffst du die meisten. Einige fliegen in kleinen Gruppen, manche kleinen Schiffe ein Stück neben dir her.</li>
+      <li><b>Flugrouten:</b> Zivile Schiffe pendeln zwischen Sprungtoren, Planeten, Stationen und Asteroidenfeldern. Auf diesen Strecken triffst du die meisten. Einige fliegen zu zweit.</li>
       <li><b>🧭 Feste Handelsrouten:</b> Zwischen je zwei Orten verläuft eine feste Route mit festen Waren. Geladen wird, was am Start billig und am Ziel gefragt ist. Hinter einem Sprungtor geht es immer zum selben Ort im Nachbarsystem weiter. Jede Richtung hat ihre eigene Spur (rechts), Gegenverkehr kommt also auf der anderen Seite vorbei. Bergbauschiffe pendeln zwischen Asteroidenfeld und Abnehmern.</li>
       <li><b>📡 Route erfragen:</b> Funke ein ziviles Schiff an (V). Es sagt dir sofort, <b>was es von wo nach wo</b> bringt. Unter „Was transportiert ihr, und wohin?“ steht alles übersichtlich, dort kannst du auch gleich eine Route zu seinem Ziel setzen. So findest du lohnende Waren und Abnehmer.</li>
-      <li><b>Rund um Planeten und Stationen</b> kreisen Fähren, Lotsen- und Wartungsboote. Sie landen nach einer Weile, andere starten neu.</li>
-      <li><b>Wie viele?</b> Das hängt von Wirtschaft und Systemgröße ab: von rund einem Dutzend Schiffen in kleinen Systemen bis über 60 in Sol. Werden Schiffe zerstört oder springen ab, kommen nach und nach neue durch Tore oder von Landeplätzen. Bleibt es um dich herum lange leer, schickt die Verkehrsleitung zusätzliche Schiffe. Das gilt in jedem System, auch in neu entdeckten.</li>
+      <li><b>🎯 Jedes Schiff hat eine Aufgabe:</b> Niemand kreist mehr ziellos. Frachter und Passagierschiffe fliegen ihre Handelsroute, <b>Zubringer</b> pendeln zwischen benachbarten Orten, <b>Bergbauschiffe</b> halten am Asteroidenfeld still, schürfen und bringen das Erz zum Abnehmer. <b>Polizei und Fraktionsschiffe</b> fliegen Streife zwischen drei bis vier Orten und halten dort kurz an. <b>Piraten</b> lauern neben einer Handelsroute, bis Beute vorbeikommt.</li><li><b>Aufgabe ansehen:</b> Erfasse ein Schiff mit <b>Tab</b> (nächstes Ziel). Unter Schild und Hülle steht in Gelb, was es gerade tut, zum Beispiel „📦 Mars → Helion · Stahl“ oder „🛡 Streife: Erde → Venus“.</li>
+      <li><b>Wie viele?</b> Das hängt von Wirtschaft und Systemgröße ab: von rund zehn Schiffen in kleinen Systemen bis etwa 40 in Sol. Werden Schiffe zerstört oder springen ab, kommen nach und nach neue durch Tore oder von Landeplätzen. Auf den Routen zwischen den Orten triffst du die meisten, abseits davon ist es ruhig. Das gilt in jedem System, auch in neu entdeckten.</li>
       <li><b>Streifen:</b> Polizei und Kriegsschiffe des Hausherrn fliegen die Tore, Planeten und Stationen ab.</li>
-      <li><b>Im Kampf</b> steuert kein zusätzlicher Verkehr auf dich zu. Unbeteiligte triffst du nur, wenn du sie anvisierst.</li>
+      <li><b>Im Kampf</b> fliegen Unbeteiligte einfach auf ihrer Route weiter. Sie triffst du nur, wenn du sie anvisierst.</li>
       <li>Große Schiffe (Schwerlastfrachter, Kreuzfahrtschiffe, Passagierliner) halten mehr aus und sind langsamer. Die Ladung passt zum Schiff – das merkst du an der Beute.</li>
     </ul>` });
   ins('Piraten & Bosse', { t: '📈 Gegnerstärke (Bedrohung)', k: 'gegner stärke skalierung bedrohung feuerkraft piraten kopfgeld streife stärker schwer', h: `
