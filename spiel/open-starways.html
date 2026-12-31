@@ -951,7 +951,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.77.0';
+const GAME_VERSION = '0.77.1';
 // Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
 const GAME_CHANNEL = 'L';
 // Speicher: Live nutzt die Schlüssel „ksa_…“. Die Beta speichert getrennt unter „ksab_…“
@@ -2802,6 +2802,10 @@ function logoWithSub(w = 760) {
 // Beta-/Testmodus-Hinweise nur zwischen „// <BETA>“ und „// </BETA>“ – der Live-Build entfernt sie (build.js).
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.77.1', t: 'Neue Gesichter im Funk', g: [
+    ['Neue Inhalte', ['Vier Cyber-Headsets mit Leuchtringen, Mikrofon oder Datenglas für deinen Piloten. Auch viele andere Personen tragen sie.', 'Vier neue Frisuren: Tolle, Wellig, Asymmetrischer Bob und Zwei Dutts.']],
+    ['Verbesserungen', ['Die Einsatzkräfte der T.R.U. haben jetzt im Funk natürliche Haut- und Augenfarben. Uniform und Abzeichen bleiben schwarz, weiß und dunkelrot.', 'Auch die Gesichter des VPS-Geleitschutzes wirken natürlicher und haben keinen Gelbstich mehr.']],
+  ] },
   { v: '0.77.0', t: 'Weiße Flecken auf der Karte', g: [
     ['Erkundung', ['Jede Entdeckung bringt jetzt Erfahrungspunkte und Erkundungsdaten: Welten, Stationen, besondere Sterne, Regionen und alle Funde im freien Raum.', 'Das Kartografische Institut auf der Erde kauft deine Erkundungsdaten. Je weiter ein Fund von der Erde entfernt ist, desto mehr zahlt es.', 'Wer in einem System alles entdeckt, bekommt für die vollständige Karte zusätzlich Erfahrung und wertvolle Daten.', 'Was du schon früher entdeckt hast, zählt mit und liegt als Daten zum Verkauf bereit.', 'Deine Sensoren zeigen unbekannte Funde in der Nähe als Fragezeichen auf dem Radar.']],
     ['Neue Funde', ['Über 200 neue Orte im All: Schiffswracks, alte Schlachtfelder, Kristallformationen, lebende Leuchtschwärme, Kleinplaneten und Plasmabögen.', 'Zwölf fremde Bauwerke, jedes gibt es nur einmal. Wer sie gebaut hat, weiß niemand.', '14 Sternensysteme sind größer geworden und bieten mehr Raum zum Erkunden, darunter Schleierherz, Wyrmschlund, Funkenmeer und Ultima Thul.', 'In den Bars erzählt man sich Gerüchte über die neuen Funde.']],
@@ -4156,7 +4160,7 @@ const SKIN_HELL = [0, 1, 6, 7, 8, 9, 13, 14, 18, 19, 20, 21], SKIN_DUNKEL = [2, 
 LOOK.hairColor.push('#7a7a7a', '#f2e4b8', '#7a2e1a', '#23263a', '#e07a3a');
 LOOK.eyes.push('#2a2420', '#3ac0c0', '#c03030', '#8aa0b8');
 LOOK.outfit.push('#1f2a38', '#3a2a1a', '#5a1a24', '#2a3a2a', '#e8e4dc');
-LOOK.hairStyles = ['Kurz', 'Glatze', 'Irokese', 'Lang', 'Bob', 'Pferdeschwanz', 'Locken', 'Dutt', 'Undercut', 'Seitenscheitel', 'Militärschnitt', 'Zurückgegelt', 'Zöpfe', 'Wuschelig', 'Lang, Seitenscheitel', 'Pixie', 'Kurz mit Übergang', 'Afro', 'Dreadlocks', 'Gewellter Bob', 'Lang mit Pony', 'Seitenzopf', 'Halbglatze', 'Hochgesteckt', 'Mittelscheitel', 'Cornrows', 'Kurze Locken', 'Lange Wellen'];
+LOOK.hairStyles = ['Kurz', 'Glatze', 'Irokese', 'Lang', 'Bob', 'Pferdeschwanz', 'Locken', 'Dutt', 'Undercut', 'Seitenscheitel', 'Militärschnitt', 'Zurückgegelt', 'Zöpfe', 'Wuschelig', 'Lang, Seitenscheitel', 'Pixie', 'Kurz mit Übergang', 'Afro', 'Dreadlocks', 'Gewellter Bob', 'Lang mit Pony', 'Seitenzopf', 'Halbglatze', 'Hochgesteckt', 'Mittelscheitel', 'Cornrows', 'Kurze Locken', 'Lange Wellen', 'Tolle', 'Wellig, mittellang', 'Asymmetrischer Bob', 'Zwei Dutts'];
 LOOK.beards = ['Kein Bart', 'Stoppeln', 'Vollbart', 'Schnauzer', 'Kinnbart', 'Ziegenbart', 'Koteletten', 'Kurzer Vollbart', 'Langer Vollbart', 'Rundbart', 'Breiter Schnauzer'];
 LOOK.extras = ['Nichts', 'Narbe', 'Cyber-Auge', 'Fliegerbrille', 'Ohrring', 'Tattoo'];
 LOOK.faces = ['Oval', 'Kantig', 'Schmal', 'Rund', 'Herzförmig', 'Länglich', 'Weich', 'Markant', 'Hohe Wangen', 'Fein'];
@@ -4169,13 +4173,13 @@ LOOK.expr = ['Neutral', 'Entschlossen', 'Lächeln', 'Grinsen'];
 LOOK.makeup = ['Kein', 'Lidschatten', 'Eyeliner', 'Lippenstift', 'Kriegsbemalung'];
 LOOK.scars = ['Keine', 'Wange', 'Augenbraue', 'Kinn', 'Quer übers Gesicht'];
 LOOK.tattoos = ['Keins', 'Wangen-Linien', 'Stirn-Symbol', 'Hals-Tattoo', 'Tribal'];
-LOOK.cyber = ['Keine', 'Cyber-Auge', 'Schläfen-Implantat', 'Kiefer-Prothese', 'Neuro-Port', 'Leuchtende Leiterbahnen', 'Stirn-Chip', 'Leuchtaugen', 'Chrom-Halbmaske', 'Ohr-Antenne'];
+LOOK.cyber = ['Keine', 'Cyber-Auge', 'Schläfen-Implantat', 'Kiefer-Prothese', 'Neuro-Port', 'Leuchtende Leiterbahnen', 'Stirn-Chip', 'Leuchtaugen', 'Cyber-Headset', 'Ohr-Antenne', 'Kommando-Headset', 'Neon-Headset', 'Daten-Headset']; // 0.77.1: Nummer 8 war die Halbmaske (auf Wunsch von Kris entfernt), alte Stände tragen dort jetzt das Headset
 LOOK.glasses = ['Keine', 'Fliegerbrille (Stirn)', 'HUD-Visier', 'Monokel-HUD', 'Sonnenbrille', 'Augenklappe', 'Runde Nickelbrille', 'Eckige Hornbrille', 'Rotes Kampfvisier', 'Spiegelbrille', 'Zielokular'];
 LOOK.hats = ['Keine', 'Polizeimütze', 'Barett', 'Bandana', 'Kapuze', 'Pilotenhelm', 'Hut', 'Strickmütze', 'Schiebermütze', 'Schirmkappe'];
 LOOK.hairAcc = ['Kein', 'Haarspange', 'Stirnband', 'LED-Haarband'];
 // Frisuren und Make-up je Geschlecht (Index in LOOK.hairStyles / LOOK.makeup)
-const HAIR_M = [0, 10, 11, 9, 8, 13, 16, 24, 26, 22, 25, 18, 17, 2, 1, 6, 3, 5, 12, 7];
-const HAIR_F = [3, 14, 27, 20, 4, 19, 21, 23, 15, 5, 7, 6, 17, 18, 25, 26, 9, 8, 12, 0, 13, 2, 1];
+const HAIR_M = [0, 10, 11, 9, 8, 13, 16, 24, 28, 29, 26, 22, 25, 18, 17, 2, 1, 6, 3, 5, 12, 7];
+const HAIR_F = [3, 14, 27, 20, 4, 19, 30, 31, 21, 23, 15, 5, 7, 6, 17, 18, 25, 26, 9, 8, 12, 0, 13, 2, 1];
 const MAKEUP_M = [0, 2, 4];
 LOOK.earrings = ['Keine', 'Ring', 'Stecker', 'Funk-Headset'];
 LOOK.freckles = ['Keine', 'Leicht', 'Viele'];
@@ -4206,7 +4210,7 @@ function drawPortrait(ctx, p, x, y, s) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s / 200, s / 200);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 200, 200); ctx.clip();
   // ---------- Hintergrund ----------
-  const BG = [['#1a2638', '#070b14', '#4ad8ff'], ['#2a2a30', '#0c0c10', '#ffb060'], ['#2a1840', '#070414', '#c08aff'], ['#14283a', '#040a12', '#5aff9a'], ['#30343c', '#15171c', '#d0d8e8'], ['#3a1414', '#0e0404', '#ff5a3a'], ['#141a2c', '#04060e', '#9ac0ff'], ['#2c241c', '#0c0906', '#ffa04a'], ['#2c3038', '#101216', '#ffe0b0'], ['#1a1a1e', '#060608', '#b03040']][L.bg] || ['#1a2638', '#070b14', '#4ad8ff'];
+  const BG = [['#1a2638', '#070b14', '#4ad8ff'], ['#2a2a30', '#0c0c10', '#ffb060'], ['#2a1840', '#070414', '#c08aff'], ['#14283a', '#040a12', '#5aff9a'], ['#30343c', '#15171c', '#d0d8e8'], ['#3a1414', '#0e0404', '#ff5a3a'], ['#141a2c', '#04060e', '#9ac0ff'], ['#2c241c', '#0c0906', '#ffa04a'], ['#2c3038', '#101216', '#ffe0b0'], ['#434852', '#17191e', '#b03040']][L.bg] || ['#1a2638', '#070b14', '#4ad8ff'];
   const bg = ctx.createLinearGradient(0, 0, 0, 200); bg.addColorStop(0, BG[0]); bg.addColorStop(1, BG[1]); ctx.fillStyle = bg; ctx.fillRect(0, 0, 200, 200);
   const R = seeded('bg' + L.bg);
   if (L.bg === 0) { ctx.strokeStyle = 'rgba(74,216,255,0.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 40); ctx.lineTo(60, 20); ctx.lineTo(140, 20); ctx.lineTo(200, 40); ctx.stroke(); for (let i = 0; i < 6; i++) { ctx.fillStyle = ['#ff5a3a', '#5aff9a', '#ffd25a', '#4ad8ff'][i % 4]; ctx.globalAlpha = 0.5; ctx.fillRect(12 + i * 6, 150, 3, 3); ctx.fillRect(170 + (i % 3) * 6, 140 + Math.floor(i / 3) * 6, 3, 3); } ctx.globalAlpha = 1; }
@@ -4425,6 +4429,10 @@ function drawPortrait(ctx, p, x, y, s) {
     case 24: fillHair(() => { cap(7, 53, 2, 4, 90); }, 24); for (const sd of [-1, 1]) fillHair(() => { ctx.beginPath(); ctx.moveTo(100, 34); ctx.quadraticCurveTo(100 + sd * 26, 34, 100 + sd * (hw + 2), 86); ctx.quadraticCurveTo(100 + sd * (hw - 8), 64, 100 + sd * 2, 53); ctx.closePath(); }, 240 + sd, 30, 86, 14); break;
     case 25: stubbleCap(0.6); { ctx.save(); head(); ctx.clip(); for (let i = -4; i <= 4; i++) { for (let j = 0; j < 7; j++) { ctx.fillStyle = shade(hair, j % 2 ? 0.1 : -0.06); ctx.beginPath(); ctx.ellipse(100 + i * (8.4 - j * 0.3), 60 - j * 4.2 + Math.abs(i) * 1.1, 2.7, 3, 0, 0, TAU); ctx.fill(); } } ctx.restore(); if (female) for (const sd of [-1, 1]) for (let j = 0; j < 7; j++) { ctx.fillStyle = shade(hair, j % 2 ? 0.08 : -0.08); ctx.beginPath(); ctx.ellipse(100 + sd * (hw + 4), 98 + j * 9, 3.6, 5.2, 0, 0, TAU); ctx.fill(); } } break;
     case 27: fillHair(() => { cap(10, 60, 5, 8, 140); }, 27, 20, 150, 64); for (const sd of [-1, 1]) fillHair(() => { ctx.beginPath(); ctx.moveTo(100 + sd * 6, 40); ctx.bezierCurveTo(100 + sd * (hw + 14), 50, 100 + sd * (hw - 4), 92, 100 + sd * (hw + 13), 112); ctx.bezierCurveTo(100 + sd * (hw + 22), 134, 100 + sd * (hw + 2), 150, 100 + sd * (hw + 10), 176); ctx.bezierCurveTo(100 + sd * (hw - 14), 164, 100 + sd * (hw - 2), 134, 100 + sd * (hw - 7), 116); ctx.bezierCurveTo(100 + sd * (hw - 13), 96, 100 + sd * (hw + 2), 66, 100 + sd * 6, 40); ctx.closePath(); }, 270 + sd, 40, 176, 26); break;
+    case 28: fillHair(() => { cap(4, 57, 3, 1, 84); }, 28); fillHair(() => { ctx.beginPath(); ctx.moveTo(100 - hw + 3, 60); ctx.bezierCurveTo(100 - hw - 4, 34, 74, 12, 104, 11); ctx.bezierCurveTo(128, 9, 100 + hw + 6, 26, 100 + hw - 1, 58); ctx.bezierCurveTo(100 + hw - 10, 44, 112, 46, 104, 53); ctx.bezierCurveTo(92, 47, 76, 48, 100 - hw + 3, 60); ctx.closePath(); }, 281, 10, 60, 30); break;
+    case 29: fillHair(() => { cap(9, 58, 5, 5, 100); }, 29); for (const sd of [-1, 1]) fillHair(() => { ctx.beginPath(); ctx.moveTo(100 + sd * 3, 36); ctx.bezierCurveTo(100 + sd * (hw + 6), 38, 100 + sd * (hw + 14), 70, 100 + sd * (hw + 6), 88); ctx.bezierCurveTo(100 + sd * (hw + 13), 100, 100 + sd * (hw + 7), 116, 100 + sd * (hw - 3), 119); ctx.bezierCurveTo(100 + sd * (hw + 2), 104, 100 + sd * (hw - 6), 96, 100 + sd * (hw - 3), 82); ctx.bezierCurveTo(100 + sd * (hw - 6), 66, 100 + sd * 16, 62, 100 + sd * 3, 50); ctx.closePath(); }, 290 + sd, 34, 118, 18); break;
+    case 30: fillHair(() => { cap(7, 60, 6, 4, 92); }, 30); fillHair(() => { ctx.beginPath(); ctx.moveTo(116, 34); ctx.bezierCurveTo(80, 28, 100 - hw - 8, 50, 100 - hw - 9, 92); ctx.lineTo(100 - hw - 5, 146); ctx.quadraticCurveTo(100 - hw + 4, 142, 100 - hw + 7, 130); ctx.bezierCurveTo(100 - hw + 1, 104, 100 - hw + 4, 82, 116, 52); ctx.closePath(); }, 301, 30, 146, 30); fillHair(() => { ctx.beginPath(); ctx.moveTo(110, 38); ctx.quadraticCurveTo(100 + hw + 5, 44, 100 + hw + 6, 90); ctx.lineTo(100 + hw + 3, 112); ctx.quadraticCurveTo(100 + hw - 4, 104, 100 + hw - 4, 84); ctx.quadraticCurveTo(100 + hw - 8, 64, 110, 54); ctx.closePath(); }, 302, 36, 112, 14); break;
+    case 31: for (const sd of [-1, 1]) fillHair(() => { ctx.beginPath(); ctx.arc(100 + sd * (hw - 9), 27, 14, 0, TAU); }, 310 + sd, 12, 42, 16); fillHair(() => { cap(3, 58, 8, 2, 84); }, 31); ctx.strokeStyle = shade(hair, -0.3); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(100, 28); ctx.lineTo(100, 56); ctx.stroke(); for (const sd of [-1, 1]) { ctx.strokeStyle = shade(hair, 0.02); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(100 + sd * (hw - 4), 68); ctx.bezierCurveTo(100 + sd * (hw + 5), 84, 100 + sd * (hw - 4), 98, 100 + sd * (hw + 2), 118); ctx.stroke(); } break;
     case 15: fillHair(() => { cap(5, 62, 10, 2, 82); }, 15); fillHair(() => { ctx.beginPath(); ctx.moveTo(70, 50); ctx.quadraticCurveTo(100, 50, 112, 70); ctx.quadraticCurveTo(96, 62, 72, 66); ctx.closePath(); }, 151, 46, 72, 10); break;
   }
   // ---------- Narben ----------
@@ -4442,7 +4450,6 @@ function drawPortrait(ctx, p, x, y, s) {
   if (L.cyber === 5) { ctx.strokeStyle = '#4ad8ff'; ctx.shadowColor = '#4ad8ff'; ctx.shadowBlur = 5; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(100 + hw - 4, 100); ctx.lineTo(122, 106); ctx.lineTo(122, 118); ctx.lineTo(112, 124); ctx.moveTo(100 + hw - 6, 110); ctx.lineTo(128, 114); ctx.moveTo(122, 106); ctx.lineTo(130, 102); ctx.stroke(); ctx.fillStyle = '#bff4ff'; for (const [a, b] of [[112, 124], [130, 102], [128, 114]]) { ctx.beginPath(); ctx.arc(a, b, 1.6, 0, TAU); ctx.fill(); } ctx.shadowBlur = 0; }
   if (L.cyber === 6) { ctx.fillStyle = '#3a4048'; ctx.beginPath(); ctx.roundRect(92, 60, 16, 9, 2); ctx.fill(); ctx.fillStyle = '#ffb04a'; ctx.shadowColor = '#ffb04a'; ctx.shadowBlur = 6; ctx.fillRect(95, 63, 3, 3); ctx.fillRect(102, 63, 3, 3); ctx.shadowBlur = 0; ctx.strokeStyle = '#8a9099'; ctx.lineWidth = 1; ctx.strokeRect(92, 60, 16, 9); }
   if (L.cyber === 7) { ctx.shadowColor = '#ff3a3a'; ctx.shadowBlur = 10; ctx.fillStyle = 'rgba(255,70,60,0.9)'; for (const ex of [84, 116]) { ctx.beginPath(); ctx.arc(ex, 90, 3.6, 0, TAU); ctx.fill(); } ctx.shadowBlur = 0; }
-  if (L.cyber === 8) { ctx.save(); ctx.beginPath(); ctx.rect(100, 0, 100, 200); ctx.clip(); const mg = ctx.createLinearGradient(100, 0, 100 + hw, 0); mg.addColorStop(0, '#9aa4b0'); mg.addColorStop(1, '#5a636e'); ctx.fillStyle = mg; ctx.globalAlpha = 0.92; ctx.beginPath(); ctx.ellipse(100, 98, hw, 50, 0, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#3a4048'; ctx.lineWidth = 1; for (const yy of [76, 104, 124]) { ctx.beginPath(); ctx.moveTo(100, yy); ctx.lineTo(100 + hw - 4, yy + 2); ctx.stroke(); } ctx.fillStyle = '#4ad8ff'; ctx.shadowColor = '#4ad8ff'; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(116, 90, 4.5, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; ctx.restore(); }
   if (L.cyber === 9) { ctx.strokeStyle = '#5a636e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(100 - hw - 2, 92); ctx.lineTo(100 - hw - 14, 40); ctx.stroke(); ctx.fillStyle = '#3a4048'; ctx.beginPath(); ctx.arc(100 - hw - 1, 96, 6, 0, TAU); ctx.fill(); ctx.fillStyle = '#5aff9a'; ctx.shadowColor = '#5aff9a'; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(100 - hw - 14, 40, 3, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; }
   // ---------- Brillen ----------
   if (L.glasses === 1) { for (const ex of [84, 116]) { ctx.fillStyle = 'rgba(120,200,255,0.5)'; ctx.strokeStyle = '#5a4630'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(ex, 50, 11, 8, 0, 0, TAU); ctx.fill(); ctx.stroke(); } ctx.strokeStyle = '#3a2e20'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(100 - hw - 2, 54); ctx.lineTo(73, 50); ctx.moveTo(95, 50); ctx.lineTo(105, 50); ctx.moveTo(127, 50); ctx.lineTo(100 + hw + 2, 54); ctx.stroke(); }
@@ -4479,7 +4486,15 @@ function drawPortrait(ctx, p, x, y, s) {
   // ---------- Ohrschmuck / Headset ----------
   if (L.earring === 1) { ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(100 - hw - 1, 110, 4, 0, TAU); ctx.stroke(); }
   if (L.earring === 2) { ctx.fillStyle = '#e0f0ff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 5; ctx.beginPath(); ctx.arc(100 - hw - 1, 106, 2.2, 0, TAU); ctx.arc(100 + hw + 1, 106, 2.2, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; }
-  if (L.earring === 3) { ctx.fillStyle = '#2a2e34'; ctx.beginPath(); ctx.ellipse(100 + hw + 2, 96, 6, 10, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#4ad8ff'; ctx.fillRect(100 + hw + 1, 92, 2, 6); ctx.strokeStyle = '#2a2e34'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(100 + hw + 2, 104); ctx.quadraticCurveTo(100 + hw - 6, 128, 112, 128); ctx.stroke(); ctx.fillStyle = '#3a3e44'; ctx.beginPath(); ctx.arc(112, 128, 2.6, 0, TAU); ctx.fill(); }
+  // 0.77.1: Cyber-Headsets (über Haar und Hut gezeichnet)
+  if (L.cyber === 8 || L.cyber > 9) {
+    const [body, edge, led] = { 8: ['#262b34', '#5b6675', '#4ad8ff'], 10: ['#343a30', '#6d7560', '#ffa63a'], 11: ['#221c30', '#5a4a7a', '#ff5ad8'], 12: ['#d8dde4', '#8f98a4', '#5aff9a'] }[L.cyber] || ['#262b34', '#5b6675', '#4ad8ff'], one = L.cyber === 10, glow = b => { ctx.shadowColor = led; ctx.shadowBlur = b; };
+    if (!L.hat && !one) { ctx.lineCap = 'round'; for (const [c, w] of [[shade(body, -0.25), 7], [body, 5]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(100, 88, hw + 4, 69, 0, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke(); } if (L.cyber === 11) { ctx.strokeStyle = led; glow(7); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(100, 88, hw + 4, 69, 0, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); ctx.shadowBlur = 0; } ctx.lineCap = 'butt'; }
+    for (const sd of one ? [1] : [-1, 1]) { const ex = 100 + sd * (hw + 3), g = ctx.createLinearGradient(ex - 9, 78, ex + 9, 114); g.addColorStop(0, shade(body, 0.12)); g.addColorStop(1, shade(body, -0.12)); ctx.fillStyle = g; ctx.strokeStyle = edge; ctx.lineWidth = 1.5; ctx.beginPath(); if (one) ctx.roundRect(ex - 8, 78, 16, 34, 4); else ctx.ellipse(ex, 96, 9, 17, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.strokeStyle = led; ctx.fillStyle = led; glow(7); ctx.lineWidth = 1.8; ctx.beginPath(); if (one) { ctx.rect(ex - 3, 84, 6, 2); ctx.rect(ex - 3, 89, 6, 2); ctx.rect(ex - 3, 94, 6, 2); ctx.fill(); } else { ctx.ellipse(ex, 96, 4.5, 10, 0, 0, TAU); ctx.stroke(); } ctx.shadowBlur = 0; }
+    if (one || L.cyber === 12) { ctx.fillStyle = led; ctx.globalAlpha = 0.28; ctx.beginPath(); ctx.roundRect(104, 82, 25, 16, 4); ctx.fill(); ctx.globalAlpha = 0.9; ctx.strokeStyle = led; ctx.lineWidth = 1.2; ctx.stroke(); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(107, 86); ctx.lineTo(113, 86); ctx.moveTo(107, 94); ctx.lineTo(116, 94); ctx.stroke(); ctx.globalAlpha = 1; ctx.strokeStyle = shade(body, -0.1); ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(129, 88); ctx.lineTo(100 + hw + 1, 86); ctx.stroke(); }
+    ctx.strokeStyle = shade(body, one ? 0 : -0.1); ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(100 + hw + 2, 110); ctx.quadraticCurveTo(100 + hw - 4, 132, 116, 131); ctx.stroke(); ctx.fillStyle = shade(body, -0.15); ctx.beginPath(); ctx.ellipse(114, 131, 4.4, 3, 0, 0, TAU); ctx.fill(); ctx.fillStyle = led; glow(5); ctx.beginPath(); ctx.arc(113, 131, 1.3, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+  }
+  if (L.earring === 3 && L.cyber !== 8 && !(L.cyber > 9)) { ctx.fillStyle = '#2a2e34'; ctx.beginPath(); ctx.ellipse(100 + hw + 2, 96, 6, 10, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#4ad8ff'; ctx.fillRect(100 + hw + 1, 92, 2, 6); ctx.strokeStyle = '#2a2e34'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(100 + hw + 2, 104); ctx.quadraticCurveTo(100 + hw - 6, 128, 112, 128); ctx.stroke(); ctx.fillStyle = '#3a3e44'; ctx.beginPath(); ctx.arc(112, 128, 2.6, 0, TAU); ctx.fill(); }
   ctx.restore();
   if (!p.cut) { ctx.strokeStyle = '#4ad8ff'; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, 197, 197); }
   ctx.restore();
@@ -4489,7 +4504,15 @@ function drawPortrait(ctx, p, x, y, s) {
 function vielfalt(p) {
   const L = p.look, f = p.gender === 'w', r = seeded('vielfalt' + p.name + L.skin + '|' + L.hairStyle + '|' + L.eyes + '|' + L.outfit), pk = a => a[Math.floor(r() * a.length)]; L.v = 1 + Math.floor(r() * 99999);
   L.face = pk(f ? [0, 2, 3, 4, 5, 6, 8, 9, 9] : [0, 1, 2, 3, 5, 6, 7, 7, 8]); if (r() < 0.55) L.hairStyle = pk(f ? [27, 20, 19, 21, 23, 18, 17, 25, 26, 24] : [16, 16, 24, 26, 22, 25, 18, 17]); if (L.beard && r() < 0.35) L.beard = pk([8, 9, 10]);
-  if (L.hairColor > 3 && r() < 0.5) L.hairColor = Math.floor(r() * 4); if (r() < 0.4) L.outfitStyle = 8 + Math.floor(r() * 5); if (r() < 0.35) L.bg = 6 + Math.floor(r() * 3); return p;
+  if (L.hairColor > 3 && r() < 0.5) L.hairColor = Math.floor(r() * 4); if (r() < 0.4) L.outfitStyle = 8 + Math.floor(r() * 5); if (r() < 0.35) L.bg = 6 + Math.floor(r() * 3);
+  if (r() < 0.2) L.hairStyle = pk(f ? [30, 30, 31] : [28, 28, 29]); if (L.eyes > 3 && r() < 0.65) L.eyes %= 4; return cyberSet(p);
+}
+// 0.77.1: einige Personen tragen ein Cyber-Headset. Eigener Zufall, damit sonst alles gleich bleibt.
+const KEIN_HEADSET = ['tru', 'police', 'noble', 'lawyer', 'barkeep'];
+function cyberSet(p, role) {
+  const L = p.look, r = seeded('headset' + p.name + L.v), hatOk = !L.hat || [2, 3, 7, 8, 9].includes(L.hat); if (L.hat && L.hairStyle > 27) L.hairStyle = p.gender === 'w' ? 5 : 0;
+  if (!KEIN_HEADSET.includes(role) && !L.cyber && hatOk && r() < 0.24) L.cyber = [8, 10, 11, 12][Math.floor(r() * 4)]; if (L.cyber === 8 && !hatOk) L.cyber = 0;
+  if ((L.cyber === 10 || L.cyber === 12) && L.glasses !== 1) L.glasses = 0; return p;
 }
 function randomPerson(r) {
   const gender = r() < 0.5 ? 'm' : 'w'; const f = gender === 'w'; const ri = n => Math.floor(r() * n); const ch = p => r() < p;
@@ -4510,7 +4533,7 @@ function rolePerson(role, r, opt = {}) {
   const tame = () => { L.makeup = f && ch(0.5) ? pk([1, 2, 3]) : 0; L.tattoo = 0; L.cyber = ch(0.1) ? 2 : 0; L.scar = 0; if (L.glasses === 5) L.glasses = 0; };
   switch (role) {
     case 'police': tame(); Object.assign(L, { outfitStyle: 1, outfit: pk([0, 8]), accent: 1, badge: 1, bg: 3, patch: 'POLIZEI', hat: ch(0.65) ? 1 : 0, glasses: pk([0, 0, 0, 2, 4]), earring: ch(0.5) ? 3 : 0, expr: pk([0, 1, 1]) }); if (L.hat) { L.hairAcc = 0; if ([2, 3, 7, 13, 14, 17, 18, 20, 23, 26, 27].includes(L.hairStyle)) L.hairStyle = f ? 5 : 10; } if (f && L.makeup === 3) L.makeup = 0; break;
-    case 'tru': { tame(); const hat = pk([0, 0, 0, 10, 10, 12, 12, 11]); Object.assign(L, { outfitStyle: 13, slim: 1, outfit: 6, accent: 1, badge: 0, bg: 9, hat, cyber: 0, glasses: ch(0.15) ? pk([6, 7]) : 0, earring: ch(0.6) ? 3 : 0, expr: pk([0, 0, 1, 1, 2]), makeup: f && ch(0.4) ? 2 : 0, freckles: ch(0.2) ? 1 : 0, scar: ch(0.12) ? pk([1, 2]) : 0, face: pk(f ? [0, 2, 5, 6, 8, 9] : [0, 2, 5, 5, 7, 8]) });
+    case 'tru': { tame(); L.eyes %= 4; /* natürliche Augenfarben */ const hat = pk([0, 0, 0, 10, 10, 12, 12, 11]); Object.assign(L, { outfitStyle: 13, slim: 1, outfit: 6, accent: 1, badge: 0, bg: 9, hat, cyber: 0, glasses: ch(0.15) ? pk([6, 7]) : 0, earring: ch(0.6) ? 3 : 0, expr: pk([0, 0, 1, 1, 2]), makeup: f && ch(0.4) ? 2 : 0, freckles: ch(0.2) ? 1 : 0, scar: ch(0.12) ? pk([1, 2]) : 0, face: pk(f ? [0, 2, 5, 6, 8, 9] : [0, 2, 5, 5, 7, 8]) });
       if (L.hairColor > 3 && L.hairColor < 10) L.hairColor = ri(4); if (!hat) L.hairStyle = pk(f ? [5, 7, 15, 23, 21, 4, 19, 26] : [0, 10, 16, 16, 9, 11, 24, 26, 1]); else L.hairStyle = hat === 11 ? 10 : pk(f ? [5, 5, 21, 25] : [10, 10, 16]); if (!f) L.beard = ch(0.4) ? pk([1, 1, 7, 9]) : 0; break; }
     case 'patrol': tame(); Object.assign(L, { outfitStyle: pk([1, 3]), accent: pk([0, 1]), badge: 2, bg: 3, hat: ch(0.5) ? 2 : 0, earring: ch(0.4) ? 3 : 0, expr: 1 }); if (opt.color) L.outfitHex = shade(opt.color, -0.35); break;
     case 'pirate': case 'smuggler': case 'bounty': case 'boss': {
@@ -4532,7 +4555,7 @@ function rolePerson(role, r, opt = {}) {
     default: tame(); L.outfitStyle = pk([0, 2, 5, 6, 4, 8, 9, 10, 11, 12]);
   }
   if (f) L.beard = 0;
-  return p;
+  return cyberSet(p, role);
 }
 function npcPerson(n) {
   if (n.person) return commShip(n);
@@ -17137,15 +17160,9 @@ const UI = (() => {
   }
   // ---------- Funkfenster: animiertes Portrait ----------
   const COMM_TINT = { client: '#5ad8ff', vps: '#ffae1a', tower: '#5aff9a', police: '#3a7aff', tru: '#9a1426', pirate: '#ff3a3a', trader: '#ffb030', bounty: '#ff40ff', boss: '#ff2020' };
-  // T.R.U.-Porträt (0.77.0): Bild in Schwarz-Weiß, nur das Dunkelrot der Uniform bleibt. Uniform und Kopfbedeckung zeichnet 2a_portrait.js (Rolle 'tru').
-  function truPortrait(c) {
-    const x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data;
-    const wd = c.width; for (let i = 0; i < d.length; i += 4) { const yy = Math.floor(i / 4 / wd) / wd; if ((yy < 0.39 || yy > 0.75) && d[i] > 60 && d[i] > d[i + 1] * 2.6 && d[i] > d[i + 2] * 2.2) continue; const v = Math.min(255, (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 - 128) * 0.98 + 116); d[i] = d[i + 1] = d[i + 2] = v; } x.putImageData(im, 0, 0);
-  }
   // 0.57.33: VPS – Graphit-Einsatzjacke mit Bernstein-Paspel, Barett mit Abzeichen, Headset mit Mikrofon
   function vpsPortrait(c) {
-    const x = c.getContext('2d'); const im = x.getImageData(0, 0, 200, 200), d = im.data;
-    for (let i = 0; i < d.length; i += 4) { const g = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; d[i] = Math.min(255, g * 0.45 + d[i] * 0.55 + 8); d[i + 1] = Math.min(255, g * 0.45 + d[i + 1] * 0.55 + 2); d[i + 2] = Math.max(0, g * 0.45 + d[i + 2] * 0.55 - 10); } x.putImageData(im, 0, 0);
+    const x = c.getContext('2d');
     x.save();
     // Barett
     x.fillStyle = '#23272e'; x.strokeStyle = '#11141a'; x.lineWidth = 2; x.beginPath(); x.moveTo(42, 62); x.bezierCurveTo(36, 26, 92, 10, 150, 26); x.bezierCurveTo(176, 34, 172, 52, 158, 58); x.quadraticCurveTo(100, 46, 42, 62); x.closePath(); x.fill(); x.stroke();
@@ -17161,14 +17178,13 @@ const UI = (() => {
     x.fillStyle = '#14171c'; x.fillRect(124, 176, 40, 16); x.strokeStyle = '#c9ced6'; x.lineWidth = 1; x.strokeRect(124, 176, 40, 16); x.fillStyle = '#ffae1a'; x.font = '900 11px sans-serif'; x.fillText('VPS', 144, 188);
     x.restore();
   }
-  function commPortraitURL(person, size, kind) { if (kind !== 'vps' && kind !== 'tru') return portraitURL(person, size); const c = document.createElement('canvas'); c.width = c.height = 200; drawPortrait(c.getContext('2d'), person, 0, 0, 200); (kind === 'tru' ? truPortrait : vpsPortrait)(c); const o = document.createElement('canvas'); o.width = o.height = size; o.getContext('2d').drawImage(c, 0, 0, size, size); return o.toDataURL(); }
+  function commPortraitURL(person, size, kind) { if (kind !== 'vps') return portraitURL(person, size); const c = document.createElement('canvas'); c.width = c.height = 200; drawPortrait(c.getContext('2d'), person, 0, 0, 200); vpsPortrait(c); const o = document.createElement('canvas'); o.width = o.height = size; o.getContext('2d').drawImage(c, 0, 0, size, size); return o.toDataURL(); }
   function commWho(comm) { const B = commBadge(comm), d = el('div', 'comm-who', `<div class="comm-fac" style="--c:${B.c}"><i>${B.ic}</i> ${esc(B.n)}</div>`); d.firstChild.title = 'Fraktion: ' + B.n; return d; }
   function commAnimate(cv2, comm, textLen) {
     const base = document.createElement('canvas'); const Q = cv2.width / 160; base.width = base.height = 200 * Q; { const bx = base.getContext('2d'); bx.scale(Q, Q); drawPortrait(bx, comm.person, 0, 0, 200); }
     if (comm.kind === 'vps') vpsPortrait(base);
-    if (comm.kind === 'tru') truPortrait(base); // 0.57.19: T.R.U. in Schwarz/Weiß/Dunkelrot mit Einsatzhelm
     const x = cv2.getContext('2d'); const t0 = performance.now(); const talkUntil = 0.5 + textLen * 0.035; const tint = COMM_TINT[comm.kind] || '#4ad8ff';
-    let skin = LOOK.skin[comm.person.look.skin]; if (comm.kind === 'tru') { const n = parseInt(skin.slice(1), 16), v = Math.round((n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11); skin = `rgb(${v},${v},${v})`; } let nextBlink = 1.5 + Math.random() * 2;
+    let skin = LOOK.skin[comm.person.look.skin]; let nextBlink = 1.5 + Math.random() * 2;
     (function loop() {
       const t = (performance.now() - t0) / 1000; if (!cv2.isConnected) { if (t < 2) requestAnimationFrame(loop); return; }
       x.setTransform(Q, 0, 0, Q, 0, 0); x.save(); x.clearRect(0, 0, 160, 160); x.scale(0.8, 0.8);
@@ -17180,7 +17196,7 @@ const UI = (() => {
       if (talking) { const o = Math.abs(Math.sin(t * 17)) * 0.7 + Math.abs(Math.sin(t * 7)) * 0.3; x.fillStyle = '#3a1414'; x.beginPath(); x.ellipse(100, 124, 10 + o * 2, 1 + o * 6, 0, 0, TAU); x.fill(); if (o > 0.4) { x.fillStyle = '#eee'; x.fillRect(93, 121, 14, 2); } }
       x.restore();
       // Funk-Effekte: Tönung, Scanlines, Rauschen
-      x.globalCompositeOperation = 'overlay'; x.globalAlpha = 0.12; x.fillStyle = comm.kind === 'tru' ? tint : '#ffd9b8'; /* neutral: die Hautfarbe bleibt natürlich */ x.fillRect(0, 0, 160, 160); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+      x.globalCompositeOperation = 'overlay'; x.globalAlpha = 0.12; x.fillStyle = '#ffd9b8'; /* neutral: die Hautfarbe bleibt natürlich */ x.fillRect(0, 0, 160, 160); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
       x.fillStyle = 'rgba(0,0,0,0.18)'; for (let y = (t * 30) % 3; y < 160; y += 3) x.fillRect(0, y, 160, 1);
       const bar = (t * 60) % 200 - 20; x.fillStyle = 'rgba(255,255,255,0.06)'; x.fillRect(0, bar, 160, 14);
       const noise = t < 0.5 ? 1 - t / 0.5 : (Math.random() < 0.02 ? 0.4 : 0);
@@ -20083,7 +20099,7 @@ const GUIDE = [
         <ul><li><b>🪪 Identität:</b> Name (mit Namensvorschlag), Geschlecht, Alter, Hautton (22 natürliche Töne von sehr hell bis sehr dunkel), Gesichtsausdruck.</li>
         <li><b>🙂 Gesicht:</b> Gesichtsform, Augenform und -farbe, Augenbrauen, Nase, Lippen, Sommersprossen.</li>
         <li><b>💇 Haare & Bart:</b> 16 Frisuren, 14 Haarfarben, 8 Bartstile (mit Vorschaubildern).</li>
-        <li><b>✨ Details:</b> Make-up, Narben, Tattoos, Cyber-Implantate (z. B. Cyber-Auge, Leuchtende Leiterbahnen, Stirn-Chip, Leuchtaugen, Chrom-Halbmaske, Ohr-Antenne), Brillen und Visiere (z. B. Nickelbrille, Hornbrille, Kampfvisier, Spiegelbrille, Zielokular), Ohrschmuck oder Funk-Headset. Mit „Keine“ entfernst du ein Teil wieder.</li>
+        <li><b>✨ Details:</b> Make-up, Narben, Tattoos, Cyber-Implantate (z. B. Cyber-Auge, Leuchtende Leiterbahnen, Stirn-Chip, Leuchtaugen, Ohr-Antenne und vier Cyber-Headsets), Brillen und Visiere (z. B. Nickelbrille, Hornbrille, Kampfvisier, Spiegelbrille, Zielokular), Ohrschmuck oder Funk-Headset. Mit „Keine“ entfernst du ein Teil wieder.</li>
         <li><b>🧥 Kleidung & Uniform:</b> 8 Kleidungsstile (z. B. Pilotenoverall, Uniform, Lederjacke, Laborkittel), Kopfbedeckung, Haupt- und Akzentfarbe, Abzeichen, Porträt-Hintergrund und Schiffsfarbe.</li>
         <li><b>📊 Fähigkeiten</b> und <b>🧭 Herkunft</b> wie gewohnt.</li></ul></li>
       <li><b>🎲 Zufall:</b> alles, nur das Gesicht oder nur das Outfit neu würfeln.</li>
@@ -20796,7 +20812,7 @@ ${einGuide()}
       <li><b>3D-Einsprung:</b> Bei jeder neuen Jagd zeigen zwei 3D-Sequenzen, wie die T.R.U. ins System springt. Das Spiel pausiert dabei. Überspringen: Klick, Esc oder Leertaste.
         <ul><li><b>Sequenz 1 (★★★★★):</b> Die ersten Verbände springen mit Lichtblitz ein. Groß erscheint „T.R.U. – TACTICAL RESPONSE UNIT – INCOMING“.</li>
         <li><b>Sequenz 2 (☠):</b> Ein rotes Sprungfenster reißt auf und ein Großkampfschiff schiebt sich heraus, danach folgen die Begleiter.</li></ul></li>
-      <li><b>Vorwarnung:</b> Jede Verstärkung wird angekündigt. Am Ankunftsort blinkt eine rote Markierung mit Countdown (auch auf der Minimap). Bei einer höheren Stufe meldet sich die Leitstelle per Funk – die T.R.U. erkennst du am schwarzen Einsatzhelm und am dunkelroten Rahmen.</li>
+      <li><b>Vorwarnung:</b> Jede Verstärkung wird angekündigt. Am Ankunftsort blinkt eine rote Markierung mit Countdown (auch auf der Minimap). Bei einer höheren Stufe meldet sich die Leitstelle per Funk – die T.R.U. erkennst du an der schwarzen Uniform und am dunkelroten Rahmen.</li>
       <li><b>Die T.R.U.-Klassen</b> (eigene Schiffe in Schwarz, Weiß und Dunkelrot):
         <ul><li><b>Interceptor:</b> schneller Abfangjäger, greift von der Seite und von hinten an.</li>
         <li><b>Enforcer:</b> schwerer Jäger mit Bordkanone und Laserstrahl.</li>
@@ -21225,7 +21241,7 @@ ${bossGuide()}
         <ul><li><b>Leitstelle</b> in jedem System mit Gesetz: plant die Wellen und meldet sich per Funk.</li>
         <li><b>Hauptquartier „BLACK CITADEL“</b> im äußeren Sonnensystem (Sol), zwischen Uranus und Neptun. Besucher ohne Fahndung dürfen landen (siehe „🛡 BLACK CITADEL“). Heutige Kommandeurin: <b>Generalinspekteurin Marit Holloway</b> – die Gründerin führt die Einheit noch immer.</li>
         <li><b>Staffeln</b> mit Funkrufnamen: Alpha, Bravo, Delta, Echo, Kilo, Lima, Sierra, Tango, Viktor und Zulu.</li>
-        <li><b>Erkennungszeichen:</b> schwarzer Einsatzhelm mit rotem Visier, Funk „T.R.U.-EINSATZFUNK“, Schiffe in Schwarz, Weiß und Dunkelrot.</li></ul></li>
+        <li><b>Erkennungszeichen:</b> schwarze Uniform mit Dunkelrot, dazu Barett, Kappe, leichter Helm oder Headset, Funk „T.R.U.-EINSATZFUNK“, Schiffe in Schwarz, Weiß und Dunkelrot.</li></ul></li>
       <li><b>Schiffe und Ausrüstung</b>
         <ul><li><b>Einsatzschiffe:</b> Interceptor, Enforcer, Sentinel, Dominator und Vindicator.</li>
         <li><b>Großkampfschiffe:</b> Leviathan, Titan Carrier, Executor, Bastion, Hydra und Warden.</li>
