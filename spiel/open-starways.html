@@ -951,7 +951,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.73.0';
+const GAME_VERSION = '0.75.0';
 // Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
 const GAME_CHANNEL = 'L';
 // Speicher: Live nutzt die Schlüssel „ksa_…“. Die Beta speichert getrennt unter „ksab_…“
@@ -2802,6 +2802,12 @@ function logoWithSub(w = 760) {
 // Beta-/Testmodus-Hinweise nur zwischen „// <BETA>“ und „// </BETA>“ – der Live-Build entfernt sie (build.js).
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.75.0', t: 'Sicher durchs Asteroidenfeld', g: [
+    ['Routen-Pilot', ['Der Routen-Pilot umfliegt mittlere und große Asteroiden jetzt vorausschauend. Er sucht sich einen freien Weg durch das Feld und bremst nur, wenn es eng wird.', 'Er rechnet mit Tempo und Wendigkeit deines Schiffs. Auch dichte Felder durchquert er deutlich schneller als bisher.']],
+  ] },
+  { v: '0.74.0', t: 'Vorsicht, Asteroiden', g: [
+    ['Asteroiden', ['An mittleren und großen Asteroiden musst du wieder selbst vorbeifliegen. Streifst du sie schräg, schrammst du daran entlang, frontal bleibst du stehen.', 'Kleine Asteroiden halten dich nicht auf, stoßen aber leicht an deinem Schild an und fliegen zur Seite. Ohne Schild schrammen sie leicht an der Hülle.', 'Das gilt auch für die vielen kleinen Brocken im Rostgürtel und in den Gürteln von Sol.']],
+  ] },
   { v: '0.73.0', t: 'Freie Fahrt auf dem Sternenweg', g: [
     ['Sternenwege', ['Die Sternenströme heißen jetzt Sternenwege.', 'Ein Sternenweg erfasst dich von selbst, sobald dein Schiff in eine seiner beiden Richtungen zeigt. Anhalten ist nicht mehr nötig.', 'Danach trägt er dich und lenkt für dich, bis du selbst wieder lenkst oder bremst. Das gilt mit und ohne Routen-Pilot.', 'Fliegst du nur quer hindurch, lässt er dich in Ruhe.']],
     ['Flüssiger Flug', ['Asteroidenfelder bremsen dich nicht mehr aus: Kleine Brocken zerschellen am Schild oder werden beiseitegeschoben, an großen gleitest du seitlich vorbei, statt abzuprallen.', 'Der Bildschirm wackelt nur noch bei starken Treffern, und dann weich. In den Gürteln von Sol bleibt das Bild ruhig.', 'Planeten und ihre Wolken werden vorab vorbereitet. Dadurch stockt das Bild nicht mehr, wenn sie auftauchen.', 'Asteroidenfelder, Randnebel und volle Systeme wie Sol brauchen deutlich weniger Rechenzeit.']],
@@ -9698,8 +9704,8 @@ function chipOff(a, hx, hy, qty, burst) {
   const n = 5 + Math.floor(Math.random() * 3); const r = good === 'kristall' ? 6 : 5 + Math.random() * 3;
   W.drops.push({ x: a.x + Math.cos(ang) * a.r * 0.9, y: a.y + Math.sin(ang) * a.r * 0.9, vx: Math.cos(ang) * sp + a.vx, vy: Math.sin(ang) * sp + a.vy, good, qty, life: MINE.life, mined: true, sys: G.sys, rot: Math.random() * TAU, vr: rand(-3, 3), pts: Array.from({ length: n }, (_, k) => { const q = k / n * TAU; const rr = r * (0.6 + Math.random() * 0.5); return [Math.cos(q) * rr, Math.sin(q) * rr]; }) });
 }
-const AST_COLL = { tiny: 14, small: 30, cost: 0.5 }; // Radius-Grenzen: < tiny keine Kollision, < small zerschellt am Schild
-function breakRock(a, quiet, ram) { // ram: am Schild zerschellt
+const AST_COLL = { min: 5, tiny: 14, small: 30, cost: 0.12 }; // Radius-Grenzen: < min keine Berührung, < small streift nur (kleine Brocken), ab small ein festes Hindernis
+function breakRock(a, quiet) {
   a.dead = true; if (a.bg && W.bgState) W.bgState[a.bg] = 'dead'; if (!quiet) { sfx('boom'); W.shake = Math.max(W.shake || 0, 0.25); }
   const n = 2 + Math.round(a.r / 15) + (a.rich ? 1 : 0); for (let i = 0; i < n; i++) chipOff(a, a.x + rand(-1, 1), a.y + rand(-1, 1), 1, true);
   if (a.rich) { for (let i = 0; i < 2; i++) { const d = W.drops[W.drops.length - 1 - i]; if (d) d.good = 'kristall'; } }
@@ -9709,7 +9715,7 @@ function breakRock(a, quiet, ram) { // ram: am Schild zerschellt
   if (a.sz === 2) { const F = fieldOf(G.sys) || { x: a.x, y: a.y, r: 1, rich: a.rich ? 1 : 0 }; for (let i = 0; i < 3; i++) { const b = makeRock(F, Math.random, i === 0 ? 1 : 0); const ang = i / 3 * TAU + Math.random(); b.x = a.x + Math.cos(ang) * a.r * 0.5; b.y = a.y + Math.sin(ang) * a.r * 0.5; b.vx = Math.cos(ang) * 25; b.vy = Math.sin(ang) * 25; b.rich = b.rich || a.rich; W.asts.push(b); } msg('🪨 Der Riesenasteroid zerfällt in kleinere Brocken!', '#ffcf8a'); }
   if (W.target === a) W.target = null;
   addXP(a.sz === 2 ? 8 : a.sz === 1 ? 4 : 2); G.stats.rocks = (G.stats.rocks || 0) + 1;
-  if (ram) sfx('hit'); else if (!W.mineTipT || W.t - W.mineTipT > 20) { W.mineTipT = W.t; if (getTractorSkip()._rock) msg(`💥 Asteroid zerbrochen! Dein Traktorstrahl sammelt kein Gestein – im Traktor-Menü [${kn1('tractor')}] bei „⛏ Asteroiden-Gestein“ einschalten.`, '#ffcf8a'); else msg('💥 Asteroid zerbrochen! Der Traktorstrahl sammelt die Brocken ein.', '#ffcf8a'); }
+  if (!W.mineTipT || W.t - W.mineTipT > 20) { W.mineTipT = W.t; if (getTractorSkip()._rock) msg(`💥 Asteroid zerbrochen! Dein Traktorstrahl sammelt kein Gestein – im Traktor-Menü [${kn1('tractor')}] bei „⛏ Asteroiden-Gestein“ einschalten.`, '#ffcf8a'); else msg('💥 Asteroid zerbrochen! Der Traktorstrahl sammelt die Brocken ein.', '#ffcf8a'); }
 }
 // Treffer durch Projektile (gibt true zurück, wenn ein Asteroid getroffen wurde)
 function mineShotHit(s) {
@@ -9743,18 +9749,16 @@ function updateMining(dt) {
     if (a.dead) continue; a.x += a.vx * dt; a.y += a.vy * dt; a.a += a.va * dt; a.hitT = Math.max(0, (a.hitT || 0) - dt);
     if (F && !a.bg) { const dx = a.x - F.x, dy = a.y - F.y, d = Math.hypot(dx, dy); if (d > F.r) { a.vx -= dx / d * 6 * dt; a.vy -= dy / d * 6 * dt; } }
     // Kollisionen: winzig = keine, klein = zerschellt am Schild, ab mittelgroß = Abprall (gilt für dich und alle Schiffe)
-    if (a.r < AST_COLL.tiny) continue;
+    { const v = Math.hypot(a.vx, a.vy); if (v > 12) { const k = Math.exp(-1.3 * dt); a.vx *= k; a.vy *= k; } } // angestoßene Brocken beruhigen sich wieder
+    if (a.r < AST_COLL.min) continue;
     const pd = Math.hypot(G.pos.x - a.x, G.pos.y - a.y), mind = a.r * 0.85 + 14;
-    if (pd < mind + 6 && mode === 'space' && hqGrind(a, dt)) continue; // 0.66.0: Erdbrecher
+    if (a.r >= AST_COLL.tiny && pd < mind + 6 && mode === 'space' && hqGrind(a, dt)) continue; // 0.66.0: Erdbrecher
     if (pd < mind && mode === 'space') { const nx = (G.pos.x - a.x) / (pd || 1), ny = (G.pos.y - a.y) / (pd || 1);
-      if (a.r < AST_COLL.small) { // 0.73.0: Kleine Brocken bremsen nie. Sie zerschellen am Schild, ohne Schild schiebt das Schiff sie beiseite.
-        if (G.ship.shield >= a.r * AST_COLL.cost) { damagePlayer(Math.round(a.r * AST_COLL.cost), null, true, Math.atan2(-ny, -nx)); breakRock(a, true, true); if (!W.astShT || W.t - W.astShT > 12) { W.astShT = W.t; msg('🛡 Ein Asteroid ist an deinem Schild zerschellt!', '#7ad8ff'); } continue; }
-        a.x = G.pos.x - nx * mind; a.y = G.pos.y - ny * mind; const vn = (G.vel.x - a.vx) * -nx + (G.vel.y - a.vy) * -ny; if (vn > 0) { a.vx -= nx * vn * 1.1; a.vy -= ny * vn * 1.1; } }
-      else { const hit = gleitKontakt(a.x, a.y, mind, dt); if (hit > 220 && (!W.astHitT || W.t - W.astHitT > 0.8)) { W.astHitT = W.t; damagePlayer(Math.round(hit / 40), null); msg('💥 Gegen einen Asteroiden geprallt!', '#ffb04a'); } } }
-    else if (a.r >= AST_COLL.small && pd < 700 && mode === 'space' && !W.ap && !(W.stream && W.stream.ride)) gleitAst(a, dt);
+      if (a.r < AST_COLL.small) streifAst(a, nx, ny, mind); // Kris, 0.74.0: kleine Brocken stoßen leicht an, bremsen aber nicht
+      else { const hit = gleitKontakt(a.x, a.y, mind, dt); if (hit > 180 && (!W.astHitT || W.t - W.astHitT > 0.8)) { W.astHitT = W.t; damagePlayer(Math.round(hit / 40), null, false, Math.atan2(-ny, -nx)); msg('💥 Gegen einen Asteroiden geprallt!', '#ffb04a'); } } }
     for (const n of W.npcs) { if (n.dead || n.ast || a.dead) continue; const dx = n.x - a.x, dy = n.y - a.y; if (dx > 260 || dx < -260 || dy > 260 || dy < -260) continue; const nr = npcRadius(n), d = Math.hypot(dx, dy), md = a.r * 0.85 + nr; if (d >= md) continue;
       const nx = dx / (d || 1), ny = dy / (d || 1);
-      if (a.r < AST_COLL.small && n.shield >= a.r * AST_COLL.cost) { n.shield -= a.r * AST_COLL.cost; shieldFlash(n.x, n.y, nr + 8, true); breakRock(a, Math.hypot(n.x - G.pos.x, n.y - G.pos.y) > 900); break; }
+      if (a.r < AST_COLL.small) { stossAst(a, nx, ny, n.vx || 0, n.vy || 0, n.x, n.y, md); if (!(W.t - a.tT < 0.6)) { a.tT = W.t; shieldFlash(n.x, n.y, nr + 8, n.shield > 0); } continue; }
       n.x = a.x + nx * md; n.y = a.y + ny * md; const vn = (n.vx || 0) * nx + (n.vy || 0) * ny;
       if (vn < 0) { n.vx -= vn * nx * 1.6; n.vy -= vn * ny * 1.6; if (vn < -110 && (!n.bumpT || W.t - n.bumpT > 0.7)) { n.bumpT = W.t; const dmg = Math.max(1, Math.round((-vn - 80) / 45)); const sd = Math.min(n.shield, dmg); n.shield -= sd; n.hull = Math.max(1, n.hull - (dmg - sd)); shieldFlash(n.x, n.y, nr + 8, sd > 0); } } }
   }
@@ -10152,7 +10156,7 @@ function drawBody(ctx, d, p, z) {
 }
 // ---------- Gefahren: Sonnenhitze und Gürtel-Treffer ----------
 function updateSol(dt) {
-  if (G.sys !== 'sol' || mode !== 'space') { W.heat = 0; return; }
+  if (G.sys !== 'sol' || mode !== 'space') { W.heat = 0; W.inBelt = null; return; }
   const d = Math.hypot(G.pos.x, G.pos.y);
   if (d < SOL_HEAT.r1) { const k = clamp((SOL_HEAT.r1 - d) / (SOL_HEAT.r1 - SOL_HEAT.r0), 0, 1.6); W.heat = k; const dmg = (3 + 40 * k * k) * dt; damagePlayer(dmg, null, true);
     if (!W.heatMsgT || W.t - W.heatMsgT > 6) { W.heatMsgT = W.t; msg(k > 1 ? '🔥 TÖDLICHE HITZE! Sofort von der Sonne weg!' : '☀ Hitzezone der Sonne – Schilde und Hülle nehmen Schaden!', '#ff8a3a'); sfx('alarm'); }
@@ -10973,10 +10977,11 @@ function apControl(dt, st) {
   }
   // Hindernisse: Planeten/Stationen, Asteroiden und Schiffe vor dem Schiff umfliegen
   let ax = dx / d, ay = dy / d; const look = 260 + v * 1.2; const sa = streamPilot(A, g, d, st, dt, foe); if (sa && sa.ang != null) return sa; let td = d, tx = dx, ty = dy; if (sa) { tx = sa.x - G.pos.x; ty = sa.y - G.pos.y; td = Math.hypot(tx, ty) || 1; ax = tx / td; ay = ty / td; }
+  { const f = feldPilot(A, g, G.pos.x + tx, G.pos.y + ty, st, dt, !!W.inBelt); if (f) return f; } // 0.75.0: Asteroiden im Weg
   const avoid = (ox, oy, r) => { const rx = ox - G.pos.x, ry = oy - G.pos.y, t = rx * ax + ry * ay; if (t < 0 || t > look + r) return; const px = rx - ax * t, py = ry - ay * t, pd = Math.hypot(px, py); if (pd > r + 60) return; const s = (r + 60 - pd) / (r + 60); const side = pd < 1 ? 1 : -1 / pd; ax += px * side * s * 1.6; ay += py * side * s * 1.6; const m = Math.hypot(ax, ay) || 1; ax /= m; ay /= m; };
   for (const id of locsIn(G.sys)) if (id !== g.loc) { const p = locPos(id); avoid(p.x, p.y, LOCS[id].r + 40); }
   if (G.sys === 'sol' && typeof SOL_HEAT !== 'undefined') avoid(0, 0, SOL_HEAT.r1 + 120); // nicht durch die Sonnenhitze
-  for (const a of W.asts || []) if (!a.dead && Math.abs(a.x - G.pos.x) < 900 && Math.abs(a.y - G.pos.y) < 900) avoid(a.x, a.y, a.r + 20);
+  for (const a of W.asts || []) if (!a.dead && Math.abs(a.x - G.pos.x) < 900 && Math.abs(a.y - G.pos.y) < 900 && a.r >= AST_COLL.tiny) avoid(a.x, a.y, a.r + 20);
   for (const n of W.npcs) if (!n.dead && Math.abs(n.x - G.pos.x) < 700 && Math.abs(n.y - G.pos.y) < 700) avoid(n.x, n.y, npcRadius(n) + 30);
   // seitliche Drift ausgleichen, damit das Schiff nicht um das Ziel kreist
   const lt = G.vel.y * ax - G.vel.x * ay, vb = Math.max(140, v), cx = ax * vb + ay * lt * 1.3, cy = ay * vb - ax * lt * 1.3;
@@ -15904,18 +15909,24 @@ function shakeOff(dt) {
   W.shake = Math.max(0, (W.shake || 0) - (dt || 0.016)); const a = 5 * Math.min(1, Math.max(W.shake * 3, (W.hit || 0) * 4 * (W.jolt || 0))); if (a < 0.05) return [0, 0];
   const t = W.t; return [a * (Math.sin(t * 67) * 0.7 + Math.sin(t * 41 + 1) * 0.3), a * (Math.sin(t * 59 + 2) * 0.7 + Math.sin(t * 37) * 0.3)];
 }
-// Asteroiden: Das Schiff gleitet daran entlang. Schon kurz davor schieben die Seitendüsen den Kurs sanft vorbei, das Tempo bleibt.
-const GLEIT = { t: 0.4, v: 120, turn: 5 };
-function gleitAst(a, dt) {
-  if (hqFlies('erdbrecher') || W.target === a) return false; const v = Math.hypot(G.vel.x, G.vel.y), dx = a.x - G.pos.x, dy = a.y - G.pos.y, m = a.r * 0.85 + 14; if (v < GLEIT.v) return false;
-  const ux = G.vel.x / v, uy = G.vel.y / v, al = dx * ux + dy * uy; if (al <= 0 || al > v * GLEIT.t + m) return false; const o = dx * -uy + dy * ux, need = m + 8 - Math.abs(o); if (need <= 0) return false; // al: Strecke bis neben den Brocken, o: seitlicher Abstand
-  const w = (o > 0 ? -1 : 1) * Math.min(GLEIT.turn * dt, Math.atan2(need, Math.max(al - m * 0.6, 12)) * (1 - Math.exp(-14 * dt))), c = Math.cos(w), s = Math.sin(w), x = G.vel.x; G.vel.x = x * c - G.vel.y * s; G.vel.y = x * s + G.vel.y * c; return true;
-}
-// Berührung: seitlich weitergleiten, nicht abprallen. Rückgabe: Aufpralltempo
+// Asteroiden (Kris, 0.74.0): An mittleren und großen muss man selbst vorbeifliegen. Wer schräg dagegen kommt, schrammt entlang und behält sein seitliches Tempo, wer frontal kommt, bleibt weich stehen. Kein Zurückprallen.
+// Rückgabe: Aufpralltempo. Nur Sternenweg und Routen-Pilot rutschen von selbst um das Hindernis herum, damit sie nie hängen bleiben.
 function gleitKontakt(cx, cy, m, dt) {
-  const dx = G.pos.x - cx, dy = G.pos.y - cy, d = Math.hypot(dx, dy) || 0.01, nx = dx / d, ny = dy / d, vn = G.vel.x * nx + G.vel.y * ny; let k = (m - d) * (1 - Math.exp(-18 * dt)); G.pos.x += nx * k; G.pos.y += ny * k; if (vn >= 0) return 0;
-  const tx = -ny, ty = nx, vt = G.vel.x * tx + G.vel.y * ty, sd = vt < 0 ? -1 : 1, v = Math.hypot(vn, vt), keep = Math.min(v, Math.max(Math.abs(vt), v * 0.82)), nt = lerp(Math.abs(vt), keep, 1 - Math.exp(-12 * dt)) * sd; // der größte Teil des Tempos bleibt erhalten
-  const out = Math.min(0, vn) * Math.exp(-30 * dt); G.vel.x = nx * out + tx * nt; G.vel.y = ny * out + ty * nt; return -vn;
+  const dx = G.pos.x - cx, dy = G.pos.y - cy, d = Math.hypot(dx, dy) || 0.01, nx = dx / d, ny = dy / d, vn = G.vel.x * nx + G.vel.y * ny, k = (m - d) * (1 - Math.exp(-18 * dt)); G.pos.x += nx * k; G.pos.y += ny * k; if (vn >= 0) return 0;
+  const tx = -ny, ty = nx, vt = G.vel.x * tx + G.vel.y * ty, auto = W.ap || W.stream && W.stream.ride, nt = auto ? lerp(Math.abs(vt), Math.max(Math.abs(vt), Math.hypot(vn, vt) * 0.82), 1 - Math.exp(-12 * dt)) * (vt < 0 ? -1 : 1) : vt * Math.exp(-0.8 * dt);
+  const out = vn * Math.exp(-30 * dt); G.vel.x = nx * out + tx * nt; G.vel.y = ny * out + ty * nt; return -vn;
+}
+// Ein kleiner Brocken wird weggestoßen, auch ein Stück zur Seite, damit er nicht vor dem Bug kleben bleibt
+function stossAst(a, nx, ny, vx, vy, px, py, m) {
+  const vn = -((vx - a.vx) * nx + (vy - a.vy) * ny); a.x = px - nx * m; a.y = py - ny * m; if (vn <= 0) return 0;
+  const side = vx * ny - vy * nx < 0 ? -1 : 1; a.vx += -nx * vn * 1.05 + ny * -side * vn * 0.5; a.vy += -ny * vn * 1.05 + nx * side * vn * 0.5; a.va = clamp(a.va + side * vn * 0.01, -5, 5); return vn;
+}
+// Leichtes Anstoßen: Funke und Aufleuchten an der Berührungsstelle, etwas Schild oder ohne Schild etwas Hülle. Das Schiff behält seinen Kurs und wird davon nie zerstört.
+function streifAst(a, nx, ny, m) {
+  const vn = stossAst(a, nx, ny, G.vel.x, G.vel.y, G.pos.x, G.pos.y, m); if (vn < 40 || W.t - a.tT < 0.6) return; a.tT = W.t; const S = G.ship, sh = S.shield > 1, dmg = Math.max(1, Math.round(a.r * AST_COLL.cost)), ang = Math.atan2(-ny, -nx);
+  G.vel.x += nx * vn * 0.02; G.vel.y += ny * vn * 0.02; if (sh) { S.shield = Math.max(0, S.shield - dmg); shieldArc(ang); } else S.hull = Math.max(Math.min(S.hull, 1), S.hull - dmg); // ein leichter Ruck, mehr nicht
+  for (let i = 0; i < 4; i++) W.parts.push({ x: G.pos.x - nx * 16, y: G.pos.y - ny * 16, vx: G.vel.x * 0.6 + rand(-70, 70), vy: G.vel.y * 0.6 + rand(-70, 70), life: 0.3, max: 0.3, color: sh ? '#8ad8ff' : '#ffb04a', size: 2 });
+  if (!(W.t - W.astSnd < 0.12)) { W.astSnd = W.t; sfx(sh ? 'shieldhit' : 'hit'); } if (!sh && !(W.t - W.astShT < 12)) { W.astShT = W.t; msg('🪨 Ein kleiner Asteroid schrammt an deiner Hülle entlang.', '#ffb04a'); }
 }
 // Randnebel und Nebelwolken: weich, darum in Viertelgröße gezeichnet und vergrößert
 const _fogC = [];
@@ -15928,6 +15939,42 @@ function fogLow(ctx, z, draw, k = 0) {
 const _rockB = new Map();
 function rockAdd(c, x, y, a, pts) { let B = _rockB.get(c); if (!B) _rockB.set(c, B = []); B.push(x, y, Math.cos(a), Math.sin(a), pts); }
 function rockFlush(ctx) { for (const [c, B] of _rockB) { if (!B.length) continue; ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < B.length; i += 5) { const x = B[i], y = B[i + 1], co = B[i + 2], si = B[i + 3], P = B[i + 4]; for (let j = 0; j < P.length; j++) { const p = P[j], X = x + p[0] * co - p[1] * si, Y = y + p[0] * si + p[1] * co; if (j) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); } ctx.closePath(); } ctx.fill(); B.length = 0; } }
+
+// ===================== ROUTEN-PILOT IM ASTEROIDENFELD (0.75.0) =====================
+// Kris: Der Routen-Pilot muss mittlere und große Asteroiden umfliegen. Zwei Schritte:
+// 1. Wegkarte: von jedem Punkt der Umgebung der kürzeste freie Weg zum Ziel (Raster um das Schiff, alle 0,4 s neu).
+// 2. Vorausflug: Er rechnet viele Kurse knapp zwei Sekunden voraus, mit Trägheit und Drehtempo des eigenen Schiffs, und nimmt den besten ohne Berührung.
+const FELD = { n: 53, c: 54, rand: 20, T: 24, dt: 0.085, tief: 1150 };
+const feldR = a => a.r * 0.85 + 14;
+function feldKarte(K, tx, ty, hind) {
+  const n = FELD.n, c = FELD.c, N = n * n, M = K.map && K.map.d.length === N ? K.map : (K.map = { d: new Float64Array(N), w: new Float64Array(N) }), x0 = M.x0 = G.pos.x - n * c / 2, y0 = M.y0 = G.pos.y - n * c / 2, d = M.d, w = M.w, H = []; d.fill(1e9); w.fill(1); M.gx = tx; M.gy = ty;
+  for (const o of hind) { const R = o.R + FELD.rand, S = R + 46, i0 = Math.max(0, Math.floor((o.x - S - x0) / c)), i1 = Math.min(n - 1, Math.ceil((o.x + S - x0) / c)), j0 = Math.max(0, Math.floor((o.y - S - y0) / c)), j1 = Math.min(n - 1, Math.ceil((o.y + S - y0) / c)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const q = Math.hypot(x0 + (i + 0.5) * c - o.x, y0 + (j + 0.5) * c - o.y), k = j * n + i; if (q < R) w[k] = 40; else if (q < S && w[k] < 40) w[k] += 1.2 * (1 - (q - R) / 46); } }
+  const push = (k, v) => { let i = H.length; H.push([v, k]); while (i) { const p = (i - 1) >> 1; if (H[p][0] <= v) break; const t = H[p]; H[p] = H[i]; H[i] = t; i = p; } };
+  const pop = () => { const r = H[0], l = H.pop(); if (H.length) { H[0] = l; let i = 0; for (;;) { let a = 2 * i + 1; if (a >= H.length) break; if (a + 1 < H.length && H[a + 1][0] < H[a][0]) a++; if (H[a][0] >= H[i][0]) break; const t = H[a]; H[a] = H[i]; H[i] = t; i = a; } } return r; };
+  const gi = Math.floor((tx - x0) / c), gj = Math.floor((ty - y0) / c); if (gi >= 0 && gj >= 0 && gi < n && gj < n) { d[gj * n + gi] = 0; push(gj * n + gi, 0); } else for (let i = 0; i < n; i++) for (const k of [i, (n - 1) * n + i, i * n, i * n + n - 1]) { const v = Math.hypot(x0 + (k % n + 0.5) * c - tx, y0 + (Math.floor(k / n) + 0.5) * c - ty); if (v < d[k]) { d[k] = v; push(k, v); } }
+  while (H.length) { const [v, k] = pop(); if (v > d[k]) continue; const i = k % n, j = (k - i) / n; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { if (!a && !b) continue; const I = i + a, J = j + b; if (I < 0 || J < 0 || I >= n || J >= n) continue; const q = J * n + I, e = v + c * (a && b ? 1.4142 : 1) * (w[q] + w[k]) / 2; if (e < d[q]) { d[q] = e; push(q, e); } } }
+}
+function feldRest(M, x, y) { // Reststrecke, weich zwischen den Rasterpunkten
+  const n = FELD.n, u = (x - M.x0) / FELD.c - 0.5, v = (y - M.y0) / FELD.c - 0.5, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= n - 1 || j >= n - 1) return Math.hypot(x - M.gx, y - M.gy); const a = u - i, b = v - j, k = j * n + i, d = M.d; return (d[k] * (1 - a) + d[k + 1] * a) * (1 - b) + (d[k + n] * (1 - a) + d[k + n + 1] * a) * b;
+}
+// Rückgabe: Steuerung oder null, wenn der Weg frei ist
+function feldPilot(A, g, tx, ty, st, dt, belt) {
+  const X = G.pos.x, Y = G.pos.y, v = Math.hypot(G.vel.x, G.vel.y), td = Math.hypot(tx - X, ty - Y) || 1, ux = (tx - X) / td, uy = (ty - Y) / td, K = A.feld || (A.feld = { t: 0, k: 0, on: 0 }); let need = false; const hind = [], klein = [];
+  for (const a of W.asts || []) { if (a.dead || a.r < AST_COLL.min) continue; const dx = a.x - X, dy = a.y - Y, q = Math.hypot(dx, dy); if (q > 1500 + a.r) continue; if (a.r < AST_COLL.small) { if (q < 700) klein.push({ x: a.x, y: a.y, R: a.r + 16 }); continue; }
+    hind.push({ x: a.x, y: a.y, vx: a.vx, vy: a.vy, R: feldR(a) }); if (q - a.r > 700 + v) continue; const near = (x, y, L) => { const t = dx * x + dy * y; return t > -a.r && t < L + a.r && Math.abs(dx * y - dy * x) < a.r + 110; }; if (q < a.r + 90 || near(ux, uy, Math.min(td, 700 + v)) || v > 40 && near(G.vel.x / v, G.vel.y / v, v * 1.6)) need = true; }
+  K.on = need ? 1 : K.on - dt; if (K.on <= 0) { K.t = 0; K.cmd = null; return null; } if (!hind.length) return null;
+  for (const id of locsIn(G.sys)) { if (g && id === g.loc) continue; const L = LOCS[id]; if (L.type === 'planet') continue; const p = locPos(id); if (Math.hypot(p.x - X, p.y - Y) < 1500 + L.r) hind.push({ x: p.x, y: p.y, vx: 0, vy: 0, R: stationHitR(L) + playerHitR() + 20 }); } if (G.sys === 'sol') hind.push({ x: 0, y: 0, vx: 0, vy: 0, R: SOL_HEAT.r1 + 40 });
+  K.t -= dt; if (K.t <= 0 || !K.map || Math.hypot(K.map.gx - tx, K.map.gy - ty) > 200) { K.t = 0.4; feldKarte(K, tx, ty, hind); }
+  K.k -= dt; if (!K.cmd || K.k <= 0) { K.k = 0.08; const H = hind.filter(o => Math.hypot(o.x - X, o.y - Y) < v * 2.5 + st.accel * 2.6 + o.R + 60), vmax = st.speed, tr = st.turn * 1.15, soon = td < v * v / (3.2 * st.accel) + 130; let best = 1e18, B = null;
+    const fly = (h, m) => { let x = X, y = Y, vx = G.vel.x, vy = G.vel.y, an = G.ang, cost = 0; const s = FELD.dt; for (let i = 0; i < FELD.T; i++) { if (h != null) an += clamp(angDiff(an, h), -tr * s, tr * s); const gas = m === 1 && Math.abs(angDiff(an, h)) < 0.5 && !(belt && vx * vx + vy * vy > 67600 && vx * Math.cos(an) + vy * Math.sin(an) > 0.8 * Math.hypot(vx, vy)); if (gas) { vx += Math.cos(an) * st.accel * s; vy += Math.sin(an) * st.accel * s; } else if (m === 2 && vx * vx + vy * vy > 2000) { const f = Math.exp(-2.2 * s); vx *= f; vy *= f; } const w = Math.hypot(vx, vy); if (w > vmax) { const f = 1 - (1 - vmax / w) * 0.5; vx *= f; vy *= f; } x += vx * s; y += vy * s;
+        for (const o of H) { const ex = x - o.x - o.vx * i * s, ey = y - o.y - o.vy * i * s, W2 = o.R + 40; if (ex > W2 || ex < -W2 || ey > W2 || ey < -W2) continue; const q = Math.sqrt(ex * ex + ey * ey) - o.R; if (q < 40) { if (q < 3 && q < Math.hypot(X - o.x, Y - o.y) - o.R + 1) { cost += 4000 * (1 + (FELD.T - i) / FELD.T) + w * 6; return cost; } cost += (40 - q) * 0.6 + (q < 14 ? (14 - q) * 20 : 0); } }
+        if (i < 14) for (const o of klein) if (Math.abs(x - o.x) < o.R && Math.abs(y - o.y) < o.R) cost += 6; if (cost > best) return cost; if (Math.hypot(x - tx, y - ty) < 60) return cost - (FELD.T - i) * 20; }
+      { const w = Math.hypot(vx, vy); if (w > 45) { const L = w / 2.2 + 10, a = vx / w, b = vy / w; for (const o of H) { const ex = o.x - x, ey = o.y - y, t = clamp(ex * a + ey * b, 0, L); if (Math.hypot(ex - a * t, ey - b * t) < o.R + 12) { cost += 900 + (L - t) * 3; break; } } } } // danach muss er noch anhalten können
+      return cost + feldRest(K.map, x, y) + (m === 2 ? 25 : 0) + (h != null ? Math.abs(angDiff(G.ang, h)) * 12 : 0) + (K.cmd && h != null ? Math.abs(angDiff(K.cmd.ang, h)) * 10 : 0); };
+    const test = (h, m) => { const q = fly(h, m); if (q < best) { best = q; B = { ang: h == null ? G.ang : h, thrust: m === 1, brake: m === 2, boost: false }; } };
+    const h0 = Math.atan2(ty - Y, tx - X); if (K.cmd) test(K.cmd.ang, K.cmd.thrust ? 1 : K.cmd.brake ? 2 : 0); for (let i = 0; i < 28; i++) { const h = h0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * TAU / 28; if (!soon) test(h, 1); if (i % 2 === 0) { test(h, 2); test(h, 0); } } K.cmd = B; K.best = Math.round(best); }
+  const C = K.cmd; return { ang: C.ang, boost: false, brake: C.brake && v > 45 || belt && v > 320, thrust: C.thrust && Math.abs(angDiff(G.ang, C.ang)) < 0.5 && !(belt && v > 260 && G.vel.x * Math.cos(G.ang) + G.vel.y * Math.sin(G.ang) > 0.8 * v) };
+}
 
 // ===================== HANDEL =====================
 const _hopC = {}; function hopsC(a, b) { const k = a + '>' + b; if (_hopC[k] == null) _hopC[k] = hops(a, b); return _hopC[k]; }
@@ -19928,7 +19975,7 @@ const GUIDE = [
       <li><b>🎯 Wen treffen deine Waffen?</b> Nur <b>Feinde</b> und das Schiff, das du <b>anvisiert</b> hast. Durch neutrale und verbündete Schiffe und die Polizei fliegen deine Schüsse, Strahlen und Raketen einfach hindurch, auch Explosionen verschonen sie. Willst du ein neutrales Schiff angreifen (zum Beispiel für einen Überfall), musst du es zuerst anvisieren. Beim Klick ins Getümmel haben Feinde Vorrang.</li>
       <li>Dein Schiff dreht sich automatisch zum Ziel und zielt vor (Fadenkreuz vor dem Gegner).</li>
       <li>Mit <b>A/D</b> übernimmst du jederzeit selbst die Richtung.</li>
-      <li><b>💥 Kollisionen:</b> Raumschiffe, Raumstationen und Asteroiden sind fest – das gilt auch für alle anderen Schiffe (Polizei, Händler, Piraten prallen genauso ab). <b>Asteroiden nach Größe:</b> ganz kleine Brocken durchfliegst du einfach · kleine Brocken zerschellen an deinem Schild (kostet etwas Schild; ohne genug Schild schiebt dein Schiff sie beiseite) · an <b>großen Brocken</b> gleitest du seitlich entlang und behältst den größten Teil deines Tempos. Bei schnellem Flug drücken dich die Seitendüsen schon kurz vorher sanft vorbei. Fliegst du mit hohem Tempo genau dagegen, kostet das etwas Schild oder Hülle. Ein Rempler mit Schiffen und Stationen macht leichten Schaden (je schneller, desto mehr). Planeten, Sprungtore und Galaxie-Portale kannst du ohne Kollision durchfliegen. Ein Rempler gegen Polizei oder Händler zählt nicht als Angriff. Alle Schiffe schauen ein Stück voraus und <b>weichen einander, dir und Stationen aus</b>.</li><li>Erst wird der <b>Schild</b> (blau) abgebaut, dann die <b>Hülle</b> (rot). Schilde laden sich von selbst wieder auf. Solange dein Schild hält, blinkt er bei jedem Treffer genau dort auf, wo du getroffen wurdest – so siehst du, woher geschossen wird.</li>
+      <li><b>💥 Kollisionen:</b> Raumschiffe, Raumstationen und Asteroiden sind fest – das gilt auch für alle anderen Schiffe (Polizei, Händler, Piraten prallen genauso ab). <b>Asteroiden nach Größe:</b> <b>kleine Brocken</b> halten dich nicht auf. Sie stoßen leicht an deinem Schild an und fliegen zur Seite. Das kostet nur wenige Punkte Schild, ohne Schild schrammen sie leicht an der Hülle · <b>mittlere und große Asteroiden</b> sind feste Hindernisse, an denen du <b>vorbeifliegen</b> musst. Streifst du sie schräg, schrammst du daran entlang. Fliegst du frontal dagegen, bleibst du stehen, und bei Tempo kostet es Schild oder Hülle. Ein Rempler mit Schiffen und Stationen macht leichten Schaden (je schneller, desto mehr). Planeten, Sprungtore und Galaxie-Portale kannst du ohne Kollision durchfliegen. Ein Rempler gegen Polizei oder Händler zählt nicht als Angriff. Alle Schiffe schauen ein Stück voraus und <b>weichen einander, dir und Stationen aus</b>.</li><li>Erst wird der <b>Schild</b> (blau) abgebaut, dann die <b>Hülle</b> (rot). Schilde laden sich von selbst wieder auf. Solange dein Schild hält, blinkt er bei jedem Treffer genau dort auf, wo du getroffen wurdest – so siehst du, woher geschossen wird.</li>
       <li>Zerstörte Schiffe verlieren oft Fracht – der <b>Traktorstrahl</b> holt sie an Bord.</li>
       <li><b>☠ Frachter zum Abwerfen zwingen:</b> Funke einen Frachter an (V) und wähle „Fracht abwerfen lassen“. Die Erfolgschance steht im Knopf. Sie steigt mit Charisma, Kampf und Waffen – vor allem aber, wenn der Frachter <b>beschädigt</b> ist (Schild + Hülle). Fast zerstört = fast sicher. Polizei in der Nähe senkt die Chance. Klappt es nicht, flieht er und ruft die Polizei – dann beschießen und erneut anfunken. Achtung: Das ist Erpressung (Fahndung und Ruf bei der Händlergilde sinken).</li>
       <li><b>🚓 Polizei um Hilfe rufen (H):</b> Wirst du angegriffen und ist eine Streife in der Nähe (bis ca. 4,5 km), erscheint unten der Hinweis „[H] Polizei um Hilfe rufen“. Dann kommen bis zu 3 Streifen mit erhöhtem Tempo und greifen die Angreifer an. Geht nicht in Anarchie-Systemen und nicht, wenn du selbst gesucht wirst. Danach 20 Sekunden Pause.</li>
@@ -20328,7 +20375,7 @@ ${NEW_GALS()}
       <li><b>Immer dabei:</b> Der <b>Routen-Pilot</b> ist in jedem Schiff fest eingebaut. Er kostet nichts und belegt keinen Modulplatz.</li>
       <li><b>So geht's:</b> Route auf der Karte (M) setzen, dann <b>P</b> drücken (in den Einstellungen änderbar). Der Pilot fliegt zum Ziel, springt durch Sprungtore und <b>landet automatisch</b>.</li>
       <li><b>🌠 Sternenwege:</b> Spart ein Sternenweg Zeit, fliegt er zum Einstieg, richtet das Schiff aus und lässt sich tragen. Er steigt aus, sobald der direkte Weg günstiger ist. Dabei verbrauchst du keinen Treibstoff.</li>
-      <li><b>Klug unterwegs:</b> Er nutzt auf langen Strecken den <b>Boost</b> (nur bei genug Treibstoff), bremst rechtzeitig, umfliegt Planeten, Asteroiden und Schiffe, fliegt in Asteroidengürteln langsam und hält bei Polizeikontrollen an.</li>
+      <li><b>Klug unterwegs:</b> Er nutzt auf langen Strecken den <b>Boost</b> (nur bei genug Treibstoff), bremst rechtzeitig, umfliegt Planeten, Schiffe sowie <b>mittlere und große Asteroiden</b> (er sucht sich vorausschauend einen freien Weg durch das Feld, kleine Brocken können dich leicht streifen), fliegt in Asteroidengürteln langsam und hält bei Polizeikontrollen an.</li>
       <li><b>Treibstoff:</b> Reicht der Tank nicht für die ganze Route, kommt eine Warnung. Du kannst einen <b>Tankstopp</b> auf einer Station oder einem Planeten unterwegs einplanen – dort wird kostenlos getankt, beim nächsten Start fliegt der Pilot weiter.</li>
       <li><b>⚔ Bei einem Angriff:</b> Er warnt dich und fliegt weiter. Deine <b>Türme</b> schießen dabei selbst auf die Angreifer, und er nutzt den Boost früher. Willst du kämpfen, drück W, A, S oder D, dann übernimmst du sofort.</li>
       <li><b>🏃 Angriff am Sprungtor:</b> Sind Feinde zu nah für einen normalen Sprung, startet er von selbst den <b>Notsprung</b>, bleibt am Tor, bis der Antrieb geladen ist, und fliegt im nächsten System weiter. Mit J brichst du den Notsprung und den Routen-Piloten ab.</li>
@@ -20789,7 +20836,7 @@ ${bossGuide()}
         <li><b>Erzmutter</b> (Mutterschiff): <b>3 Sammeldrohnen</b> fliegen selbst zu den Brocken (bis 1,1 km) und bringen sie zurück. Dazu Erz-Scanner, 3 Traktorstrahlen und riesiger Laderaum. Bei Feinden in der Nähe bleiben die Drohnen am Schiff.</li></ul>
         Alle Bergbauschiffe haben mehr Laderaum, eine höhere Abbauleistung und 2 Traktorstrahlen ab Werk. Zu kaufen u. a. auf Minenstation Schlacke, Felsenhort Tiefgrube und Trockendock Kepler.</li>
       <li><b>Verkaufen:</b> Erz ist in Bergbau-Systemen billig – teurer verkaufen in Industrie-, Agrar- und Hauptstadt-Systemen. Edelkristalle bringen auf Luxus- und Forschungswelten am meisten.</li>
-      <li>Durch ein Feld fliegst du flüssig hindurch: Dein Schiff gleitet an großen Brocken vorbei. Nur ein schneller Frontalaufprall kostet Schild oder Hülle. Hast du einen Asteroiden erfasst, weicht das Schiff ihm nicht aus. Zerstörte Asteroiden treiben nach und nach wieder ins Feld.</li>
+      <li>Vorsicht: An mittleren und großen Asteroiden musst du selbst vorbeifliegen, ein schneller Aufprall kostet Schild oder Hülle. Kleine Brocken stoßen nur leicht an und werden weggeschoben. Zerstörte Asteroiden treiben nach und nach wieder ins Feld.</li>
       <li>Auf dem Missionsboard gibt es <b>⛏ Bergbau-Aufträge</b> (siehe Missionsarten).</li>
     </ul>` },
   { t: '🎨 Design-Studio (Lackiererei)', k: 'design lackieren farbe muster streifen flammen tarn triebwerk akzent werft aussehen', h: `
