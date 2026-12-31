@@ -951,7 +951,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.75.0';
+const GAME_VERSION = '0.77.0';
 // Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
 const GAME_CHANNEL = 'L';
 // Speicher: Live nutzt die Schlüssel „ksa_…“. Die Beta speichert getrennt unter „ksab_…“
@@ -1055,8 +1055,8 @@ const SYSTEMS = {
 };
 for (const k in SYSTEMS) SYSTEMS[k].gal = SYSTEMS[k].gal || 'kern';
 // Systemgröße: klein / mittel / sehr groß (skaliert Umlaufbahnen, Tore und Grenze)
-const SYS_SIZES = { klein: { f: 0.6, name: 'Klein', icon: '🔹' }, mittel: { f: 1, name: 'Mittel', icon: '🔷' }, gross: { f: 2.0, name: 'Sehr groß', icon: '💠' }, sonne: { f: 3.8, name: 'Riesig (Sonnensystem)', icon: '☀' } };
-const SYS_SIZE_OF = { sol: 'sonne', kepler: 'gross', helion: 'mittel', rost: 'gross', tortuga: 'klein', aurum: 'mittel', glacis: 'klein', grenz: 'gross', vela: 'mittel', draco: 'klein', schleier: 'gross', basar: 'mittel', sporen: 'mittel', waechter: 'mittel', wyrm: 'gross', hydra: 'klein' };
+const SYS_SIZES = { klein: { f: 0.6, name: 'Klein', icon: '🔹' }, mittel: { f: 1, name: 'Mittel', icon: '🔷' }, gross: { f: 2.0, name: 'Sehr groß', icon: '💠' }, weit: { f: 2.8, name: 'Weitläufig', icon: '🌌' }, sonne: { f: 3.8, name: 'Riesig (Sonnensystem)', icon: '☀' } };
+const SYS_SIZE_OF = { sol: 'sonne', kepler: 'gross', helion: 'mittel', rost: 'gross', tortuga: 'klein', aurum: 'mittel', glacis: 'klein', grenz: 'gross', vela: 'gross', draco: 'gross', schleier: 'weit', basar: 'mittel', sporen: 'mittel', waechter: 'mittel', wyrm: 'weit', hydra: 'klein' };
 for (const k in SYSTEMS) SYSTEMS[k].size = SYSTEMS[k].size || SYS_SIZE_OF[k] || 'mittel';
 function sysF(sys) { return SYS_SIZES[(SYSTEMS[sys] || {}).size || 'mittel'].f; }
 const LINKS = [
@@ -1289,7 +1289,7 @@ for (const [k, name, econ, sec, star, gx, gy, size, desc] of [
   ['rubinfall', 'Rubinfall', 'bergbau', 1, '#ff6a4a', 180, 505, 'klein', 'Im roten Dämmerlicht eines kleinen Sterns schürfen die Bohrschiffe des Konzerns.'],
   ['thalassa', 'Thalassa', 'agrar', 2, '#ffb46a', 338, 606, 'gross', 'Wasserwelten, Algenfarmen und Schwärme leuchtender Raumquallen.'],
   ['duenenmeer', 'Dünenmeer', 'grenze', 1, '#fff0c0', 489, 579, 'mittel', 'Zwei Wüstenwelten und endlose Karawanen. Gesetze gelten hier wenig.'],
-  ['frostkrone', 'Frostkrone', 'forschung', 2, '#e4f2ff', 564, 531, 'mittel', 'Der Rest eines ausgebrannten Sterns, umringt von Welten aus Eis.'],
+  ['frostkrone', 'Frostkrone', 'forschung', 2, '#e4f2ff', 564, 531, 'gross', 'Der Rest eines ausgebrannten Sterns, umringt von Welten aus Eis.'],
   ['zwillingsfeuer', 'Zwillingsfeuer', 'industrie', 2, '#ffb05a', 590, 432, 'gross', 'Zwei Sterne umkreisen einander. Ihre Hitze treibt die größten Werften Nytheras an.'],
   ['nyherz', 'Nytheras Herz', 'forschung', 2, '#c8b4ff', 460, 420, 'gross', 'Im Zentrum der Galaxie schlägt ein Pulsar. Von hier läuft seine Lichtwelle durch ganz Nythera.'],
   ['smaragd', 'Smaragdgrund', 'agrar', 2, '#e8ffa0', 330, 397, 'gross', 'Sieben Planeten, vier davon grün. Der Garten der Galaxie.'],
@@ -1297,9 +1297,9 @@ for (const [k, name, econ, sec, star, gx, gy, size, desc] of [
   ['eisenpass', 'Eisenpass', 'industrie', 3, '#ffa04e', 448, 236, 'mittel', 'Die Föderation bewacht hier den Weg ins Innere der Galaxie.'],
   ['perlenbogen', 'Perlenbogen', 'hauptstadt', 3, '#fdf6e4', 582, 224, 'gross', 'Acht Planeten wie an einer Schnur. Hier leben die meisten Menschen Nytheras.'],
   ['aschewind', 'Aschewind', 'piraten', 0, '#ff5838', 740, 325, 'gross', 'Ein sterbender Roter Riese bläst Asche durchs System. Die Rote Klinge fühlt sich wohl.'],
-  ['nebelmoor', 'Nebelmoor', 'agrar', 1, '#ff8a78', 822, 442, 'mittel', 'Feuchte Welten im Dunst. Freie Siedler züchten hier leuchtende Pilze.'],
+  ['nebelmoor', 'Nebelmoor', 'agrar', 1, '#ff8a78', 822, 442, 'gross', 'Feuchte Welten im Dunst. Freie Siedler züchten hier leuchtende Pilze.'],
   ['sturmauge', 'Sturmauge', 'bergbau', 1, '#5c8cff', 763, 595, 'gross', 'Acht Planeten, sechs davon Gasriesen mit gewaltigen Stürmen.'],
-  ['ultima', 'Ultima Thul', 'grenze', 0, '#b8643e', 872, 690, 'klein', 'Ein schwach glimmender Stern mit einem einzigen Planeten. Dahinter kommt lange nichts.'],
+  ['ultima', 'Ultima Thul', 'grenze', 0, '#b8643e', 872, 690, 'gross', 'Ein schwach glimmender Stern mit einem einzigen Planeten. Dahinter kommt lange nichts.'],
 ]) { const [cls, sr, kind, temp] = NY_STARS[k]; SYSTEMS[k] = { gal: 'nythera', name, econ, sec, star, gx, gy, size, desc, cls, sr, kind, temp }; }
 LINKS.push(['nyportal', 'saphira'], ['saphira', 'rubinfall'], ['rubinfall', 'thalassa'], ['thalassa', 'duenenmeer'], ['duenenmeer', 'frostkrone'], ['frostkrone', 'zwillingsfeuer'], ['zwillingsfeuer', 'nyherz'],
   ['nyherz', 'smaragd'], ['smaragd', 'violetta'], ['violetta', 'eisenpass'], ['eisenpass', 'perlenbogen'], ['perlenbogen', 'aschewind'], ['aschewind', 'nebelmoor'], ['nebelmoor', 'sturmauge'], ['sturmauge', 'ultima'],
@@ -1452,37 +1452,37 @@ Object.assign(GALAXIES, {
 const GAL5_SYS = {
   umbra: [
     ['daemmerpforte', 'Dämmerpforte', 'grenze', 1, '#b0603c', 190, 250, 'mittel', 'Ein Brauner Zwerg glimmt wie eine erlöschende Kohle. Von hier führt der Weg in die Dunkelheit.', 'Brauner Zwerg', 150, 'braun', '1.300 °C', { dim: 0.34 }],
-    ['schlund', 'Stiller Schlund', 'forschung', 2, '#ffb46a', 440, 360, 'gross', 'Ein Schwarzes Loch mit leuchtender Scheibe aus Gas. Licht biegt sich hier um das Dunkel herum.', 'Schwarzes Loch', 190, 'loch', 'über 1.000.000 °C', { dim: 0.26, inner: 1050 }],
+    ['schlund', 'Stiller Schlund', 'forschung', 2, '#ffb46a', 440, 360, 'weit', 'Ein Schwarzes Loch mit leuchtender Scheibe aus Gas. Licht biegt sich hier um das Dunkel herum.', 'Schwarzes Loch', 190, 'loch', 'über 1.000.000 °C', { dim: 0.26, inner: 1050 }],
     ['oktant', 'Oktant', 'forschung', 1, '#a8c8ff', 690, 220, 'mittel', 'Ein Neutronenstern, kaum größer als eine Stadt. Sein Magnetfeld reißt Funksprüche in Stücke.', 'Neutronenstern', 46, 'neutron', '900.000 °C', { dim: 0.2, region: 'leer' }],
-    ['kalteglut', 'Kalte Glut', 'bergbau', 1, '#dce8ff', 260, 590, 'mittel', 'Ein Weißer Zwerg, der langsam auskühlt. In den Trümmern seiner alten Planeten liegt viel Metall.', 'Weißer Zwerg', 80, 'weiss', '7.200 °C', { dim: 0.24 }],
-    ['nirgendwo', 'Nirgendwo', 'grenze', 0, '#5a6a90', 720, 600, 'mittel', 'Kein Stern, nur ein einzelner Planet, der allein durch das All zieht. Es ist sehr dunkel hier.', 'Kein Stern', 300, 'leer', '−230 °C', { dim: 0.5, region: 'dunkel', inner: 700 }]],
+    ['kalteglut', 'Kalte Glut', 'bergbau', 1, '#dce8ff', 260, 590, 'gross', 'Ein Weißer Zwerg, der langsam auskühlt. In den Trümmern seiner alten Planeten liegt viel Metall.', 'Weißer Zwerg', 80, 'weiss', '7.200 °C', { dim: 0.24 }],
+    ['nirgendwo', 'Nirgendwo', 'grenze', 0, '#5a6a90', 720, 600, 'gross', 'Kein Stern, nur ein einzelner Planet, der allein durch das All zieht. Es ist sehr dunkel hier.', 'Kein Stern', 300, 'leer', '−230 °C', { dim: 0.5, region: 'dunkel', inner: 700 }]],
   veyra: [
     ['morgentau', 'Morgentau', 'agrar', 2, '#fff0b8', 170, 520, 'mittel', 'Ein junger gelber Stern, noch umgeben vom Staub seiner Geburt. Das Tor zur Veyra-Wolke.', 'Junger gelber Stern', 300, 'normal', '5.900 °C'],
     ['blauschleier', 'Blauschleier', 'luxus', 3, '#8ac8ff', 330, 360, 'gross', 'Ein ruhiger Nebel streut das Licht des Sterns. Der ganze Himmel schimmert blau.', 'Blauweißer Stern', 360, 'normal', '10.200 °C', { region: 'blau' }],
     ['sternwiege', 'Sternenwiege', 'forschung', 2, '#ff9a8a', 520, 500, 'gross', 'Warmes Gas, so weit man sieht. In den dichtesten Wolken zünden gerade neue Sterne.', 'Protostern', 420, 'riese', '3.800 °C', { region: 'rot' }],
     ['plejara', 'Plejara', 'hauptstadt', 3, '#c8dcff', 620, 270, 'gross', 'Das Herz eines jungen Sternhaufens. Nachts wird es auf den Planeten hier nie ganz dunkel.', 'Blauer Stern', 390, 'normal', '14.000 °C', { region: 'haufen' }],
     ['gischt', 'Gischt', 'industrie', 2, '#ffe0a0', 790, 420, 'mittel', 'Zwei junge Sterne umkreisen einander dicht an dicht. Ihr Wind treibt das Gas vor sich her.', 'Doppelstern', 190, 'doppel', '6.400 °C und 12.500 °C'],
-    ['funkenmeer', 'Funkenmeer', 'grenze', 1, '#b8a0ff', 740, 640, 'gross', 'Am Rand der Wolke reißt das Gas auf. Kometen fallen von allen Seiten herein.', 'Violettweißer Stern', 330, 'normal', '11.000 °C']],
+    ['funkenmeer', 'Funkenmeer', 'grenze', 1, '#b8a0ff', 740, 640, 'weit', 'Am Rand der Wolke reißt das Gas auf. Kometen fallen von allen Seiten herein.', 'Violettweißer Stern', 330, 'normal', '11.000 °C']],
   coronis: [
     ['kronentor', 'Kronentor', 'hauptstadt', 3, '#ffeab0', 250, 170, 'gross', 'Das Portal liegt genau auf dem Ring. In beide Richtungen reihen sich die Sterne aneinander.', 'Weißgelber Stern', 340, 'normal', '7.000 °C'],
     ['goldsaum', 'Goldsaum', 'luxus', 3, '#ffd070', 620, 130, 'gross', 'Der Gasriese Aurigon trägt hier Ringe, die dreimal so breit sind wie er selbst.', 'Goldgelber Stern', 300, 'normal', '5.600 °C'],
     ['perihelia', 'Perihelia', 'bergbau', 1, '#ff9a50', 830, 370, 'mittel', 'Die Planeten kreisen eng um einen orangefarbenen Stern. Auf den inneren schmilzt der Fels.', 'Orangefarbener Zwerg', 240, 'normal', '4.700 °C'],
     ['saumstern', 'Saumstern', 'agrar', 2, '#f4ffd0', 700, 640, 'mittel', 'Ein milder Stern am unteren Bogen der Galaxie. Siedler mögen die langen, hellen Abende.', 'Gelbweißer Stern', 310, 'normal', '6.500 °C'],
     ['stillwacht', 'Stillwacht', 'industrie', 2, '#ffc8a0', 280, 620, 'mittel', 'Ein Roter Zwerg, der noch Milliarden Jahre brennen wird. Die Werften planen entsprechend.', 'Roter Zwerg', 180, 'zwerg', '3.300 °C'],
-    ['hohlemitte', 'Hohle Mitte', 'forschung', 1, '#ffb890', 470, 400, 'gross', 'Der einzige Stern in der leeren Mitte des Rings. Ringsum liegt die Galaxie wie ein ferner Horizont.', 'Einsamer Roter Zwerg', 175, 'zwerg', '3.000 °C', { region: 'leer', dim: 0.14 }]],
+    ['hohlemitte', 'Hohle Mitte', 'forschung', 1, '#ffb890', 470, 400, 'weit', 'Der einzige Stern in der leeren Mitte des Rings. Ringsum liegt die Galaxie wie ein ferner Horizont.', 'Einsamer Roter Zwerg', 175, 'zwerg', '3.000 °C', { region: 'leer', dim: 0.14 }]],
   altharon: [
     ['abendtor', 'Abendtor', 'agrar', 2, '#ffb070', 210, 330, 'mittel', 'Ein müder orangefarbener Stern. Im Licht von Altharon wirkt jede Stunde wie der späte Abend.', 'Orangefarbener Stern', 280, 'normal', '4.400 °C'],
     ['purpurgreis', 'Purpurgreis', 'bergbau', 1, '#ff5a48', 420, 220, 'gross', 'Ein Roter Überriese, der seine inneren Planeten längst verschluckt hat.', 'Roter Überriese', 760, 'riese', '3.100 °C', { region: 'rot' }],
     ['methusalem', 'Methusalem', 'forschung', 2, '#ffd8b0', 480, 460, 'gross', 'Einer der ältesten Sterne überhaupt. Der Orden liest in seinem Licht die Geschichte des Universums.', 'Uralter Unterriese', 380, 'riese', '5.200 °C'],
     ['ascheperle', 'Ascheperle', 'grenze', 1, '#e8f0ff', 700, 330, 'klein', 'Ein Weißer Zwerg in der Hülle, die er selbst abgestoßen hat. Sie leuchtet noch schwach nach.', 'Weißer Zwerg', 70, 'weiss', '42.000 °C', { dim: 0.18, region: 'blau' }],
-    ['ruhestatt', 'Ruhestatt', 'grenze', 0, '#c87848', 720, 620, 'mittel', 'Ein lichtschwacher Stern und viele verlassene Anlagen. Wer hier gelebt hat, weiß niemand mehr.', 'Brauner Zwerg', 140, 'braun', '1.700 °C', { dim: 0.32, region: 'dunkel' }]],
+    ['ruhestatt', 'Ruhestatt', 'grenze', 0, '#c87848', 720, 620, 'gross', 'Ein lichtschwacher Stern und viele verlassene Anlagen. Wer hier gelebt hat, weiß niemand mehr.', 'Brauner Zwerg', 140, 'braun', '1.700 °C', { dim: 0.32, region: 'dunkel' }]],
   dyas: [
     ['brueckenlicht', 'Brückenlicht', 'hauptstadt', 2, '#ffe0c0', 160, 330, 'mittel', 'Das System liegt auf der Sternenbrücke zwischen den beiden Galaxien.', 'Gelbweißer Stern', 320, 'normal', '6.700 °C'],
     ['gezeitenarm', 'Gezeitenarm', 'agrar', 2, '#a8ffe0', 330, 500, 'gross', 'Die Schwerkraft der anderen Galaxie hat dieses System weit hinausgezogen. Der Himmel ist zweigeteilt.', 'Weißgrüner Stern', 330, 'normal', '8.100 °C', { region: 'haufen' }],
     ['doppelkern', 'Doppelkern', 'forschung', 1, '#8ab4ff', 460, 300, 'gross', 'Hier sinken die Zentren der beiden Galaxien aufeinander zu. In der Mitte liegt ein Schwarzes Loch.', 'Schwarzes Loch', 230, 'loch', 'über 2.000.000 °C', { dim: 0.16, inner: 1250 }],
     ['novarest', 'Novarest', 'forschung', 1, '#d8b0ff', 620, 460, 'mittel', 'Vor wenigen Jahrhunderten ist hier ein Stern explodiert. Seine Hülle dehnt sich noch immer aus.', 'Pulsar im Sternrest', 52, 'pulsar', '1.200.000 °C', { region: 'rot' }],
     ['sturzflut', 'Sturzflut', 'industrie', 1, '#78a8ff', 720, 220, 'gross', 'Beim Zusammenstoß der Galaxien ist hier frisches Gas verdichtet worden. Der Stern ist heiß und jung.', 'Blauer Riese', 480, 'riese', '21.000 °C'],
-    ['langerschweif', 'Langer Schweif', 'piraten', 0, '#ff8a70', 850, 620, 'gross', 'Das letzte System im Gezeitenschweif. Hinter ihm lösen sich die Sterne in der Leere auf.', 'Roter Zwerg', 170, 'zwerg', '3.200 °C', { region: 'leer' }]],
+    ['langerschweif', 'Langer Schweif', 'piraten', 0, '#ff8a70', 850, 620, 'weit', 'Das letzte System im Gezeitenschweif. Hinter ihm lösen sich die Sterne in der Leere auf.', 'Roter Zwerg', 170, 'zwerg', '3.200 °C', { region: 'leer' }]],
 };
 for (const gal in GAL5_SYS) for (const [k, name, econ, sec, star, gx, gy, size, desc, cls, sr, kind, temp, o] of GAL5_SYS[gal]) SYSTEMS[k] = Object.assign({ gal, name, econ, sec, star, gx, gy, size, desc, cls, sr, kind, temp }, o || {});
 LINKS.push(['daemmerpforte', 'schlund'], ['schlund', 'oktant'], ['schlund', 'kalteglut'], ['oktant', 'nirgendwo'], ['kalteglut', 'nirgendwo'],
@@ -2802,6 +2802,11 @@ function logoWithSub(w = 760) {
 // Beta-/Testmodus-Hinweise nur zwischen „// <BETA>“ und „// </BETA>“ – der Live-Build entfernt sie (build.js).
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.77.0', t: 'Weiße Flecken auf der Karte', g: [
+    ['Erkundung', ['Jede Entdeckung bringt jetzt Erfahrungspunkte und Erkundungsdaten: Welten, Stationen, besondere Sterne, Regionen und alle Funde im freien Raum.', 'Das Kartografische Institut auf der Erde kauft deine Erkundungsdaten. Je weiter ein Fund von der Erde entfernt ist, desto mehr zahlt es.', 'Wer in einem System alles entdeckt, bekommt für die vollständige Karte zusätzlich Erfahrung und wertvolle Daten.', 'Was du schon früher entdeckt hast, zählt mit und liegt als Daten zum Verkauf bereit.', 'Deine Sensoren zeigen unbekannte Funde in der Nähe als Fragezeichen auf dem Radar.']],
+    ['Neue Funde', ['Über 200 neue Orte im All: Schiffswracks, alte Schlachtfelder, Kristallformationen, lebende Leuchtschwärme, Kleinplaneten und Plasmabögen.', 'Zwölf fremde Bauwerke, jedes gibt es nur einmal. Wer sie gebaut hat, weiß niemand.', '14 Sternensysteme sind größer geworden und bieten mehr Raum zum Erkunden, darunter Schleierherz, Wyrmschlund, Funkenmeer und Ultima Thul.', 'In den Bars erzählt man sich Gerüchte über die neuen Funde.']],
+    ['Gesichter', ['Die T.R.U. hat neue Funkporträts mit natürlichen Gesichtern, Barett, Kappe, leichtem Helm oder Headset.', 'Viel mehr verschiedene Personen im ganzen Spiel: neue Gesichtsformen, zwölf neue Frisuren, neue Bärte, Kopfbedeckungen, Kleidung und Hintergründe.', 'Alle neuen Frisuren und Kleidungsstücke gibt es auch für deinen eigenen Piloten.']],
+  ] },
   { v: '0.75.0', t: 'Sicher durchs Asteroidenfeld', g: [
     ['Routen-Pilot', ['Der Routen-Pilot umfliegt mittlere und große Asteroiden jetzt vorausschauend. Er sucht sich einen freien Weg durch das Feld und bremst nur, wenn es eng wird.', 'Er rechnet mit Tempo und Wendigkeit deines Schiffs. Auch dichte Felder durchquert er deutlich schneller als bisher.']],
   ] },
@@ -4151,10 +4156,10 @@ const SKIN_HELL = [0, 1, 6, 7, 8, 9, 13, 14, 18, 19, 20, 21], SKIN_DUNKEL = [2, 
 LOOK.hairColor.push('#7a7a7a', '#f2e4b8', '#7a2e1a', '#23263a', '#e07a3a');
 LOOK.eyes.push('#2a2420', '#3ac0c0', '#c03030', '#8aa0b8');
 LOOK.outfit.push('#1f2a38', '#3a2a1a', '#5a1a24', '#2a3a2a', '#e8e4dc');
-LOOK.hairStyles = ['Kurz', 'Glatze', 'Irokese', 'Lang', 'Bob', 'Pferdeschwanz', 'Locken', 'Dutt', 'Undercut', 'Seitenscheitel', 'Militärschnitt', 'Zurückgegelt', 'Zöpfe', 'Wuschelig', 'Lang, Seitenscheitel', 'Pixie'];
-LOOK.beards = ['Kein Bart', 'Stoppeln', 'Vollbart', 'Schnauzer', 'Kinnbart', 'Ziegenbart', 'Koteletten', 'Kurzer Vollbart'];
+LOOK.hairStyles = ['Kurz', 'Glatze', 'Irokese', 'Lang', 'Bob', 'Pferdeschwanz', 'Locken', 'Dutt', 'Undercut', 'Seitenscheitel', 'Militärschnitt', 'Zurückgegelt', 'Zöpfe', 'Wuschelig', 'Lang, Seitenscheitel', 'Pixie', 'Kurz mit Übergang', 'Afro', 'Dreadlocks', 'Gewellter Bob', 'Lang mit Pony', 'Seitenzopf', 'Halbglatze', 'Hochgesteckt', 'Mittelscheitel', 'Cornrows', 'Kurze Locken', 'Lange Wellen'];
+LOOK.beards = ['Kein Bart', 'Stoppeln', 'Vollbart', 'Schnauzer', 'Kinnbart', 'Ziegenbart', 'Koteletten', 'Kurzer Vollbart', 'Langer Vollbart', 'Rundbart', 'Breiter Schnauzer'];
 LOOK.extras = ['Nichts', 'Narbe', 'Cyber-Auge', 'Fliegerbrille', 'Ohrring', 'Tattoo'];
-LOOK.faces = ['Oval', 'Kantig', 'Schmal', 'Rund', 'Herzförmig'];
+LOOK.faces = ['Oval', 'Kantig', 'Schmal', 'Rund', 'Herzförmig', 'Länglich', 'Weich', 'Markant', 'Hohe Wangen', 'Fein'];
 LOOK.ages = ['Jung (20+)', 'Erwachsen (30+)', 'Erfahren (40+)', 'Veteran (55+)'];
 LOOK.brows = ['Natürlich', 'Buschig', 'Schmal', 'Geschwungen', 'Streng'];
 LOOK.eyeShapes = ['Mandelförmig', 'Schmal', 'Groß', 'Schlupflid'];
@@ -4166,18 +4171,18 @@ LOOK.scars = ['Keine', 'Wange', 'Augenbraue', 'Kinn', 'Quer übers Gesicht'];
 LOOK.tattoos = ['Keins', 'Wangen-Linien', 'Stirn-Symbol', 'Hals-Tattoo', 'Tribal'];
 LOOK.cyber = ['Keine', 'Cyber-Auge', 'Schläfen-Implantat', 'Kiefer-Prothese', 'Neuro-Port', 'Leuchtende Leiterbahnen', 'Stirn-Chip', 'Leuchtaugen', 'Chrom-Halbmaske', 'Ohr-Antenne'];
 LOOK.glasses = ['Keine', 'Fliegerbrille (Stirn)', 'HUD-Visier', 'Monokel-HUD', 'Sonnenbrille', 'Augenklappe', 'Runde Nickelbrille', 'Eckige Hornbrille', 'Rotes Kampfvisier', 'Spiegelbrille', 'Zielokular'];
-LOOK.hats = ['Keine', 'Polizeimütze', 'Barett', 'Bandana', 'Kapuze', 'Pilotenhelm', 'Hut', 'Strickmütze'];
+LOOK.hats = ['Keine', 'Polizeimütze', 'Barett', 'Bandana', 'Kapuze', 'Pilotenhelm', 'Hut', 'Strickmütze', 'Schiebermütze', 'Schirmkappe'];
 LOOK.hairAcc = ['Kein', 'Haarspange', 'Stirnband', 'LED-Haarband'];
 // Frisuren und Make-up je Geschlecht (Index in LOOK.hairStyles / LOOK.makeup)
-const HAIR_M = [0, 10, 11, 9, 8, 13, 2, 1, 6, 3, 5, 12, 7];
-const HAIR_F = [3, 14, 4, 15, 5, 7, 6, 9, 8, 12, 0, 13, 2, 1];
+const HAIR_M = [0, 10, 11, 9, 8, 13, 16, 24, 26, 22, 25, 18, 17, 2, 1, 6, 3, 5, 12, 7];
+const HAIR_F = [3, 14, 27, 20, 4, 19, 21, 23, 15, 5, 7, 6, 17, 18, 25, 26, 9, 8, 12, 0, 13, 2, 1];
 const MAKEUP_M = [0, 2, 4];
 LOOK.earrings = ['Keine', 'Ring', 'Stecker', 'Funk-Headset'];
 LOOK.freckles = ['Keine', 'Leicht', 'Viele'];
-LOOK.outfitStyles = ['Piloten-Overall', 'Offiziersuniform', 'Lederjacke', 'Kampfpanzerung', 'Kapuzenmantel', 'Händler-Anzug', 'Mechaniker-Weste', 'Laborkittel'];
+LOOK.outfitStyles = ['Piloten-Overall', 'Offiziersuniform', 'Lederjacke', 'Kampfpanzerung', 'Kapuzenmantel', 'Händler-Anzug', 'Mechaniker-Weste', 'Laborkittel', 'Rollkragen', 'Fliegerjacke', 'Hemd und Weste', 'Raumanzug', 'Technikjacke'];
 LOOK.accent = ['#d8b040', '#c0c8d8', '#4ad8ff', '#ff5a3a', '#5aff9a', '#c08aff', '#1a1a1a'];
 LOOK.badges = ['Keins', 'Föderations-Stern', 'Pilotenschwingen', 'Totenkopf', 'Gilden-Münze'];
-LOOK.bgs = ['Cockpit', 'Hangar', 'Nebel', 'Brücke', 'Neutral', 'Piratenschiff'];
+LOOK.bgs = ['Cockpit', 'Hangar', 'Nebel', 'Brücke', 'Neutral', 'Piratenschiff', 'Fenster ins All', 'Maschinenraum', 'Quartier'];
 
 function lookDefaults(L, female) {
   const d = { face: female ? 4 : 0, age: 1, brows: female ? 3 : 0, eyeShape: 0, nose: 0, lips: female ? 1 : 0, expr: 0, makeup: 0, scar: 0, tattoo: 0, cyber: 0, glasses: 0, earring: 0, freckles: 0, outfitStyle: 0, accent: 0, badge: 0, bg: 0, hat: 0, hairAcc: 0, patch: '' };
@@ -4194,12 +4199,14 @@ function drawPortrait(ctx, p, x, y, s) {
   const skin = LOOK.skin[L.skin] || LOOK.skin[0]; let hair = LOOK.hairColor[L.hairColor] || LOOK.hairColor[0];
   if (L.age >= 2) hair = mixHex(hair, '#b8b8b8', L.age === 2 ? 0.25 : 0.6);
   const oc = L.outfitHex || LOOK.outfit[L.outfit] || LOOK.outfit[0], ac = LOOK.accent[L.accent] || LOOK.accent[0];
-  const FS = [[40, 41, 31, 126, 15, 143], [42, 43, 37, 131, 22, 142], [36, 37, 27, 126, 11, 144], [43, 45, 35, 124, 20, 140], [42, 42, 27, 125, 9, 142]][L.face] || [40, 41, 31, 126, 15, 143];
-  const k = female ? 0.94 : 1; const hw = FS[0] * k, cw = FS[1] * k, jw = FS[2] * k, jy = FS[3], chw = FS[4] * k, cy = FS[5];
+  const FS = [[40, 41, 31, 126, 15, 143], [42, 43, 37, 131, 22, 142], [36, 37, 27, 126, 11, 144], [43, 45, 35, 124, 20, 140], [42, 42, 27, 125, 9, 142], [37, 38, 29, 130, 14, 148], [39, 40, 32, 127, 16, 141], [39, 40, 34, 130, 18, 146], [36, 41, 28, 126, 11, 145], [36, 37, 26, 124, 10, 141]][L.face] || [40, 41, 31, 126, 15, 143];
+  const vr = L.v ? seeded('gesicht' + L.v) : null, va = (a, b) => vr ? a + (b - a) * vr() : 0; // 0.77.0: L.v = feine Eigenheiten je Person (fehlt beim Spieler: dann wie bisher)
+  const k = (female ? 0.94 : 1) * (vr ? va(0.87, 0.985) : 1) * (L.slim ? 0.945 : 1), vj = (L.slim ? 0.95 : 1) + va(-0.09, 0.09), vy = va(-3, 3); const hw = FS[0] * k, cw = FS[1] * k * (1 + va(-0.02, 0.02)), jw = FS[2] * k * vj, jy = FS[3] + vy * 0.5, chw = FS[4] * k * (1 + va(-0.2, 0.25)), cy = FS[5] + vy;
+  const V = { eye: 1 + va(-0.13, 0.1), brow: va(-2.2, 1.6), nw: va(-1.1, 1.4), nl: va(-2.5, 2), mw: va(-2, 1.6), lip: 1 + va(-0.25, 0.3), tilt: va(-1.2, 1.4), ear: 1 + va(-0.16, 0.12), hy: va(-3, 3), bag: vr ? vr() : 0 };
   ctx.save(); ctx.translate(x, y); ctx.scale(s / 200, s / 200);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 200, 200); ctx.clip();
   // ---------- Hintergrund ----------
-  const BG = [['#1a2638', '#070b14', '#4ad8ff'], ['#2a2a30', '#0c0c10', '#ffb060'], ['#2a1840', '#070414', '#c08aff'], ['#14283a', '#040a12', '#5aff9a'], ['#30343c', '#15171c', '#d0d8e8'], ['#3a1414', '#0e0404', '#ff5a3a']][L.bg] || ['#1a2638', '#070b14', '#4ad8ff'];
+  const BG = [['#1a2638', '#070b14', '#4ad8ff'], ['#2a2a30', '#0c0c10', '#ffb060'], ['#2a1840', '#070414', '#c08aff'], ['#14283a', '#040a12', '#5aff9a'], ['#30343c', '#15171c', '#d0d8e8'], ['#3a1414', '#0e0404', '#ff5a3a'], ['#141a2c', '#04060e', '#9ac0ff'], ['#2c241c', '#0c0906', '#ffa04a'], ['#2c3038', '#101216', '#ffe0b0'], ['#1a1a1e', '#060608', '#b03040']][L.bg] || ['#1a2638', '#070b14', '#4ad8ff'];
   const bg = ctx.createLinearGradient(0, 0, 0, 200); bg.addColorStop(0, BG[0]); bg.addColorStop(1, BG[1]); ctx.fillStyle = bg; ctx.fillRect(0, 0, 200, 200);
   const R = seeded('bg' + L.bg);
   if (L.bg === 0) { ctx.strokeStyle = 'rgba(74,216,255,0.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 40); ctx.lineTo(60, 20); ctx.lineTo(140, 20); ctx.lineTo(200, 40); ctx.stroke(); for (let i = 0; i < 6; i++) { ctx.fillStyle = ['#ff5a3a', '#5aff9a', '#ffd25a', '#4ad8ff'][i % 4]; ctx.globalAlpha = 0.5; ctx.fillRect(12 + i * 6, 150, 3, 3); ctx.fillRect(170 + (i % 3) * 6, 140 + Math.floor(i / 3) * 6, 3, 3); } ctx.globalAlpha = 1; }
@@ -4207,13 +4214,17 @@ function drawPortrait(ctx, p, x, y, s) {
   if (L.bg === 2) { for (let i = 0; i < 5; i++) { const g = ctx.createRadialGradient(R() * 200, R() * 120, 0, R() * 200, R() * 120, 60 + R() * 50); g.addColorStop(0, ['rgba(192,138,255,0.35)', 'rgba(74,140,255,0.3)', 'rgba(255,90,160,0.25)'][i % 3]); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 200, 200); } ctx.fillStyle = '#fff'; for (let i = 0; i < 40; i++) { ctx.globalAlpha = R() * 0.8; ctx.fillRect(R() * 200, R() * 200, 1.2, 1.2); } ctx.globalAlpha = 1; }
   if (L.bg === 3) { ctx.strokeStyle = 'rgba(90,255,154,0.12)'; ctx.lineWidth = 1; for (let i = 0; i < 10; i++) { ctx.beginPath(); ctx.moveTo(0, 30 + i * 14); ctx.lineTo(200, 30 + i * 14); ctx.stroke(); } ctx.fillStyle = 'rgba(90,255,154,0.2)'; ctx.fillRect(10, 30, 36, 22); ctx.fillRect(156, 46, 34, 18); }
   if (L.bg === 5) { ctx.fillStyle = 'rgba(255,200,40,0.18)'; for (let i = -2; i < 8; i++) { ctx.beginPath(); ctx.moveTo(i * 30, 200); ctx.lineTo(i * 30 + 14, 200); ctx.lineTo(i * 30 + 44, 160); ctx.lineTo(i * 30 + 30, 160); ctx.fill(); } ctx.fillStyle = 'rgba(255,60,40,0.5)'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(24 + i * 76, 20, 4, 0, TAU); ctx.fill(); } ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 60); ctx.lineTo(40, 50); ctx.moveTo(200, 70); ctx.lineTo(160, 52); ctx.stroke(); }
+  if (L.bg === 6) { ctx.fillStyle = '#050810'; ctx.beginPath(); ctx.roundRect(14, 16, 172, 116, 26); ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = '#fff'; for (let i = 0; i < 60; i++) { ctx.globalAlpha = 0.2 + R() * 0.7; ctx.fillRect(14 + R() * 172, 16 + R() * 116, 1.2, 1.2); } ctx.globalAlpha = 1; const g = ctx.createRadialGradient(176, 96, 4, 186, 112, 52); g.addColorStop(0, '#8ab0d8'); g.addColorStop(1, '#1c2c4c'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(186, 112, 46, 0, TAU); ctx.fill(); ctx.restore(); ctx.strokeStyle = '#3a4458'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(14, 16, 172, 116, 26); ctx.stroke(); }
+  if (L.bg === 7) { for (let i = 0; i < 4; i++) { const g = ctx.createLinearGradient(0, 18 + i * 34, 0, 34 + i * 34); g.addColorStop(0, '#5a4a38'); g.addColorStop(0.5, '#3c3024'); g.addColorStop(1, '#1c1610'); ctx.fillStyle = g; ctx.fillRect(0, 18 + i * 34, 200, 14); ctx.fillStyle = '#6a563e'; ctx.fillRect(30 + (i * 53) % 130, 15 + i * 34, 10, 20); } ctx.fillStyle = 'rgba(255,150,60,0.55)'; ctx.fillRect(168, 60, 14, 5); ctx.fillRect(168, 70, 14, 5); }
+  if (L.bg === 8) { ctx.fillStyle = 'rgba(255,255,255,0.045)'; ctx.fillRect(0, 48, 200, 3); ctx.fillStyle = '#20242c'; ctx.fillRect(12, 28, 46, 60); ctx.fillStyle = '#4a5a78'; ctx.fillRect(16, 32, 38, 52); ctx.fillStyle = '#c8b088'; ctx.beginPath(); ctx.arc(40, 50, 8, 0, TAU); ctx.fill(); const g = ctx.createRadialGradient(168, 40, 2, 168, 40, 50); g.addColorStop(0, 'rgba(255,220,160,0.5)'); g.addColorStop(1, 'rgba(255,220,160,0)'); ctx.fillStyle = g; ctx.fillRect(110, 0, 90, 100); }
+  if (L.bg === 9) { ctx.fillStyle = 'rgba(255,255,255,0.05)'; for (let i = 0; i < 4; i++) ctx.fillRect(0, 26 + i * 32, 200, 1.5); ctx.fillStyle = '#7a1020'; ctx.fillRect(0, 0, 5, 200); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(160, 34, 28, 3); ctx.fillRect(160, 41, 20, 3); ctx.fillRect(160, 48, 24, 3); }
   const vg = ctx.createRadialGradient(100, 90, 40, 100, 100, 150); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, 200, 200);
   if (p.cut) ctx.clearRect(0, 0, 200, 200); // 0.57.43: freigestellt, nur die Person (Nachrichtenstudio)
   const rim = BG[2];
   // ---------- Haare hinten ----------
   const hairGrad = (y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, shade(hair, 0.08)); g.addColorStop(1, shade(hair, -0.12)); return g; };
   const strands = (n, x0, x1, y0, y1, seed) => { const r = seeded('hs' + seed); ctx.lineWidth = 1; for (let i = 0; i < n; i++) { const xx = x0 + r() * (x1 - x0); ctx.strokeStyle = r() < 0.5 ? shade(hair, -0.18) : shade(hair, 0.14); ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(xx, y0 + r() * 10); ctx.quadraticCurveTo(xx + (r() - 0.5) * 16, (y0 + y1) / 2, xx + (r() - 0.5) * 10, y1 - r() * 10); ctx.stroke(); } ctx.globalAlpha = 1; };
-  const backHair = { 3: [62, 190], 14: [64, 190], 4: [54, 132], 12: [56, 175] }[L.hairStyle];
+  const backHair = { 3: [62, 190], 14: [64, 190], 4: [54, 132], 12: [56, 175], 18: [54, 172], 19: [54, 138], 20: [60, 188], 27: [62, 186] }[L.hairStyle];
   if (backHair) { ctx.fillStyle = hairGrad(40, backHair[1]); ctx.beginPath(); ctx.moveTo(100 - hw - 14, 70); ctx.quadraticCurveTo(100 - hw - 22, backHair[1] - 30, 100 - hw - 10, backHair[1]); ctx.lineTo(100 + hw + 10, backHair[1]); ctx.quadraticCurveTo(100 + hw + 22, backHair[1] - 30, 100 + hw + 14, 70); ctx.quadraticCurveTo(100, 10, 100 - hw - 14, 70); ctx.fill(); }
   if (L.hairStyle === 5) { ctx.fillStyle = hairGrad(60, 170); ctx.beginPath(); ctx.moveTo(140, 70); ctx.quadraticCurveTo(170, 100, 158, 165); ctx.quadraticCurveTo(150, 120, 132, 82); ctx.fill(); }
   // ---------- Kleidung ----------
@@ -4256,6 +4267,19 @@ function drawPortrait(ctx, p, x, y, s) {
   } else if (st === 7) { // Laborkittel
     ctx.fillStyle = '#e8ecef'; ctx.beginPath(); ctx.moveTo(6, 200); ctx.bezierCurveTo(10, 168, 40, 152, 80, 146); ctx.lineTo(96, 200); ctx.fill(); ctx.beginPath(); ctx.moveTo(194, 200); ctx.bezierCurveTo(190, 168, 160, 152, 120, 146); ctx.lineTo(104, 200); ctx.fill();
     ctx.fillStyle = oc; ctx.beginPath(); ctx.moveTo(82, 146); ctx.lineTo(100, 200); ctx.lineTo(118, 146); ctx.fill(); ctx.strokeStyle = '#b8c0c8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(80, 146); ctx.lineTo(90, 176); ctx.moveTo(120, 146); ctx.lineTo(110, 176); ctx.stroke(); ctx.fillStyle = '#c8d0d8'; ctx.fillRect(132, 176, 24, 18); ctx.fillStyle = ac; ctx.fillRect(136, 172, 3, 12); ctx.fillStyle = '#3070c0'; ctx.fillRect(141, 172, 3, 12);
+  } else if (st === 8) { // Rollkragen
+    ctx.fillStyle = shade(oc, -0.05); ctx.beginPath(); ctx.roundRect(78, 134, 44, 24, 7); ctx.fill(); ctx.strokeStyle = oc2; ctx.lineWidth = 1.2; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(82 + i * 4.5, 137); ctx.lineTo(82 + i * 4.5, 156); ctx.stroke(); } ctx.globalAlpha = 0.35; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(30, 172 + i * 9); ctx.quadraticCurveTo(100, 164 + i * 9, 170, 172 + i * 9); ctx.stroke(); } ctx.globalAlpha = 1;
+  } else if (st === 9) { // Fliegerjacke mit Fellkragen
+    ctx.fillStyle = '#d8d0c0'; ctx.beginPath(); ctx.moveTo(86, 148); ctx.lineTo(100, 200); ctx.lineTo(114, 148); ctx.fill(); const r = seeded('fell'); for (let i = 0; i < 70; i++) { const sx = i % 2 ? 1 : -1, u = r(); ctx.fillStyle = ['#c8a878', '#b08c5c', '#dcc49a'][i % 3]; ctx.beginPath(); ctx.arc(100 + sx * (20 + u * 14 + r() * 8 - u * 22 * (u > 0.6 ? 1 : 0)), 146 + u * 38, 4 + r() * 3, 0, TAU); ctx.fill(); } ctx.strokeStyle = '#a0a8b0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(100, 184); ctx.lineTo(100, 200); ctx.stroke(); ctx.fillStyle = ac; ctx.beginPath(); ctx.arc(46, 178, 7, 0, TAU); ctx.fill(); ctx.fillStyle = oc2; ctx.beginPath(); ctx.arc(46, 178, 4, 0, TAU); ctx.fill();
+  } else if (st === 10) { // Hemd und Weste
+    ctx.fillStyle = '#dcd6c8'; body(); ctx.fill(); ctx.fillStyle = oc; ctx.beginPath(); ctx.moveTo(54, 152); ctx.lineTo(78, 147); ctx.lineTo(98, 190); ctx.lineTo(98, 200); ctx.lineTo(50, 200); ctx.fill(); ctx.beginPath(); ctx.moveTo(146, 152); ctx.lineTo(122, 147); ctx.lineTo(102, 190); ctx.lineTo(102, 200); ctx.lineTo(150, 200); ctx.fill(); ctx.fillStyle = '#efeadf'; ctx.beginPath(); ctx.moveTo(80, 143); ctx.lineTo(98, 160); ctx.lineTo(84, 166); ctx.lineTo(74, 150); ctx.fill(); ctx.beginPath(); ctx.moveTo(120, 143); ctx.lineTo(102, 160); ctx.lineTo(116, 166); ctx.lineTo(126, 150); ctx.fill(); ctx.strokeStyle = ac; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(66, 190); ctx.quadraticCurveTo(78, 198, 92, 188); ctx.stroke();
+  } else if (st === 11) { // Raumanzug mit Halsring
+    ctx.fillStyle = shade(oc, 0.2); body(); ctx.fill(); ctx.fillStyle = '#5a626e'; ctx.beginPath(); ctx.ellipse(100, 156, 44, 15, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#c8d0da'; ctx.beginPath(); ctx.ellipse(100, 153, 42, 13, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#1a1e26'; ctx.beginPath(); ctx.ellipse(100, 151, 35, 9, 0, 0, TAU); ctx.fill(); ctx.fillStyle = ng; ctx.fillRect(100 - jw * 0.66, 130, jw * 1.32, 24); ctx.fillStyle = ac; ctx.fillRect(70, 180, 14, 9); ctx.fillStyle = '#2a303a'; ctx.fillRect(114, 176, 26, 16); ctx.fillStyle = '#5aff9a'; ctx.fillRect(117, 179, 8, 3); ctx.strokeStyle = oc2; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(40, 166); ctx.lineTo(48, 200); ctx.moveTo(160, 166); ctx.lineTo(152, 200); ctx.stroke();
+  } else if (st === 12) { // Technikjacke mit schrägem Verschluss
+    ctx.fillStyle = shade(oc, 0.06); ctx.beginPath(); ctx.moveTo(76, 138); ctx.lineTo(124, 138); ctx.lineTo(130, 156); ctx.lineTo(110, 200); ctx.lineTo(40, 200); ctx.lineTo(70, 156); ctx.fill(); ctx.strokeStyle = ac; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(124, 140); ctx.lineTo(128, 157); ctx.lineTo(108, 200); ctx.stroke(); ctx.fillStyle = oc2; ctx.fillRect(28, 172, 24, 12); ctx.fillStyle = ac; ctx.fillRect(30, 174, 8, 2); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(150, 160); ctx.lineTo(144, 200); ctx.stroke();
+  } else if (st === 13) { // Einsatzjacke der T.R.U.: schwarz, weiße Naht, dunkelrote Schulterklappen
+    ctx.fillStyle = '#121216'; body(); ctx.fill(); ctx.fillStyle = '#1e1e24'; ctx.beginPath(); ctx.moveTo(74, 141); ctx.lineTo(92, 158); ctx.lineTo(88, 170); ctx.lineTo(66, 152); ctx.fill(); ctx.beginPath(); ctx.moveTo(126, 141); ctx.lineTo(108, 158); ctx.lineTo(112, 170); ctx.lineTo(134, 152); ctx.fill(); ctx.strokeStyle = '#c8ccd2'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(66, 152); ctx.lineTo(88, 170); ctx.lineTo(92, 158); ctx.moveTo(134, 152); ctx.lineTo(112, 170); ctx.lineTo(108, 158); ctx.stroke(); ctx.strokeStyle = '#3a3a42'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(100, 160); ctx.lineTo(100, 200); ctx.stroke();
+    ctx.fillStyle = '#8a1020'; ctx.beginPath(); ctx.moveTo(24, 168); ctx.lineTo(56, 156); ctx.lineTo(58, 163); ctx.lineTo(27, 176); ctx.fill(); ctx.beginPath(); ctx.moveTo(176, 168); ctx.lineTo(144, 156); ctx.lineTo(142, 163); ctx.lineTo(173, 176); ctx.fill(); ctx.fillStyle = '#e8eaee'; ctx.fillRect(122, 177, 38, 13); ctx.fillStyle = '#0c0c0f'; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('T.R.U.', 141, 187); ctx.textAlign = 'left'; ctx.fillStyle = '#26262c'; ctx.fillRect(44, 180, 28, 20);
   } else { // Mechaniker-Weste
     ctx.fillStyle = '#3a3c40'; ctx.beginPath(); ctx.moveTo(82, 146); ctx.lineTo(100, 164); ctx.lineTo(118, 146); ctx.fill();
     ctx.fillStyle = oc2; ctx.fillRect(56, 160, 30, 40); ctx.fillRect(114, 160, 30, 40); ctx.strokeStyle = ac; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(56, 178); ctx.lineTo(86, 178); ctx.moveTo(114, 178); ctx.lineTo(144, 178); ctx.stroke();
@@ -4277,7 +4301,7 @@ function drawPortrait(ctx, p, x, y, s) {
     else { ctx.quadraticCurveTo(100 + cw + 1, 102, 100 + jw, jy); ctx.quadraticCurveTo(100 + chw + 6, cy - 1, 100, cy); ctx.quadraticCurveTo(100 - chw - 6, cy - 1, 100 - jw, jy); ctx.quadraticCurveTo(100 - cw - 1, 102, 100 - hw, 80); }
     ctx.lineTo(100 - hw, 80); ctx.bezierCurveTo(100 - hw, 58, 100 - hw * 0.78, 40, 100, 40); ctx.closePath(); };
   // Ohren
-  ctx.fillStyle = shade(skin, -0.06); for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(100 + sx * (hw + 1), 96, 7, 12, sx * 0.15, 0, TAU); ctx.fill(); ctx.strokeStyle = shade(skin, -0.2); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(100 + sx * (hw + 2), 96, 3.5, 7, sx * 0.15, -1.2, 1.6); ctx.stroke(); }
+  ctx.fillStyle = shade(skin, -0.06); for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(100 + sx * (hw + 1), 96, 7 * V.ear, 12 * V.ear, sx * 0.15, 0, TAU); ctx.fill(); ctx.strokeStyle = shade(skin, -0.2); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(100 + sx * (hw + 2), 96, 3.5, 7, sx * 0.15, -1.2, 1.6); ctx.stroke(); }
   const hg = ctx.createRadialGradient(88, 80, 8, 100, 96, 64); hg.addColorStop(0, shade(skin, 0.06)); hg.addColorStop(0.6, skin); hg.addColorStop(1, shade(skin, -0.16));
   ctx.fillStyle = hg; head(); ctx.fill();
   ctx.save(); head(); ctx.clip();
@@ -4302,7 +4326,7 @@ function drawPortrait(ctx, p, x, y, s) {
   if (L.makeup === 4) { ctx.fillStyle = 'rgba(170,30,30,0.7)'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(100 + sx * 18, 100); ctx.lineTo(100 + sx * 38, 96); ctx.lineTo(100 + sx * 36, 102); ctx.lineTo(100 + sx * 18, 104); ctx.fill(); } ctx.fillRect(98, 96, 4, 10); }
   ctx.restore();
   // ---------- Augen ----------
-  const ey = 90, eh = [5, 3.6, 6.4, 4.4][L.eyeShape] || 5, ew = [9, 9.5, 8.6, 9][L.eyeShape] || 9;
+  const ey = 90, eh = ([5, 3.6, 6.4, 4.4][L.eyeShape] || 5) * V.eye, ew = ([9, 9.5, 8.6, 9][L.eyeShape] || 9) * (0.5 + V.eye / 2);
   const expr = L.expr;
   for (const ex of [84, 116]) {
     const sd = ex < 100 ? -1 : 1; const cyber = L.cyber === 1 && ex === 116;
@@ -4323,7 +4347,7 @@ function drawPortrait(ctx, p, x, y, s) {
     if (L.eyeShape === 3) { ctx.strokeStyle = shade(skin, -0.25); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(ex - ew, ey - 3); ctx.quadraticCurveTo(ex, ey - eh - 4, ex + ew + 1, ey - 2); ctx.stroke(); }
   }
   // ---------- Brauen ----------
-  const bc = shade(hair, -0.15); const bw = [3.4, 5, 2, 2.8, 4][L.brows] || 3; const by0 = ey - 12 + (expr === 1 ? 1 : 0);
+  const bc = shade(hair, -0.15); const bw = [3.4, 5, 2, 2.8, 4][L.brows] || 3; const by0 = ey - 12 + (expr === 1 ? 1 : 0) + V.brow;
   ctx.strokeStyle = bc; ctx.lineCap = 'round';
   for (const sd of [-1, 1]) { const x0 = 100 + sd * 7, x1 = 100 + sd * 27; ctx.lineWidth = bw; ctx.beginPath();
     if (L.brows === 3) { ctx.moveTo(x0, by0 + 1); ctx.quadraticCurveTo(100 + sd * 20, by0 - 6, x1, by0 - 1); }
@@ -4332,15 +4356,15 @@ function drawPortrait(ctx, p, x, y, s) {
     ctx.stroke(); if (L.brows === 1) { ctx.lineWidth = 1; ctx.globalAlpha = 0.6; for (let i = 0; i < 6; i++) { const xx = x0 + (x1 - x0) * i / 6; ctx.beginPath(); ctx.moveTo(xx, by0 + 2); ctx.lineTo(xx + sd * 3, by0 - 4); ctx.stroke(); } ctx.globalAlpha = 1; } }
   ctx.lineCap = 'butt';
   // ---------- Nase ----------
-  const nw = [5, 7.5, 4, 5.5][L.nose] || 5; ctx.strokeStyle = shade(skin, -0.24); ctx.lineWidth = 1.6;
+  const nw = ([5, 7.5, 4, 5.5][L.nose] || 5) + V.nw; ctx.save(); ctx.translate(0, V.nl); ctx.strokeStyle = shade(skin, -0.24); ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.moveTo(104, 92); if (L.nose === 3) ctx.quadraticCurveTo(108, 100, 105, 108); else ctx.quadraticCurveTo(105, 100, 104, 108); ctx.stroke();
   const ns = ctx.createLinearGradient(100 + nw, 0, 100 + nw + 6, 0); ns.addColorStop(0, 'rgba(0,0,0,0.12)'); ns.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = ns; ctx.fillRect(100 + nw - 2, 94, 8, 14);
   ctx.fillStyle = shade(skin, 0.08); ctx.beginPath(); ctx.ellipse(100, 108, nw * 0.6, 3, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = shade(skin, -0.3); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(100 - nw - 1, 108); ctx.quadraticCurveTo(100 - nw + 1, 113, 96, 112); ctx.moveTo(100 + nw + 1, 108); ctx.quadraticCurveTo(100 + nw - 1, 113, 104, 112); ctx.stroke();
-  ctx.fillStyle = shade(skin, -0.4); ctx.beginPath(); ctx.ellipse(96.5, 112, 1.8, 1, 0.3, 0, TAU); ctx.ellipse(103.5, 112, 1.8, 1, -0.3, 0, TAU); ctx.fill();
+  ctx.fillStyle = shade(skin, -0.4); ctx.beginPath(); ctx.ellipse(96.5, 112, 1.8, 1, 0.3, 0, TAU); ctx.ellipse(103.5, 112, 1.8, 1, -0.3, 0, TAU); ctx.fill(); ctx.restore();
   // ---------- Mund ----------
   const lc = L.makeup === 3 ? '#a8203a' : female ? mixHex(shade(skin, -0.12), '#b0505a', 0.45) : mixHex(shade(skin, -0.15), '#9a5050', 0.3);
-  const mw = female ? 11 : 12, lu = [2.4, 3.4, 1.4][L.lips] || 2.4, ll = [3.2, 4.6, 1.8][L.lips] || 3.2, my = 123; const sm = expr === 2 ? 2.5 : expr === 3 ? 3.5 : expr === 1 ? -0.8 : 0;
+  const mw = (female ? 11 : 12) + V.mw, lu = ([2.4, 3.4, 1.4][L.lips] || 2.4) * V.lip, ll = ([3.2, 4.6, 1.8][L.lips] || 3.2) * V.lip, my = 123; const sm = expr === 2 ? 2.5 : expr === 3 ? 3.5 : expr === 1 ? -0.8 : 0;
   ctx.fillStyle = shade(lc, -0.1); ctx.beginPath(); ctx.moveTo(100 - mw, my - sm * 0.6); ctx.quadraticCurveTo(100 - mw * 0.5, my - lu - 1, 100, my - lu + 0.8); ctx.quadraticCurveTo(100 + mw * 0.5, my - lu - 1, 100 + mw, my - sm * (expr === 3 ? 1.2 : 0.6)); ctx.quadraticCurveTo(100, my + 0.5, 100 - mw, my - sm * 0.6); ctx.fill();
   ctx.fillStyle = lc; ctx.beginPath(); ctx.moveTo(100 - mw + 1, my - sm * 0.6); ctx.quadraticCurveTo(100, my + ll * 1.5 + sm * 0.3, 100 + mw - 1, my - sm * (expr === 3 ? 1.2 : 0.6)); ctx.quadraticCurveTo(100, my + 0.6, 100 - mw + 1, my - sm * 0.6); ctx.fill();
   if (expr >= 2) { ctx.fillStyle = '#f0ece4'; ctx.beginPath(); ctx.moveTo(100 - mw + 3, my - sm * 0.5); ctx.quadraticCurveTo(100, my + 2.2, 100 + mw - 3, my - sm * 0.6); ctx.quadraticCurveTo(100, my + 0.2, 100 - mw + 3, my - sm * 0.5); ctx.fill(); }
@@ -4355,11 +4379,15 @@ function drawPortrait(ctx, p, x, y, s) {
     const mouthHole = () => { ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.ellipse(100, 124, mw + 1, 4.4, 0, 0, TAU); ctx.fill(); ctx.restore(); };
     if (L.beard === 1) { full(92, 0.22); tex(0.25, [60, 140, 104, 142]); }
     if (L.beard === 2) { full(88, 0.95); tex(0.5, [58, 142, 100, 145]); }
+    if (L.beard === 8) { full(88, 0.97); tex(0.5, [58, 142, 100, 145]); }
     if (L.beard === 7) { full(96, 0.8); tex(0.45, [62, 138, 104, 142]); }
     if (L.beard === 6) { ctx.fillStyle = bh; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(100 + sd * hw, 82); ctx.lineTo(100 + sd * (hw - 8), 82); ctx.quadraticCurveTo(100 + sd * (hw - 8), 110, 100 + sd * (jw - 2), jy); ctx.lineTo(100 + sd * (jw + 6), jy); ctx.closePath(); ctx.fill(); } }
     ctx.restore();
     if (L.beard === 2 || L.beard === 7) { mouthHole(); }
     ctx.fillStyle = bh;
+    if (L.beard === 8) { ctx.beginPath(); ctx.moveTo(100 - jw - 1, jy - 6); ctx.quadraticCurveTo(100 - jw, cy + 14, 100, cy + 30); ctx.quadraticCurveTo(100 + jw, cy + 14, 100 + jw + 1, jy - 6); ctx.quadraticCurveTo(100 + 16, 134, 100, 134); ctx.quadraticCurveTo(100 - 16, 134, 100 - jw - 1, jy - 6); ctx.fill(); strands(34, 100 - jw * 0.7, 100 + jw * 0.7, 134, cy + 18, 'bart'); ctx.fillStyle = mixHex(shade(skin, -0.12), '#9a5050', 0.35); ctx.beginPath(); ctx.ellipse(100, 124, mw - 2, 2.6, 0, 0, TAU); ctx.fill(); ctx.fillStyle = bh; }
+    if (L.beard === 9) { ctx.lineWidth = 3; ctx.strokeStyle = bh; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.ellipse(100, 125, mw + 3, 11.5, 0, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(100 - 9, 135); ctx.quadraticCurveTo(100, cy + 6, 100 + 9, 135); ctx.fill(); ctx.globalAlpha = 1; }
+    if (L.beard === 10) { ctx.beginPath(); ctx.moveTo(100, 113.5); ctx.quadraticCurveTo(100 + mw, 112, 100 + mw + 5, 126); ctx.quadraticCurveTo(100 + mw - 3, 121, 100, 121); ctx.quadraticCurveTo(100 - mw + 3, 121, 100 - mw - 5, 126); ctx.quadraticCurveTo(100 - mw, 112, 100, 113.5); ctx.fill(); }
     if (L.beard === 3 || L.beard === 5) { ctx.beginPath(); ctx.moveTo(100 - mw - 3, 121); ctx.quadraticCurveTo(100 - mw, 113, 100, 115); ctx.quadraticCurveTo(100 + mw, 113, 100 + mw + 3, 121); ctx.quadraticCurveTo(100 + mw - 2, 118, 100, 119); ctx.quadraticCurveTo(100 - mw + 2, 118, 100 - mw - 3, 121); ctx.fill(); }
     if (L.beard === 4 || L.beard === 5) { ctx.beginPath(); ctx.moveTo(93, 130); ctx.quadraticCurveTo(100, 128, 107, 130); ctx.quadraticCurveTo(108, cy + 2, 100, cy + (L.beard === 5 ? 6 : 3)); ctx.quadraticCurveTo(92, cy + 2, 93, 130); ctx.fill(); }
   }
@@ -4385,6 +4413,18 @@ function drawPortrait(ctx, p, x, y, s) {
       for (const sd of [-1, 1]) for (let j = 0; j < 7; j++) { const g = ctx.createRadialGradient(100 + sd * (hw + 6), 96 + j * 11, 1, 100 + sd * (hw + 6), 96 + j * 11, 7); g.addColorStop(0, shade(hair, 0.15)); g.addColorStop(1, shade(hair, -0.2)); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(100 + sd * (hw + 6), 96 + j * 11, 6, 6.5, 0, 0, TAU); ctx.fill(); } break;
     case 13: fillHair(() => { ctx.beginPath(); ctx.moveTo(100 - hw - 4, 90); const r = seeded('mess'); for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; const rad = (i % 2 ? 52 : 40) + r() * 6; ctx.lineTo(100 + Math.cos(a) * rad * (hw / 40), 76 + Math.sin(a) * rad * 0.95); } ctx.lineTo(100 + hw + 4, 90); ctx.lineTo(100 + hw - 2, 78); ctx.quadraticCurveTo(100 + 12, 52, 100 - 6, 66); ctx.quadraticCurveTo(100 - 20, 54, 100 - hw + 2, 78); ctx.closePath(); }, 13, 20, 90, 40); break;
     case 14: fillHair(() => { cap(9, 62, 2, 9, 156); }, 14, 20, 156, 60); fillHair(() => { ctx.beginPath(); ctx.moveTo(86, 30); ctx.quadraticCurveTo(60, 40, 58, 90); ctx.quadraticCurveTo(62, 70, 78, 66); ctx.quadraticCurveTo(70, 52, 100, 46); ctx.closePath(); }, 141, 28, 90, 18); break;
+    case 16: stubbleCap(0.45); fillHair(() => { ctx.beginPath(); ctx.moveTo(100 - hw + 3, 62); ctx.bezierCurveTo(100 - hw + 2, 34, 100 - hw * 0.5, 25, 100, 25); ctx.bezierCurveTo(100 + hw * 0.5, 25, 100 + hw - 2, 34, 100 + hw - 3, 62); ctx.quadraticCurveTo(100 + hw * 0.4, 52, 100, 55); ctx.quadraticCurveTo(100 - hw * 0.4, 52, 100 - hw + 3, 62); ctx.closePath(); }, 16, 24, 62, 34); break;
+    case 17: case 26: { const gr = L.hairStyle === 17, r = seeded('afro' + L.hairStyle), n = gr ? 90 : 46; const g0 = ctx.createRadialGradient(90, 44, 6, 100, 64, gr ? 62 : 48); g0.addColorStop(0, shade(hair, 0.1)); g0.addColorStop(1, shade(hair, -0.14)); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 200, 200); ctx.moveTo(100 - hw + 5, 160); ctx.lineTo(100 - hw + 5, 92); ctx.quadraticCurveTo(100 - hw + 3, 62, 100, 58); ctx.quadraticCurveTo(100 + hw - 3, 62, 100 + hw - 5, 92); ctx.lineTo(100 + hw - 5, 160); ctx.closePath(); ctx.clip('evenodd'); ctx.fillStyle = g0; if (gr) { ctx.beginPath(); ctx.ellipse(100, 62, hw + 17, 48, 0, 0, TAU); ctx.fill(); } else { ctx.beginPath(); ctx.ellipse(100, 58, hw + 4, 34, 0, Math.PI, TAU); ctx.lineTo(100 + hw + 2, 82); ctx.lineTo(100 - hw - 2, 82); ctx.fill(); }
+      for (let i = 0; i < n; i++) { const a = Math.PI * (gr ? 0.86 : 1) + r() * Math.PI * (gr ? 1.28 : 1), q = 0.62 + r() * 0.42, X = 100 + Math.cos(a) * (hw + (gr ? 13 : 1)) * Math.min(q, 0.93), Y = (gr ? 62 : 60) + Math.sin(a) * (gr ? 46 : 31) * Math.min(q, 0.93); ctx.strokeStyle = shade(hair, r() < 0.5 ? 0.13 : -0.2); ctx.globalAlpha = 0.4; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X, Y, 2.4 + r() * (gr ? 2 : 3), r() * 6, r() * 6 + 4); ctx.stroke(); } ctx.globalAlpha = 1; ctx.restore(); break; }
+    case 18: fillHair(() => cap(5, 58, 3, 4, 90), 18); for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) { const x0 = 100 + sd * (hw - 3 + i * 3.2), yl = 150 + (i * 37) % 22; ctx.strokeStyle = shade(hair, i % 2 ? 0.07 : -0.1); ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0 - sd * 6, 60 + i * 3); ctx.quadraticCurveTo(x0 + sd * 7, 100, x0 + sd * 3, yl); ctx.stroke(); ctx.strokeStyle = shade(hair, -0.26); ctx.lineWidth = 0.9; for (let j = 0; j < 8; j++) { const yy = 78 + j * 9; if (yy < yl) { ctx.beginPath(); ctx.moveTo(x0 + sd * 1 - 2, yy); ctx.lineTo(x0 + sd * 1 + 5, yy + 2); ctx.stroke(); } } ctx.lineCap = 'butt'; } break;
+    case 19: fillHair(() => { cap(9, 63, 4, 6, 116); }, 19, 20, 128, 50); for (const sd of [-1, 1]) fillHair(() => { ctx.beginPath(); ctx.moveTo(100 + sd * (hw - 4), 74); ctx.bezierCurveTo(100 + sd * (hw + 16), 84, 100 + sd * (hw + 2), 102, 100 + sd * (hw + 14), 116); ctx.bezierCurveTo(100 + sd * (hw + 14), 132, 100 + sd * (hw - 4), 138, 100 + sd * (hw - 8), 126); ctx.bezierCurveTo(100 + sd * (hw - 1), 112, 100 + sd * (hw - 7), 96, 100 + sd * (hw - 4), 74); ctx.closePath(); }, 190 + sd, 70, 138, 14); break;
+    case 20: fillHair(() => { cap(8, 76, 3, 8, 158); }, 20, 20, 158, 64); ctx.strokeStyle = shade(hair, -0.28); ctx.lineWidth = 1; ctx.globalAlpha = 0.6; for (let i = -6; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(100 + i * 5.4, 46); ctx.lineTo(100 + i * 5.8, 74 + Math.abs(i) * 0.7); ctx.stroke(); } ctx.globalAlpha = 1; break;
+    case 21: fillHair(() => cap(6, 60, 7, 4, 90), 21); fillHair(() => { ctx.beginPath(); ctx.moveTo(74, 32); ctx.quadraticCurveTo(122, 34, 100 + hw - 1, 82); ctx.quadraticCurveTo(116, 54, 74, 56); ctx.closePath(); }, 211, 30, 82, 16); for (let j = 0; j < 8; j++) { const X = 100 - hw - 3 + Math.sin(j * 0.45) * 5 + j * 1.2, Y = 98 + j * 11, g = ctx.createRadialGradient(X - 2, Y - 2, 1, X, Y, 9); g.addColorStop(0, shade(hair, 0.14)); g.addColorStop(1, shade(hair, -0.2)); ctx.fillStyle = g; ctx.save(); ctx.translate(X, Y); ctx.rotate(j % 2 ? 0.45 : -0.45); ctx.beginPath(); ctx.ellipse(0, 0, 8 - j * 0.3, 7, 0, 0, TAU); ctx.fill(); ctx.restore(); } ctx.fillStyle = ac; ctx.fillRect(100 - hw + 2, 184, 10, 4); break;
+    case 22: for (const sd of [-1, 1]) fillHair(() => { ctx.beginPath(); ctx.moveTo(100 + sd * (hw - 6), 60); ctx.quadraticCurveTo(100 + sd * (hw + 7), 62, 100 + sd * (hw + 4), 94); ctx.lineTo(100 + sd * (hw - 3), 94); ctx.quadraticCurveTo(100 + sd * (hw - 2), 76, 100 + sd * (hw - 11), 58); ctx.closePath(); }, 220 + sd, 56, 94, 12); { ctx.save(); head(); ctx.clip(); ctx.globalAlpha = 0.16; ctx.fillStyle = hair; ctx.fillRect(40, 36, 120, 20); const g = ctx.createRadialGradient(88, 52, 1, 88, 52, 20); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.globalAlpha = 0.25; ctx.fillStyle = g; ctx.fillRect(60, 30, 60, 50); ctx.restore(); } break;
+    case 23: fillHair(() => { ctx.beginPath(); ctx.ellipse(103, 27, 25, 15, 0.1, 0, TAU); }, 230, 12, 42, 26); fillHair(() => cap(4, 58, 9, 2, 80), 23); ctx.strokeStyle = shade(hair, 0.02); ctx.lineWidth = 2; for (const [sd, l] of [[-1, 126], [1, 116]]) { ctx.beginPath(); ctx.moveTo(100 + sd * (hw - 4), 66); ctx.bezierCurveTo(100 + sd * (hw + 6), 84, 100 + sd * (hw - 5), 100, 100 + sd * (hw + 2), l); ctx.stroke(); } break;
+    case 24: fillHair(() => { cap(7, 53, 2, 4, 90); }, 24); for (const sd of [-1, 1]) fillHair(() => { ctx.beginPath(); ctx.moveTo(100, 34); ctx.quadraticCurveTo(100 + sd * 26, 34, 100 + sd * (hw + 2), 86); ctx.quadraticCurveTo(100 + sd * (hw - 8), 64, 100 + sd * 2, 53); ctx.closePath(); }, 240 + sd, 30, 86, 14); break;
+    case 25: stubbleCap(0.6); { ctx.save(); head(); ctx.clip(); for (let i = -4; i <= 4; i++) { for (let j = 0; j < 7; j++) { ctx.fillStyle = shade(hair, j % 2 ? 0.1 : -0.06); ctx.beginPath(); ctx.ellipse(100 + i * (8.4 - j * 0.3), 60 - j * 4.2 + Math.abs(i) * 1.1, 2.7, 3, 0, 0, TAU); ctx.fill(); } } ctx.restore(); if (female) for (const sd of [-1, 1]) for (let j = 0; j < 7; j++) { ctx.fillStyle = shade(hair, j % 2 ? 0.08 : -0.08); ctx.beginPath(); ctx.ellipse(100 + sd * (hw + 4), 98 + j * 9, 3.6, 5.2, 0, 0, TAU); ctx.fill(); } } break;
+    case 27: fillHair(() => { cap(10, 60, 5, 8, 140); }, 27, 20, 150, 64); for (const sd of [-1, 1]) fillHair(() => { ctx.beginPath(); ctx.moveTo(100 + sd * 6, 40); ctx.bezierCurveTo(100 + sd * (hw + 14), 50, 100 + sd * (hw - 4), 92, 100 + sd * (hw + 13), 112); ctx.bezierCurveTo(100 + sd * (hw + 22), 134, 100 + sd * (hw + 2), 150, 100 + sd * (hw + 10), 176); ctx.bezierCurveTo(100 + sd * (hw - 14), 164, 100 + sd * (hw - 2), 134, 100 + sd * (hw - 7), 116); ctx.bezierCurveTo(100 + sd * (hw - 13), 96, 100 + sd * (hw + 2), 66, 100 + sd * 6, 40); ctx.closePath(); }, 270 + sd, 40, 176, 26); break;
     case 15: fillHair(() => { cap(5, 62, 10, 2, 82); }, 15); fillHair(() => { ctx.beginPath(); ctx.moveTo(70, 50); ctx.quadraticCurveTo(100, 50, 112, 70); ctx.quadraticCurveTo(96, 62, 72, 66); ctx.closePath(); }, 151, 46, 72, 10); break;
   }
   // ---------- Narben ----------
@@ -4432,6 +4472,10 @@ function drawPortrait(ctx, p, x, y, s) {
   if (L.hat === 5) { const g = ctx.createLinearGradient(70, 20, 130, 70); g.addColorStop(0, '#e8ecf2'); g.addColorStop(1, '#8a92a0'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(100 - hw - 8, 104); ctx.bezierCurveTo(100 - hw - 12, 20, 100 + hw + 12, 20, 100 + hw + 8, 104); ctx.lineTo(100 + hw - 1, 104); ctx.quadraticCurveTo(100 + hw, 66, 100, 60); ctx.quadraticCurveTo(100 - hw, 66, 100 - hw + 1, 104); ctx.closePath(); ctx.fill(); ctx.fillStyle = ac; ctx.fillRect(96, 22, 8, 38); ctx.fillStyle = 'rgba(74,180,255,0.45)'; ctx.beginPath(); ctx.ellipse(100, 44, hw - 2, 10, 0, Math.PI, TAU); ctx.fill(); ctx.strokeStyle = '#5a626e'; ctx.lineWidth = 2; ctx.stroke(); }
   if (L.hat === 6) { ctx.fillStyle = shade(hc, -0.3); ctx.beginPath(); ctx.ellipse(100, 50, hw + 22, 9, -0.05, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(100 - hw + 2, 50); ctx.quadraticCurveTo(100 - hw + 4, 18, 100, 22); ctx.quadraticCurveTo(100 + hw - 4, 18, 100 + hw - 2, 50); ctx.closePath(); ctx.fill(); ctx.fillStyle = ac; ctx.fillRect(100 - hw + 3, 42, hw * 2 - 6, 5); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.moveTo(92, 24); ctx.quadraticCurveTo(100, 34, 108, 24); ctx.fill(); }
   if (L.hat === 7) { const kc = shade(ac === '#1a1a1a' ? '#4a5a6a' : ac, -0.25); ctx.fillStyle = kc; ctx.beginPath(); ctx.moveTo(100 - hw - 4, 64); ctx.bezierCurveTo(100 - hw - 6, 18, 100 + hw + 6, 18, 100 + hw + 4, 64); ctx.closePath(); ctx.fill(); ctx.fillStyle = shade(kc, -0.15); ctx.fillRect(100 - hw - 5, 56, hw * 2 + 10, 11); ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1; for (let i = 0; i < 16; i++) { const xx = 100 - hw + i * hw / 8; ctx.beginPath(); ctx.moveTo(xx, 57); ctx.lineTo(xx, 66); ctx.stroke(); } }
+  if (L.hat === 8) { ctx.fillStyle = shade(hc, -0.12); ctx.beginPath(); ctx.moveTo(100 - hw - 5, 60); ctx.bezierCurveTo(100 - hw - 12, 26, 100 - 10, 18, 100 + 14, 22); ctx.bezierCurveTo(100 + hw + 12, 26, 100 + hw + 10, 48, 100 + hw + 4, 60); ctx.quadraticCurveTo(100, 48, 100 - hw - 5, 60); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(102, 22); ctx.quadraticCurveTo(100 + i * 11, 34, 100 + i * 13, 55); ctx.stroke(); } ctx.fillStyle = shade(hc, -0.24); ctx.beginPath(); ctx.ellipse(100, 57, hw + 1, 8, 0, 0, Math.PI); ctx.fill(); }
+  if (L.hat === 9 || L.hat === 12) { const tr = L.hat === 12, kc = tr ? '#141418' : shade(hc, 0.02), g = ctx.createLinearGradient(60, 20, 140, 60); g.addColorStop(0, shade(kc, 0.1)); g.addColorStop(1, shade(kc, -0.1)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(100 - hw - 2, 64); ctx.bezierCurveTo(100 - hw - 5, 9, 100 + hw + 5, 9, 100 + hw + 2, 64); ctx.quadraticCurveTo(100, 50, 100 - hw - 2, 64); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(100, 24); ctx.lineTo(100, 52); ctx.moveTo(100 - hw * 0.5, 28); ctx.quadraticCurveTo(100 - hw * 0.66, 46, 100 - hw * 0.64, 58); ctx.moveTo(100 + hw * 0.5, 28); ctx.quadraticCurveTo(100 + hw * 0.66, 46, 100 + hw * 0.64, 58); ctx.stroke(); ctx.fillStyle = shade(kc, -0.06); ctx.beginPath(); ctx.moveTo(100 - hw + 4, 60); ctx.quadraticCurveTo(100, 48, 100 + hw - 4, 60); ctx.quadraticCurveTo(100 + hw - 6, 71, 100, 70); ctx.quadraticCurveTo(100 - hw + 6, 71, 100 - hw + 4, 60); ctx.fill(); if (tr) { ctx.fillStyle = '#8a1020'; ctx.fillRect(100 - hw + 6, 60, hw * 2 - 12, 2); ctx.fillStyle = '#fff'; ctx.font = '900 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('T.R.U.', 100, 44); ctx.textAlign = 'left'; } else { ctx.fillStyle = ac; ctx.beginPath(); ctx.arc(100, 45, 5, 0, TAU); ctx.fill(); } }
+  if (L.hat === 10) { ctx.fillStyle = '#16161a'; ctx.beginPath(); ctx.moveTo(100 - hw - 2, 60); ctx.bezierCurveTo(100 - hw - 6, 34, 78, 20, 112, 21); ctx.bezierCurveTo(100 + hw + 12, 24, 100 + hw + 16, 44, 100 + hw + 6, 60); ctx.quadraticCurveTo(100, 46, 100 - hw - 2, 60); ctx.fill(); ctx.strokeStyle = '#8a1020'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(100 - hw - 2, 60); ctx.quadraticCurveTo(100, 46, 100 + hw + 4, 60); ctx.stroke(); ctx.fillStyle = '#e8eaee'; ctx.beginPath(); ctx.moveTo(76, 36); ctx.lineTo(88, 33); ctx.lineTo(89, 45); ctx.lineTo(82, 50); ctx.lineTo(76, 46); ctx.fill(); ctx.fillStyle = '#8a1020'; ctx.fillRect(80, 37, 4, 8); }
+  if (L.hat === 11) { const g = ctx.createLinearGradient(64, 20, 140, 90); g.addColorStop(0, '#2c2c32'); g.addColorStop(0.5, '#141418'); g.addColorStop(1, '#08080a'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(100 - hw - 4, 92); ctx.bezierCurveTo(100 - hw - 8, 3, 100 + hw + 8, 3, 100 + hw + 4, 92); ctx.lineTo(100 + hw - 2, 92); ctx.quadraticCurveTo(100 + hw - 1, 66, 100 + hw - 8, 62); ctx.quadraticCurveTo(100, 54, 100 - hw + 8, 62); ctx.quadraticCurveTo(100 - hw + 1, 66, 100 - hw + 2, 92); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#d8dade'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = '#8a1020'; ctx.beginPath(); ctx.moveTo(96, 26); ctx.lineTo(104, 26); ctx.lineTo(105, 56); ctx.lineTo(95, 56); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '900 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('T.R.U.', 81, 47); ctx.textAlign = 'left'; ctx.strokeStyle = '#1a1a1e'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(100 - hw - 1, 92); ctx.quadraticCurveTo(100 - jw - 1, jy + 4, 100 - chw, cy - 1); ctx.moveTo(100 + hw + 1, 92); ctx.quadraticCurveTo(100 + jw + 1, jy + 4, 100 + chw, cy - 1); ctx.stroke(); }
   // ---------- Ohrschmuck / Headset ----------
   if (L.earring === 1) { ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(100 - hw - 1, 110, 4, 0, TAU); ctx.stroke(); }
   if (L.earring === 2) { ctx.fillStyle = '#e0f0ff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 5; ctx.beginPath(); ctx.arc(100 - hw - 1, 106, 2.2, 0, TAU); ctx.arc(100 + hw + 1, 106, 2.2, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; }
@@ -4441,13 +4485,19 @@ function drawPortrait(ctx, p, x, y, s) {
   ctx.restore();
 }
 
+// 0.77.0: mehr verschiedene Gesichter. Eigener Zufall je Person, damit Namen und Rollen gleich bleiben. L.v = feine Eigenheiten (Breite, Kiefer, Nase, Mund, Brauen).
+function vielfalt(p) {
+  const L = p.look, f = p.gender === 'w', r = seeded('vielfalt' + p.name + L.skin + '|' + L.hairStyle + '|' + L.eyes + '|' + L.outfit), pk = a => a[Math.floor(r() * a.length)]; L.v = 1 + Math.floor(r() * 99999);
+  L.face = pk(f ? [0, 2, 3, 4, 5, 6, 8, 9, 9] : [0, 1, 2, 3, 5, 6, 7, 7, 8]); if (r() < 0.55) L.hairStyle = pk(f ? [27, 20, 19, 21, 23, 18, 17, 25, 26, 24] : [16, 16, 24, 26, 22, 25, 18, 17]); if (L.beard && r() < 0.35) L.beard = pk([8, 9, 10]);
+  if (L.hairColor > 3 && r() < 0.5) L.hairColor = Math.floor(r() * 4); if (r() < 0.4) L.outfitStyle = 8 + Math.floor(r() * 5); if (r() < 0.35) L.bg = 6 + Math.floor(r() * 3); return p;
+}
 function randomPerson(r) {
   const gender = r() < 0.5 ? 'm' : 'w'; const f = gender === 'w'; const ri = n => Math.floor(r() * n); const ch = p => r() < p;
   const fHair = [0, 3, 4, 5, 6, 7, 9, 12, 14, 15, 8], mHair = [0, 1, 2, 6, 8, 9, 10, 11, 12, 13, 3, 5];
   const look = { skin: r() < 0.75 ? SKIN_HELL[ri(SKIN_HELL.length)] : SKIN_DUNKEL[ri(SKIN_DUNKEL.length)], hairStyle: (f ? fHair : mHair)[ri((f ? fHair : mHair).length)], hairColor: ri(r() < 0.2 ? LOOK.hairColor.length : 4), eyes: ri(LOOK.eyes.length), outfit: ri(LOOK.outfit.length), beard: f ? 0 : (ch(0.5) ? ri(LOOK.beards.length) : 0), extra: 0,
     face: ri(5), age: ri(4), brows: ri(5), eyeShape: ri(4), nose: ri(4), lips: ri(3), expr: ri(4), makeup: f && ch(0.5) ? 1 + ri(3) : (ch(0.05) ? 4 : 0), scar: ch(0.2) ? 1 + ri(4) : 0, tattoo: ch(0.15) ? 1 + ri(4) : 0, cyber: ch(0.15) ? 1 + ri(9) : 0,
     glasses: ch(0.25) ? [1, 2, 3, 4, 6, 7, 8, 9, 10][ri(9)] : 0, earring: ch(0.3) ? 1 + ri(3) : 0, freckles: ch(0.2) ? 1 + ri(2) : 0, outfitStyle: ri(LOOK.outfitStyles.length), accent: ri(LOOK.accent.length), badge: ch(0.4) ? 1 + ri(4) : 0, bg: ri(5) };
-  return { gender, name: spick(r, f ? NAMES_F : NAMES_M) + ' ' + spick(r, SURNAMES), look };
+  return vielfalt({ gender, name: spick(r, f ? NAMES_F : NAMES_M) + ' ' + spick(r, SURNAMES), look });
 }
 
 // ---------- Rollen-Porträts: Polizei, Piraten, Händler, Bargäste … ----------
@@ -4459,25 +4509,27 @@ function rolePerson(role, r, opt = {}) {
   L.age = pk([1, 1, 2, 2, 3, 1, 2]); L.hat = 0; L.hairAcc = 0; L.patch = ''; delete L.outfitHex;
   const tame = () => { L.makeup = f && ch(0.5) ? pk([1, 2, 3]) : 0; L.tattoo = 0; L.cyber = ch(0.1) ? 2 : 0; L.scar = 0; if (L.glasses === 5) L.glasses = 0; };
   switch (role) {
-    case 'police': tame(); Object.assign(L, { outfitStyle: 1, outfit: pk([0, 8]), accent: 1, badge: 1, bg: 3, patch: 'POLIZEI', hat: ch(0.65) ? 1 : 0, glasses: pk([0, 0, 0, 2, 4]), earring: ch(0.5) ? 3 : 0, expr: pk([0, 1, 1]) }); if (L.hat) { L.hairAcc = 0; if ([2, 3, 7, 13, 14].includes(L.hairStyle)) L.hairStyle = f ? 5 : 10; } if (f && L.makeup === 3) L.makeup = 0; break;
+    case 'police': tame(); Object.assign(L, { outfitStyle: 1, outfit: pk([0, 8]), accent: 1, badge: 1, bg: 3, patch: 'POLIZEI', hat: ch(0.65) ? 1 : 0, glasses: pk([0, 0, 0, 2, 4]), earring: ch(0.5) ? 3 : 0, expr: pk([0, 1, 1]) }); if (L.hat) { L.hairAcc = 0; if ([2, 3, 7, 13, 14, 17, 18, 20, 23, 26, 27].includes(L.hairStyle)) L.hairStyle = f ? 5 : 10; } if (f && L.makeup === 3) L.makeup = 0; break;
+    case 'tru': { tame(); const hat = pk([0, 0, 0, 10, 10, 12, 12, 11]); Object.assign(L, { outfitStyle: 13, slim: 1, outfit: 6, accent: 1, badge: 0, bg: 9, hat, cyber: 0, glasses: ch(0.15) ? pk([6, 7]) : 0, earring: ch(0.6) ? 3 : 0, expr: pk([0, 0, 1, 1, 2]), makeup: f && ch(0.4) ? 2 : 0, freckles: ch(0.2) ? 1 : 0, scar: ch(0.12) ? pk([1, 2]) : 0, face: pk(f ? [0, 2, 5, 6, 8, 9] : [0, 2, 5, 5, 7, 8]) });
+      if (L.hairColor > 3 && L.hairColor < 10) L.hairColor = ri(4); if (!hat) L.hairStyle = pk(f ? [5, 7, 15, 23, 21, 4, 19, 26] : [0, 10, 16, 16, 9, 11, 24, 26, 1]); else L.hairStyle = hat === 11 ? 10 : pk(f ? [5, 5, 21, 25] : [10, 10, 16]); if (!f) L.beard = ch(0.4) ? pk([1, 1, 7, 9]) : 0; break; }
     case 'patrol': tame(); Object.assign(L, { outfitStyle: pk([1, 3]), accent: pk([0, 1]), badge: 2, bg: 3, hat: ch(0.5) ? 2 : 0, earring: ch(0.4) ? 3 : 0, expr: 1 }); if (opt.color) L.outfitHex = shade(opt.color, -0.35); break;
     case 'pirate': case 'smuggler': case 'bounty': case 'boss': {
-      const hard = role !== 'smuggler'; Object.assign(L, { outfitStyle: pk([2, 3, 4, 2]), outfit: pk([1, 3, 6, 9, 10]), accent: pk([3, 6, 0]), bg: hard ? pk([5, 5, 2, 4]) : pk([4, 1, 5]), badge: hard && ch(0.45) ? 3 : 0, expr: pk([3, 1, 1, 0]), makeup: ch(0.15) ? 4 : (f && ch(0.4) ? 2 : 0) });
+      const hard = role !== 'smuggler'; Object.assign(L, { outfitStyle: pk([2, 3, 4, 2, 9, 12]), outfit: pk([1, 3, 6, 9, 10]), accent: pk([3, 6, 0]), bg: hard ? pk([5, 5, 2, 4]) : pk([4, 1, 5]), badge: hard && ch(0.45) ? 3 : 0, expr: pk([3, 1, 1, 0]), makeup: ch(0.15) ? 4 : (f && ch(0.4) ? 2 : 0) });
       L.cyber = ch(hard ? 0.7 : 0.35) ? 1 + ri(9) : 0; L.scar = ch(hard ? 0.65 : 0.3) ? 1 + ri(4) : 0; L.tattoo = ch(0.55) ? 1 + ri(4) : 0; L.glasses = ch(0.18) ? 5 : ch(0.2) ? pk([2, 4]) : 0; if (L.cyber === 1 && L.glasses === 5) L.glasses = 0;
       L.hat = ch(0.3) ? 3 : ch(0.15) ? 4 : 0; L.earring = ch(0.5) ? 1 + ri(2) : 0; if (role === 'boss' || role === 'bounty') { L.age = pk([2, 3, 2]); if (!L.cyber) L.cyber = 1 + ri(4); if (!L.scar) L.scar = 1 + ri(4); }
       if (!f && ch(0.6)) L.beard = pk([1, 2, 5, 7, 4]); break; }
-    case 'merc': case 'hunter': tame(); Object.assign(L, { outfitStyle: pk([3, 2, 3]), outfit: pk([3, 6, 9, 11]), accent: pk([3, 1, 6]), bg: pk([1, 4, 5]), expr: 1, scar: ch(0.6) ? 1 + ri(4) : 0, cyber: ch(0.45) ? 1 + ri(4) : 0, glasses: ch(0.3) ? pk([2, 4, 5]) : 0, hat: ch(0.25) ? 2 : 0, badge: role === 'hunter' && ch(0.5) ? 3 : 0 }); if (!f && ch(0.5)) L.beard = pk([1, 7, 5]); break;
-    case 'trader': tame(); Object.assign(L, { outfitStyle: pk([5, 5, 0, 6]), outfit: pk([4, 9, 0, 8, 12]), accent: 0, badge: 4, bg: pk([1, 1, 0, 3]), glasses: ch(0.25) ? pk([3, 4]) : 0, earring: ch(0.4) ? 3 : 0, hat: ch(0.3) ? 6 : 0, expr: pk([2, 2, 0, 3]) }); L.age = pk([1, 2, 2, 3]); break;
-    case 'tower': tame(); Object.assign(L, { outfitStyle: pk([0, 1]), outfit: pk([0, 8, 3]), accent: pk([2, 1]), badge: 2, bg: pk([0, 3]), earring: 3, glasses: ch(0.3) ? 2 : 0, expr: pk([0, 2]) }); break;
-    case 'mech': case 'miner': tame(); Object.assign(L, { outfitStyle: 6, outfit: pk([4, 3, 9, 11]), accent: pk([0, 3, 2]), bg: 1, hat: ch(0.45) ? (role === 'miner' ? pk([7, 5]) : 7) : 0, glasses: ch(0.35) ? 1 : 0, scar: ch(0.25) ? 1 + ri(3) : 0, cyber: ch(0.25) ? pk([3, 4]) : 0, expr: pk([0, 2, 3]) }); if (!f && ch(0.6)) L.beard = pk([1, 2, 7]); break;
+    case 'merc': case 'hunter': tame(); Object.assign(L, { outfitStyle: pk([3, 2, 3, 9, 12]), outfit: pk([3, 6, 9, 11]), accent: pk([3, 1, 6]), bg: pk([1, 4, 5]), expr: 1, scar: ch(0.6) ? 1 + ri(4) : 0, cyber: ch(0.45) ? 1 + ri(4) : 0, glasses: ch(0.3) ? pk([2, 4, 5]) : 0, hat: ch(0.25) ? 2 : 0, badge: role === 'hunter' && ch(0.5) ? 3 : 0 }); if (!f && ch(0.5)) L.beard = pk([1, 7, 5]); break;
+    case 'trader': tame(); Object.assign(L, { outfitStyle: pk([5, 5, 0, 6, 10, 10, 9, 12, 8]), outfit: pk([4, 9, 0, 8, 12]), accent: 0, badge: 4, bg: pk([1, 1, 0, 3, 6, 7]), glasses: ch(0.25) ? pk([3, 4]) : 0, earring: ch(0.4) ? 3 : 0, hat: ch(0.3) ? 6 : 0, expr: pk([2, 2, 0, 3]) }); L.age = pk([1, 2, 2, 3]); break;
+    case 'tower': tame(); Object.assign(L, { outfitStyle: pk([0, 1, 12, 8]), outfit: pk([0, 8, 3]), accent: pk([2, 1]), badge: 2, bg: pk([0, 3]), earring: 3, glasses: ch(0.3) ? 2 : 0, expr: pk([0, 2]) }); break;
+    case 'mech': case 'miner': tame(); Object.assign(L, { outfitStyle: pk([6, 6, 12, 11]), outfit: pk([4, 3, 9, 11]), accent: pk([0, 3, 2]), bg: pk([1, 7]), hat: ch(0.45) ? (role === 'miner' ? pk([7, 5]) : pk([7, 8, 9])) : 0, glasses: ch(0.35) ? 1 : 0, scar: ch(0.25) ? 1 + ri(3) : 0, cyber: ch(0.25) ? pk([3, 4]) : 0, expr: pk([0, 2, 3]) }); if (!f && ch(0.6)) L.beard = pk([1, 2, 7]); break;
     case 'informant': tame(); Object.assign(L, { outfitStyle: 4, outfit: pk([6, 3, 8]), accent: pk([6, 2]), bg: pk([4, 2]), hat: ch(0.55) ? 4 : 0, glasses: ch(0.4) ? 4 : 0, cyber: ch(0.4) ? pk([2, 4]) : 0, expr: pk([0, 3]) }); break;
-    case 'traveler': tame(); Object.assign(L, { outfitStyle: pk([2, 4, 0]), outfit: ri(LOOK.outfit.length), bg: pk([2, 0, 4]), hat: ch(0.2) ? 6 : 0, expr: pk([2, 0]) }); break;
+    case 'traveler': tame(); Object.assign(L, { outfitStyle: pk([2, 4, 0, 8, 9, 10, 11, 12]), outfit: ri(LOOK.outfit.length), bg: pk([2, 0, 4, 6, 8]), hat: ch(0.3) ? pk([6, 8, 9]) : 0, expr: pk([2, 0]) }); break;
     case 'noble': tame(); Object.assign(L, { outfitStyle: 5, outfit: pk([5, 12, 6, 7]), accent: 0, bg: pk([3, 4]), glasses: ch(0.25) ? 3 : 0, earring: 2, badge: ch(0.4) ? 4 : 0, expr: pk([0, 2]), makeup: f ? pk([1, 2, 3]) : 0, hairAcc: f && ch(0.5) ? pk([1, 3]) : 0 }); L.age = pk([1, 2, 3]); break;
     case 'scientist': tame(); Object.assign(L, { outfitStyle: 7, outfit: pk([0, 3, 8]), accent: pk([2, 4]), bg: pk([3, 4]), glasses: ch(0.5) ? pk([2, 3]) : 0, cyber: ch(0.25) ? 2 : 0, expr: pk([0, 2]) }); break;
     case 'lawyer': tame(); Object.assign(L, { outfitStyle: 5, outfit: pk([6, 8, 3]), accent: pk([1, 0]), bg: 4, glasses: ch(0.35) ? 4 : 0, expr: pk([0, 2]) }); L.age = pk([2, 3, 2]); break;
-    case 'barkeep': tame(); Object.assign(L, { outfitStyle: pk([6, 2]), outfit: pk([10, 1, 6]), accent: pk([0, 3]), bg: 1, expr: pk([2, 3]), tattoo: ch(0.4) ? pk([3, 4]) : 0, scar: ch(0.2) ? 1 : 0 }); if (!f && ch(0.6)) L.beard = pk([2, 7, 3]); break;
+    case 'barkeep': tame(); Object.assign(L, { outfitStyle: pk([6, 2, 10, 10, 8]), outfit: pk([10, 1, 6]), accent: pk([0, 3]), bg: 1, expr: pk([2, 3]), tattoo: ch(0.4) ? pk([3, 4]) : 0, scar: ch(0.2) ? 1 : 0 }); if (!f && ch(0.6)) L.beard = pk([2, 7, 3]); break;
     case 'forger': tame(); Object.assign(L, { outfitStyle: 4, outfit: pk([6, 10]), accent: 0, bg: 5, glasses: pk([3, 3, 4]), hat: ch(0.4) ? 4 : 0, cyber: ch(0.4) ? 4 : 0, expr: 3 }); L.age = pk([2, 3]); break;
-    default: tame(); L.outfitStyle = pk([0, 2, 5, 6, 4]);
+    default: tame(); L.outfitStyle = pk([0, 2, 5, 6, 4, 8, 9, 10, 11, 12]);
   }
   if (f) L.beard = 0;
   return p;
@@ -8033,7 +8085,7 @@ function initGameState(g) {
   if (!g.wantedSys) { g.wantedSys = {}; if (g.wanted) g.wantedSys[g.sys] = g.wanted; }
   delete g.wanted;
   Object.defineProperty(g, 'wanted', { get() { return wantedIn(this.sys); }, set(v) { if (isAnarchy(this.sys)) return; this.wantedSys[this.sys] = Math.max(0, v); }, enumerable: false, configurable: true });
-  initPolitics(g); discInit(g);
+  initPolitics(g); discInit(g); xInit(g);
   g.waypoint = g.waypoint || null; g.ship.ammo = g.ship.ammo || {}; g.ship.parts = g.ship.parts || [];
   g.home = g.home || { slots: 2, ships: [] }; for (const sh of g.home.ships) migrateShip(sh);
   // 0.57.16: neues Energie-Balancing – nichts wird ausgebaut; ist ein Schiff jetzt überlastet, gibt es einen Hinweis
@@ -11071,7 +11123,7 @@ function truFireRange(n) { const T = TRU[n.tru]; return Math.max(800, (T.keep ||
 const TRU_CALL = ['Alpha', 'Bravo', 'Delta', 'Echo', 'Kilo', 'Lima', 'Sierra', 'Tango', 'Viktor', 'Zulu'];
 function truForce() { return W.npcs.filter(n => !n.dead && (n.tru || n.reinf) && !n.wingOf); }
 function truActive() { return mode === 'space' && !G.docked && !isAnarchy(G.sys) && policeHostile(); }
-function truHQ() { return { person: rolePerson('police', seeded('tru-hq-' + G.sys)), kind: 'tru', name: 'T.R.U.-Leitstelle' }; }
+function truHQ() { return { person: rolePerson('tru', seeded('tru-hq-' + G.sys)), kind: 'tru', name: 'T.R.U.-Leitstelle' }; }
 // Wellen planen, vorwarnen und gestaffelt einspringen lassen
 function updateTRU(dt) {
   if (W.truT == null) { W.truT = 14; W.truLvSeen = 0; }
@@ -12557,7 +12609,7 @@ const TRU_TABS = [
   ['overview', '🛡', 'Empfang', 'Hier beginnt der Rundgang'], ['tru_cmd', '🎯', 'Kommandozentrale', 'Lage & Fahndungen'], ['tru_codex', '📜', 'Codex-Halle', 'Die 7 Grundsätze'],
   ['tru_hist', '🏛', 'Ehrenhalle', 'Geschichte der Einheit'], ['tru_hangar', '🚀', 'Hangar', 'Die Schiffe der T.R.U.'], ['bar', '☕', 'Kantine', '„Letzte Warnung“'],
   ['gnet', '📡', 'G-Net', 'Galaxy Net – News'], ['pilot', '👤', 'Pilot', 'Fähigkeiten, Ruf, Missionen'], ['log', '📜', 'Logbuch', 'Was bisher geschah'], ['system', '⚙', 'Menü', 'Speichern, Optionen, Anleitung']];
-function truComm(name, seed, g) { return { person: rolePerson('police', seeded('truhq-' + seed), g ? { gender: g } : {}), kind: 'tru', name }; }
+function truComm(name, seed, g) { return { person: rolePerson('tru', seeded('truhq-' + seed), g ? { gender: g } : {}), kind: 'tru', name }; }
 function truTourMark(k) {
   if (!TRU_TOUR.some(x => x[0] === k)) return; G.flags = G.flags || {}; const T = G.flags.truTour = G.flags.truTour || {}; if (T[k]) return; T[k] = G.day;
   if (TRU_TOUR.every(x => T[x[0]]) && !G.flags.truTourDone) { G.flags.truTourDone = G.day; addXP(150, 'Rundgang durch die BLACK CITADEL'); if (typeof logEvent === 'function') logEvent('Rundgang durch das T.R.U.-Hauptquartier BLACK CITADEL abgeschlossen'); msg('🎖 Rundgang abgeschlossen! Du hast alle Bereiche der BLACK CITADEL besucht.', '#ffd27a'); }
@@ -15614,9 +15666,11 @@ const UO_SIG = [
 ];
 const UO = {}, UO_ALL = {};
 // Freie Umlaufbahn suchen: möglichst weit weg von Planeten. rand = am äußeren Rand des Systems
+// 0.77.0: In den vergrößerten Systemen gleich viele Zufallszahlen ziehen wie früher, damit alle bekannten Objekte dieselben bleiben (Spielstände)
+const UO_ZUG = { schleier: [7], vela: [8], frostkrone: [24, 24], ultima: [18], ruhestatt: [24, 24], schlund: [9], langerschweif: [7], hohlemitte: [7] };
 function uoOrbit(sys, R, edge) {
-  const f = sysF(sys); if (edge) return Math.round((4560 + R() * 260) * f); const S = starOf(sys), i0 = (S ? S.inner || S.sr : 1000) + 420, L = Object.values(LOCS).filter(l => l.sys === sys && !l.parent).concat((DECOR[sys] || []).filter(d => !d.parent)).map(b => [b.orbit, b.r * (b.ring ? 1.4 + 0.62 * b.ring.w : 1.3) + 200]); let best = null;
-  for (let i = 0; i < 24; i++) { const o = i0 + R() * (4000 * f - i0), d = Math.min(9e9, ...L.map(l => Math.abs(l[0] - o) - l[1])); if (!best || d > best[1]) best = [o, d]; if (d > 160 && i > 5) break; } return Math.round(best[0]);
+  const f = sysF(sys); if (edge) return Math.round((4560 + R() * 260) * f); const S = starOf(sys), i0 = (S ? S.inner || S.sr : 1000) + 420, L = Object.values(LOCS).filter(l => l.sys === sys && !l.parent).concat((DECOR[sys] || []).filter(d => !d.parent)).map(b => [b.orbit, b.r * (b.ring ? 1.4 + 0.62 * b.ring.w : 1.3) + 200]); let best = null; const zug = UO_ZUG[sys] && UO_ZUG[sys].shift();
+  for (let i = 0; i < 24; i++) { const o = i0 + R() * (4000 * f - i0), d = Math.min(9e9, ...L.map(l => Math.abs(l[0] - o) - l[1])); if (!best || d > best[1]) best = [o, d]; if (zug ? i + 1 >= zug : d > 160 && i > 5) break; } return Math.round(best[0]);
 }
 (() => { // Verteilung: die meisten Systeme haben zwei bis vier Objekte, manche fast nichts
   let nm = 0; const MUST = { ruhestatt: 'rrw', nirgendwo: 's', schlund: 'p', oktant: 'q', funkenmeer: 'kkk', sternwiege: 'w', novarest: 'h', ascheperle: 'h', doppelkern: 'a', hohlemitte: 'r', methusalem: 'r', kalteglut: 'k', grenz: 'r', schleier: 'q', vela: 'p', tortuga: 'r', ultima: 'r', langerschweif: 'r', gezeitenarm: 'a', glacis: 'k', sol: 'v', perihelia: 'k', aschewind: 'k', basar: 'w' };
@@ -15652,9 +15706,9 @@ function uoClick(w) { for (const o of uoList(G.sys)) { if (o.t === 'wolke' || o.
 const UO_SPR = { sys: null, m: {} };
 function uoSprite(o) {
   if (UO_SPR.sys !== o.sys) { UO_SPR.sys = o.sys; UO_SPR.m = {}; } if (UO_SPR.m[o.id]) return UO_SPR.m[o.id];
-  const big = o.t === 'wolke', q = big ? 1 : UO_SAT.includes(o.t) || o.t === 'quelle' ? 3 : 1.6, S = big ? 512 : Math.ceil(o.r * 2.8 * q), c = UO_SPR.m[o.id] = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), R = seeded('bild' + o.id); x.translate(S / 2, S / 2);
+  const big = o.t === 'wolke', q = big || o.t === 'truemmer' ? 1 : UO_SAT.includes(o.t) || o.t === 'quelle' ? 3 : 1.6, S = big ? 512 : Math.ceil(o.r * 2.8 * q), c = UO_SPR.m[o.id] = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), R = seeded('bild' + o.id); x.translate(S / 2, S / 2);
   if (big) { for (let i = 0; i < 90; i++) { const a = R() * TAU, d = o.huelle ? 150 + R() * 62 : Math.pow(R(), 0.8) * 150, r = (o.huelle ? 26 : 50) + R() * 60, px = Math.cos(a) * d * (o.huelle ? 1 : 1.1), py = Math.sin(a) * d * (o.huelle ? 0.92 : 0.6), g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, o.col[i % 3 ? 0 : 1] + (o.huelle ? '24' : '1c')); g.addColorStop(1, o.col[0] + '00'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill(); } return c; }
-  x.scale(q, q); if (UO_RUIN.includes(o.t)) paintRuin(x, o.r, o, R); else if (UO_SAT.includes(o.t)) paintSat(x, o.r, o, R); else if (o.t === 'quelle') paintSource(x, o.r, o, R); const dim = SYSTEMS[o.sys].dim || 0; if (dim) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(2,4,12,${dim})`; x.fillRect(-S, -S, S * 2, S * 2); } return c;
+  x.scale(q, q); if (UO_PAINT[o.t]) UO_PAINT[o.t](x, o.r, o, R); else if (UO_RUIN.includes(o.t)) paintRuin(x, o.r, o, R); else if (UO_SAT.includes(o.t)) paintSat(x, o.r, o, R); else if (o.t === 'quelle') paintSource(x, o.r, o, R); const dim = SYSTEMS[o.sys].dim || 0; if (dim) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(2,4,12,${dim})`; x.fillRect(-S, -S, S * 2, S * 2); } return c;
 }
 function plate(x, X, Y, w, h, R, col) { // Hüllenteil mit Platten, Ruß und dunklen Fenstern
   const g = x.createLinearGradient(0, Y, 0, Y + h); g.addColorStop(0, shade(col, 0.14)); g.addColorStop(0.45, col); g.addColorStop(1, shade(col, -0.2)); x.fillStyle = g; x.fillRect(X, Y, w, h); x.strokeStyle = 'rgba(8,10,16,0.55)'; x.lineWidth = 0.7; const n = Math.max(2, Math.round(w / 11)); for (let i = 1; i < n; i++) { x.beginPath(); x.moveTo(X + w * i / n, Y); x.lineTo(X + w * i / n, Y + h); x.stroke(); } x.strokeRect(X, Y, w, h);
@@ -15699,9 +15753,10 @@ function drawComet(c, o, p, z) {
 function uoVel(o) { const t = G.clock; G.clock = t + 1; const b = uoPos(o); G.clock = t; const a = uoPos(o); return { x: b.x - a.x, y: b.y - a.y }; }
 function drawObjects(c, z, layer) { // layer 0: hinter den Planeten (Gaswolken), 1: davor
   for (const o of uoList(G.sys)) { if ((o.t === 'wolke') !== (layer === 0)) continue; const p = uoPos(o); if (o.t === 'komet') { drawComet(c, o, p, z); uoLabel(c, o, p, z); continue; } if (!inView(p, o.r * 1.5 + 80, z)) continue;
+    if (UO_DRAW[o.t]) { UO_DRAW[o.t](c, o, p, z); uoLabel(c, o, p, z); continue; }
     if (o.t === 'wolke') { const s = uoSprite(o), q = o.r * 1.35; c.save(); c.translate(p.x, p.y); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.62; c.rotate(W.t * 0.002 + o.a0); c.drawImage(s, -q, -q, q * 2, q * 2); c.globalAlpha = 0.34; c.rotate(W.t * -0.005 + 2); c.drawImage(s, -q * 0.8, -q * 0.8, q * 1.6, q * 1.6); c.restore(); continue; }
     if (o.t === 'anomalie') { c.save(); c.translate(p.x, p.y); const g = c.createRadialGradient(0, 0, o.r * 0.1, 0, 0, o.r); g.addColorStop(0, 'rgba(2,3,10,0.85)'); g.addColorStop(0.45, 'rgba(2,3,10,0.4)'); g.addColorStop(1, 'rgba(2,3,10,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, o.r, 0, TAU); c.fill(); c.strokeStyle = '#cfe0ff'; for (let i = 0; i < 26; i++) { const q = o.r * (0.32 + (i * 37 % 29) / 29 * 0.66), a = i * 2.4 + W.t * 0.05 * (1.2 - q / o.r); c.globalAlpha = (0.12 + (i % 5) * 0.06) * (1 - q / o.r * 0.6); c.lineWidth = 1 + i % 3 * 0.6; c.beginPath(); c.arc(0, 0, q * (1 + 0.02 * Math.sin(W.t * 0.5 + i)), a, a + 0.12 + 0.35 * (1 - q / o.r)); c.stroke(); } c.restore(); uoLabel(c, o, p, z); continue; }
-    if (o.hid && !discKnown('o:' + o.id) && o.form === 'echo') continue; const s = uoSprite(o), q = o.r * 1.4, h = hashStr(o.id), spin = o.st >= 2 || o.t === 'quelle' ? 0.05 : 0.012; c.save(); c.translate(p.x, p.y);
+    if (o.hid && !discKnown('o:' + o.id) && o.form === 'echo') continue; const s = uoSprite(o), q = o.r * 1.4, h = hashStr(o.id), spin = o.t === 'truemmer' ? 0.003 : o.t === 'relikt' ? 0.006 : o.st >= 2 || o.t === 'quelle' ? 0.05 : 0.012; c.save(); c.translate(p.x, p.y);
     if (o.form === 'echo') { c.strokeStyle = '#a8c8ff'; for (let i = 0; i < 3; i++) { const u = (W.t * 0.12 + i / 3) % 1; c.globalAlpha = 0.16 * (1 - u); c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 12 + u * 90, 0, TAU); c.stroke(); } c.restore(); uoLabel(c, o, p, z); continue; }
     c.rotate(o.parent ? (h % 9) * 0.1 : h % 628 / 100 + W.t * spin * (h % 2 ? 1 : -1)); c.drawImage(s, -q, -q, q * 2, q * 2); const dim = SYSTEMS[G.sys].dim || 0; if (o.st === 4 || o.t === 'quelle' && o.form !== 'kugel' || UO_SAT.includes(o.t) && o.st < 2) { const b = Math.sin(W.t * (o.st === 4 ? 1.3 : 2.2) + h) > 0.82 ? 1 : 0.08; c.globalAlpha = b; c.fillStyle = o.st === 4 ? '#ffb060' : '#ff6a5a'; c.shadowColor = c.fillStyle; c.shadowBlur = 14; c.beginPath(); c.arc(0, -o.r * (o.t === 'sender' ? 0.95 : o.form === 'boje' ? 0.98 : 0.3), Math.max(1.6, o.r * 0.03), 0, TAU); c.fill(); c.shadowBlur = 0; } c.restore(); uoLabel(c, o, p, z); }
 }
@@ -15715,13 +15770,88 @@ function updateObjects(dt) {
   if (W.novaAt && (W.novaAt -= dt) <= 0) { W.novaAt = 0; W.nova = { t: 0, x: rand(0.15, 0.8), y: rand(0.15, 0.6), c: pick(['#cfe0ff', '#fff0d0', '#ffd0e0']) }; msg('✨ Weit entfernt leuchtet ein Stern auf. Eine Sternenexplosion, ihr Licht war lange unterwegs.', '#e8e0ff'); discAdd('e:nova:' + G.sys); }
   if (W.nova && (W.nova.t += dt) > 75) W.nova = null;
   for (const o of uoList(G.sys)) if (o.t === 'anomalie' && !W.tow) { const p = uoPos(o), dx = p.x - G.pos.x, dy = p.y - G.pos.y, d = Math.hypot(dx, dy) || 1; if (d < o.r * 2.4) { const f = 46 * Math.sin(Math.min(1, d / (o.r * 2.4)) * Math.PI); G.vel.x += (dx / d * 0.4 - dy / d) * f * dt; G.vel.y += (dy / d * 0.4 + dx / d) * f * dt; } }
-  if ((W.uoT -= dt) <= 0) { W.uoT = 0.4; discNear(); }
+  if ((W.uoT -= dt) <= 0) { W.uoT = 0.4; discNear(); xTick(); }
 }
 function drawNova(c, Wd, H) { const N = W.nova; if (!N) return; const u = N.t, k = u < 5 ? easeInOut(u / 5) : Math.exp(-(u - 5) / 22), x = N.x * Wd - W.cam.x * 0.012, y = N.y * H - W.cam.y * 0.012, r = 10 + 46 * k; c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(0.12, N.c + 'cc'); g.addColorStop(1, N.c + '00'); c.globalAlpha = k; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); if (u > 6) { c.globalAlpha = 0.28 * Math.exp(-(u - 6) / 26); c.strokeStyle = N.c; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, (u - 6) * 1.1 + 6, 0, TAU); c.stroke(); } c.restore(); }
-function drawObjectsMini(c, mx, my, sc) { // Radar: bekannte Objekte als kleiner Punkt, laufendes Signal als weicher Kreis
+function drawObjectsMini(c, mx, my, sc) { xRadar(c, mx, my, sc); // Radar: bekannte Objekte als kleiner Punkt, laufendes Signal als weicher Kreis
   for (const o of uoList(G.sys)) { if (o.t === 'wolke' || !discKnown('o:' + o.id)) continue; const p = uoPos(o); c.fillStyle = 'rgba(170,205,230,0.8)'; c.beginPath(); c.arc(mx + p.x * sc, my + p.y * sc, 1.7, 0, TAU); c.fill(); }
   if (W.sig && !discKnown('o:' + W.sig.id)) { const p = uoPos(W.sig), h = hashStr(W.sig.id), F = 420 * sysF(G.sys), x = mx + (p.x + (h % 100 / 100 - 0.5) * F) * sc, y = my + (p.y + ((h >> 8) % 100 / 100 - 0.5) * F) * sc; for (let i = 0; i < 2; i++) { const u = (W.t * 0.35 + i / 2) % 1; c.strokeStyle = `rgba(140,240,215,${0.6 * (1 - u)})`; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 3 + u * 13, 0, TAU); c.stroke(); } }
 }
+
+// ===================== NEUE FUNDE (0.77.0, Wunsch von Kris: mehr Elemente zum Erkunden) =====================
+// Ergänzt 4zi_objekte.js. Eigener Zufall und eigene Kennungen (sys_xN), damit alle bisherigen Objekte ihre Namen und Nummern behalten. Neue Systeme bekommen automatisch Funde.
+Object.assign(UO_TYP, { wrack: ['Schiffswrack', '🚢'], truemmer: ['Altes Schlachtfeld', '🛡'], relikt: ['Fremdes Bauwerk', '🗿'], kristall: ['Kristallformation', '💎'], schwarm: ['Leuchtschwarm', '🪼'], klein: ['Kleinplanet', '🪨'], faden: ['Plasmabogen', '🌠'] });
+const UO_X = ['wrack', 'truemmer', 'relikt', 'kristall', 'schwarm', 'klein', 'faden'];
+const UO_XCAT = { wrack: 'ast', relikt: 'ast', truemmer: 'ast', kristall: 'pha', schwarm: 'pha', klein: 'pha', faden: 'pha' };
+const UO_XTX = { // je Form: [Bezeichnung, Zustand, Text]
+  wrack: { frachter: [['Frachter', 'Laderaum offen, Ladung fort', 'Die Laderäume stehen offen. Wer auch immer die Ladung geholt hat, hat sich Zeit gelassen und die Türen festgebunden.'], ['Frachter', 'Triebwerk ausgebrannt', 'Das Triebwerk ist in einem einzigen Moment ausgebrannt. Im Logbuch steht als letzter Eintrag: „Rettungsschiff in Sicht.“'], ['Frachter', 'Ladung noch an Bord', 'Der Laderaum ist voller Schuhe, vierzigtausend Paar, alle dieselbe Größe. Auf den Frachtpapieren steht nur: „dringend“.'], ['Frachter', 'Hülle weitgehend dicht', 'In der Kombüse steht ein gedeckter Tisch für sechs. Die Teller sind mit Magneten befestigt und stehen noch genau an ihrem Platz.'], ['Frachter', 'Mittelteil fehlt', 'Bug und Heck treiben nebeneinander her, als hätten sie sich nicht trennen wollen.']],
+    siedler: [['Siedlerschiff', 'Hülle dicht, Schlafkammern leer', 'Vierhundert Schlafkammern, alle leer und sauber gemacht. Die Siedler sind offenbar angekommen, nur eben nicht mit diesem Schiff.'], ['Siedlerschiff', 'In zwei Teile zerbrochen', 'An der Wand der Messe hängen noch gemalte Bilder von einer grünen Welt. Kein Planet in der Nähe sieht so aus.'], ['Siedlerschiff', 'Gewächshaus noch grün', 'Die Pflanzen im Gewächshaus haben überlebt und wachsen inzwischen durch drei Decks. Die Menschen sind längst weitergezogen.'], ['Siedlerschiff', 'Ohne Energie', 'Neben der Schleuse ist eine Liste mit Geburten eingeritzt. Der letzte Name ist noch nicht zu Ende geschrieben, darunter steht aber: „Gelandet!“']],
+    kreuzer: [['Kreuzer', 'Bug fehlt', 'Ein Kriegsschiff ohne Hoheitszeichen. Jemand hat sie sorgfältig abgeschliffen, bevor das Schiff aufgegeben wurde.'], ['Kreuzer', 'Schwer getroffen', 'Die Treffer liegen alle auf einer Seite. Das Schiff muss sich zwischen etwas und seinen Gegner gestellt haben.'], ['Kreuzer', 'Entwaffnet', 'Alle Geschütze wurden ordentlich ausgebaut. In der Waffenkammer hat jemand stattdessen eine kleine Bibliothek eingerichtet.'], ['Kreuzer', 'Reaktor abgeschaltet', 'Der Reaktor wurde von Hand heruntergefahren, Schritt für Schritt nach Vorschrift. Die Besatzung hatte es nicht eilig.']] },
+  truemmer: { feld: [['Schlachtfeld', 'Seit Jahrhunderten unverändert', 'Hunderte Wrackteile zweier Flotten. Keine Akte nennt die Schlacht, und keine Fraktion will dabei gewesen sein.'], ['Trümmerfeld', 'Driftet langsam auseinander', 'Die Teile gehören zu Schiffen, die nie zur selben Zeit geflogen sind. Hier wurde wohl mehr als einmal gekämpft.'], ['Schrottring', 'Driftet langsam auseinander', 'Alles hier wurde sorgfältig zerlegt und sortiert. Dann hörte die Arbeit von einem Tag auf den anderen auf.'], ['Schiffsfriedhof', 'Ruhig', 'Hier haben Piloten ihre alten Schiffe absichtlich zurückgelassen. An manchen Rümpfen hängen Blumen aus Draht.'], ['Trümmerfeld', 'Erst wenige Jahrzehnte alt', 'Alle Teile stammen von derselben Station. Der Uhr in der Zentrale nach ging es sehr schnell.'], ['Schlachtfeld', 'Magnetisch aufgeladen', 'Die Wrackteile ziehen einander an und bilden langsam Klumpen. In einer Million Jahren ist hier ein Mond aus Eisen.']] },
+  relikt: { ring: [['Der stille Ring', 'Älter als jede bekannte Kultur', 'Ein geschlossener Ring ohne Naht. Er ist einige Grad wärmer als der Raum um ihn herum, und niemand weiß, warum.'], ['Das Tor ohne Ziel', 'Unbeschädigt, ohne Funktion', 'Es sieht aus wie ein Sprungtor, ist aber Millionen Jahre älter als das erste. Wer hindurchfliegt, kommt auf der anderen Seite wieder heraus. Meistens lacht dann jemand nervös.'], ['Die Krone', 'Zwölf Zacken, eine fehlt', 'Zwölf Lichter saßen einmal auf diesem Ring. Elf brennen noch, seit wann, lässt sich nicht messen.']],
+    saeule: [['Die Säulen', 'Unbeschädigt', 'Fünf Säulen in genau gleichem Abstand. Von oben gesehen zeigen sie die Lage der nächsten Sterne, so wie sie vor vierzigtausend Jahren standen.'], ['Die Fünf Schweigenden', 'Unbeschädigt', 'Kommt ein Schiff näher, wird der Funk leise, bis nichts mehr zu hören ist. Kein Defekt, nur Stille. Viele Piloten bleiben eine Weile.'], ['Die Finger', 'Alle zeigen zum Stern', 'Fünf Pfeiler, die sich mit dem Stern drehen, als würden sie ihm folgen. Einen Antrieb hat niemand gefunden.']],
+    gitter: [['Der offene Würfel', 'Eine Kante fehlt', 'Ein Würfel nur aus Kanten, jede so lang wie ein Kreuzer. Licht, das hindurchfällt, kommt eine Winzigkeit zu früh auf der anderen Seite an.'], ['Das leere Haus', 'Eine Kante fehlt', 'Im Inneren des Würfels gibt es keinen Staub, nicht ein einziges Korn. Etwas räumt dort auf.'], ['Der Rahmen', 'Eine Kante fehlt', 'Eine Künstlerin nannte ihn „das ehrlichste Bild des Universums“. Er zeigt immer genau das, was dahinter ist.']],
+    spirale: [['Die Treppe', 'Dreht sich in elf Tagen einmal', 'Eine Spirale aus Stufen, viel zu hoch für Menschen. Die oberste ist abgenutzt, als hätte dort lange jemand gestanden.'], ['Das Schneckenhaus', 'Wächst nicht mehr', 'Jede Platte ist genau um denselben Teil größer als die vorige. In Muscheln auf der Erde findet man dieselbe Regel.'], ['Die Schallplatte', 'Unbeschädigt', 'In die Platten sind feine Rillen geritzt. Abgespielt ergeben sie ein tiefes Summen, das den meisten Menschen seltsam bekannt vorkommt.']] },
+  kristall: { rosen: [['Kristallrose', 'Wächst noch, etwa einen Meter im Jahrhundert', 'Kristalle, die ohne Schwerkraft nach allen Seiten gewachsen sind. Im Licht des Sterns werfen sie kleine Regenbögen.'], ['Kristallrose', 'Mit feinen Rissen', 'Beim Abkühlen springen winzige Splitter ab. Mit dem Ohr an der Bordwand hört man ein helles Klingen.'], ['Kristallnadel', 'Unbeschädigt', 'Alle großen Kristalle zeigen in dieselbe Richtung. Dort liegt nichts, jedenfalls heute nicht mehr.'], ['Kristallgarten', 'Von Menschen beschnitten', 'Jemand hat die Spitzen in Form geschnitten, sehr geschickt und sehr geduldig. Eine Unterschrift fehlt.'], ['Kristallrose', 'Leuchtet schwach nach', 'Sie speichert das Licht des Sterns und gibt es stundenlang wieder ab. Alte Piloten haben sie als Leuchtfeuer benutzt.']] },
+  schwarm: { quallen: [['Leuchtschwarm', 'Lebendig', 'Kleine leuchtende Wesen, die vom Licht des Sterns leben. Kommt ein Schiff näher, rücken sie zusammen und werden heller.'], ['Wanderschwarm', 'Lebendig, zieht weiter', 'Biologen streiten, ob es viele Tiere sind oder ein einziges. Dem Schwarm scheint die Frage nicht wichtig zu sein.'], ['Glimmschwarm', 'Lebendig, schläft gerade', 'Die Wesen blinken langsam und alle im gleichen Takt. Forscher haben den Takt gemessen: Er entspricht dem Pulsschlag eines schlafenden Menschen.'], ['Leuchtschwarm', 'Lebendig, mit vielen Jungtieren', 'Die kleinsten sind kaum größer als eine Hand und haben es immer eilig. Die großen warten auf sie.'], ['Wanderschwarm', 'Lebendig, sehr alt', 'Schon die ersten Siedler haben diesen Schwarm in ihre Karten gezeichnet. Er zieht jedes Jahr dieselbe Bahn.']] },
+  klein: { solo: [['Kleinplanet', 'Ohne Atmosphäre', 'Zu klein für eine Karte, zu groß für einen Namen im Asteroidenregister. Jemand hat trotzdem eine Fahne aufgestellt.'], ['Kleinplanet', 'Von alten Einschlägen gezeichnet', 'Jeder Krater ist älter als die Menschheit. Der jüngste hat noch einen hellen Rand.'], ['Kleinplanet', 'Mit verlassener Hütte', 'Auf der Oberfläche steht eine einzelne Hütte mit Blick auf den Stern. An der Tür hängt ein Schild: „Ruhetag“.'], ['Kleinplanet', 'Innen hohl', 'Radarmessungen zeigen große Hohlräume. Ob die Natur sie geschaffen hat, steht in keinem Bericht.'], ['Kleinplanet', 'Mit Reifen übersät', 'Hier wurde einmal ein Rennen gefahren. Die Spuren im Staub sehen aus wie von gestern, sie sind neunzig Jahre alt.']], duo: [['Doppelwelt', 'Umkreisen sich in neun Stunden', 'Zwei winzige Welten, die umeinander tanzen. Wer auf der einen steht, sieht die andere den halben Himmel füllen.'], ['Doppelwelt', 'Durch eine Staubbrücke verbunden', 'Zwischen beiden fließt feiner Staub hin und her wie in einer Sanduhr, die niemand umdrehen muss.']] },
+  faden: { bogen: [['Plasmabogen', 'Flackert seit Jahrtausenden', 'Heißes Gas, gefangen in einem unsichtbaren Magnetfeld. Der Bogen ist länger als ein Mond breit ist und dabei dünn wie ein Schleier.'], ['Lichtbrücke', 'Stabil', 'Ein Band aus leuchtendem Gas ohne Anfang und Ende. Die Instrumente zeigen dort Strom an, aber keine Quelle.'], ['Plasmabogen', 'Pulsiert langsam', 'Alle paar Minuten läuft eine Welle durch das Gas. Piloten stellen danach gern ihre Uhren, obwohl sie nie genau geht.'], ['Sternenfaden', 'Rest eines Ausbruchs', 'Ein Stück Sternenfeuer, das vor langer Zeit herausgeschleudert wurde und einfach nicht erlöschen will.'], ['Lichtbrücke', 'Wird mit den Jahren blasser', 'Alte Aufnahmen zeigen das Band doppelt so hell. In einigen Jahrhunderten wird nur noch die Erinnerung daran leuchten.']] },
+};
+(() => {
+  const RELIKT = { schleier: ['ring', 0], schlund: ['ring', 1], perlenbogen: ['ring', 2], glacis: ['saeule', 0], nirgendwo: ['saeule', 1], kronentor: ['saeule', 2], wyrm: ['gitter', 0], hohlemitte: ['gitter', 1], brueckenlicht: ['gitter', 2], methusalem: ['spirale', 0], ultima: ['spirale', 1], funkenmeer: ['spirale', 2] }; // fremde Bauwerke bleiben selten: jedes gibt es genau einmal
+  const R0 = { wrack: r => 80 + r() * 80, truemmer: r => 420 + r() * 220, relikt: r => 90 + r() * 60, kristall: r => 70 + r() * 50, schwarm: r => 200 + r() * 120, klein: r => 70 + r() * 50, faden: r => 420 + r() * 260 }; let nm = 7; const cnt = {}, used = {};
+  const frei = (sys, R, r, edge) => { // Umlaufbahn mit Abstand zu Stern und Planeten, große Funde werden notfalls kleiner
+    const f = sysF(sys), S = starOf(sys), i0 = S ? Math.max(S.inner || 0, S.sr) : 300, B = sysBodies(sys).filter(b => !b.parent && b.orbit); let best = [-1e9, 0];
+    for (let i = 0; i < 70; i++) { const o = edge && i < 8 ? (4350 + R() * 450) * f : i0 + 150 + R() * (4700 * f - i0 - 150), d = Math.min(o - i0 - 70, 4900 * f - o + r, ...B.map(b => Math.abs(b.orbit - o) - b.r - 50)) - r; if (d > best[0]) best = [d, o]; if (d > 90) break; }
+    return [Math.round(best[1]), best[0] < 0 ? Math.max(45, Math.floor(r + best[0])) : r];
+  };
+  for (const sys in SYSTEMS) {
+    const R = seeded('funde' + sys), f = sysF(sys), n = f >= 2.6 && sys !== 'sol' ? 6 : f >= 2 ? 4 : f >= 1 ? 3 : 2; let bag = [];
+    for (let i = 0; i < n; i++) {
+      if (!bag.length) bag = UO_X.filter(q => q !== 'relikt' && !(sys === 'sol' && q === 'schwarm')); const rel = i === 0 && RELIKT[sys], t = rel ? 'relikt' : bag.splice(Math.floor(R() * bag.length), 1)[0];
+      const form = rel ? rel[0] : spick(R, Object.keys(UO_XTX[t])), VL = UO_XTX[t][form], V = VL[rel ? rel[1] : (cnt[form] = (cnt[form] == null ? Math.floor(R() * VL.length) : cnt[form] + 1)) % VL.length], nam = () => `${V[0]} ${UO_NAMES[(nm += 11) % UO_NAMES.length]}`; let own = t === 'relikt' ? V[0] : nam(); while (used[own]) own = nam(); used[own] = 1;
+      const o = { id: `${sys}_x${i}`, sys, t, x: 1, form, a0: R() * TAU, name: own, txt: V[2], zustand: V[1], r: 0, orbit: 0, still: t === 'truemmer' || t === 'faden' || t === 'relikt' ? 1 : 0, tint: Math.floor(R() * 4) };
+      [o.orbit, o.r] = frei(sys, R, Math.round(R0[t](R)), R() < 0.3);
+      UO[sys].push(o); UO_ALL[o.id] = o;
+    }
+  }
+})();
+// ---------- Bilder ----------
+function xShard(x, a, l, w, c) { x.save(); x.rotate(a); const g = x.createLinearGradient(0, -w, 0, w); g.addColorStop(0, shade(c, 0.28)); g.addColorStop(0.48, c); g.addColorStop(0.52, shade(c, -0.12)); g.addColorStop(1, shade(c, -0.3)); x.fillStyle = g; x.beginPath(); x.moveTo(0, -w * 0.7); x.lineTo(l * 0.78, -w); x.lineTo(l, 0); x.lineTo(l * 0.78, w); x.lineTo(0, w * 0.7); x.closePath(); x.fill(); x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 0.7; x.beginPath(); x.moveTo(0, 0); x.lineTo(l, 0); x.moveTo(l * 0.78, -w); x.lineTo(l * 0.72, 0); x.lineTo(l * 0.78, w); x.stroke(); x.restore(); }
+function xRock(x, X, Y, r, R, c) {
+  const p = Array.from({ length: 26 }, () => 0.93 + R() * 0.09); x.save(); x.translate(X, Y); x.beginPath(); p.forEach((k, i) => x.lineTo(Math.cos(i / 26 * TAU) * r * k, Math.sin(i / 26 * TAU) * r * k)); x.closePath(); const g = x.createRadialGradient(-r * 0.4, -r * 0.4, r * 0.1, 0, 0, r * 1.1); g.addColorStop(0, shade(c, 0.14)); g.addColorStop(0.6, c); g.addColorStop(1, shade(c, -0.32)); x.fillStyle = g; x.fill(); x.clip();
+  for (let i = 0; i < 17; i++) { const a = R() * TAU, d = r * Math.sqrt(R()) * 0.9, q = r * (0.05 + R() * R() * 0.24), px = Math.cos(a) * d, py = Math.sin(a) * d; x.fillStyle = 'rgba(0,0,0,0.25)'; x.beginPath(); x.ellipse(px, py, q, q * 0.9, 0, 0, TAU); x.fill(); x.strokeStyle = 'rgba(255,255,255,0.16)'; x.lineWidth = Math.max(0.8, q * 0.12); x.beginPath(); x.arc(px, py, q, 0.3, 2.4); x.stroke(); } x.restore();
+}
+const UO_PAINT = {
+  wrack(x, r, o, R) {
+    const col = ['#6a6e78', '#74685c', '#5c6872', '#6e6470'][o.tint], q = r * 0.95, bits = n => { for (let i = 0; i < n; i++) { const a = R() * TAU, d = r * (0.75 + R() * 0.55), s = r * (0.015 + R() * 0.04); x.save(); x.translate(Math.cos(a) * d, Math.sin(a) * d * 0.8); x.rotate(R() * 6); x.fillStyle = shade(col, -0.12 - R() * 0.16); x.fillRect(-s, -s * 0.45, s * 2, s * 0.9); x.restore(); } };
+    if (o.form === 'frachter') { x.strokeStyle = shade(col, -0.15); x.lineWidth = r * 0.05; x.beginPath(); x.moveTo(-q * 0.8, 0); x.lineTo(q * 0.75, 0); x.stroke(); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) if (R() < 0.78) plate(x, -q * 0.62 + i * q * 0.3, s < 0 ? -q * 0.3 : q * 0.04, q * 0.27, q * 0.26, R, shade(col, (R() - 0.5) * 0.12)); plate(x, q * 0.62, -q * 0.16, q * 0.32, q * 0.32, R, col); plate(x, -q, -q * 0.2, q * 0.3, q * 0.4, R, shade(col, -0.08)); }
+    else if (o.form === 'siedler') { for (let i = 0; i < 6; i++) { if (i === 3 && o.zustand.startsWith('In zwei')) { x.translate(q * 0.12, q * 0.16); x.rotate(0.2); } plate(x, -q * 0.95 + i * q * 0.31, -q * (0.16 + 0.05 * (i % 2)), q * 0.28, q * (0.32 + 0.1 * (i % 2)), R, col); } x.strokeStyle = shade(col, -0.1); x.lineWidth = r * 0.045; x.beginPath(); x.ellipse(-q * 0.1, 0, q * 0.12, q * 0.55, 0, 0.2, TAU - 0.9); x.stroke(); }
+    else { x.fillStyle = shade(col, -0.1); x.beginPath(); x.moveTo(-q, -q * 0.34); x.lineTo(q * 0.3, -q * 0.2); x.lineTo(q * 0.5, -q * 0.05); x.lineTo(q * 0.36, q * 0.05); x.lineTo(q * 0.52, q * 0.12); x.lineTo(q * 0.26, q * 0.22); x.lineTo(-q, q * 0.34); x.lineTo(-q * 0.82, 0); x.closePath(); x.fill(); plate(x, -q * 0.8, -q * 0.15, q * 0.95, q * 0.3, R, col); plate(x, -q * 0.55, -q * 0.42, q * 0.34, q * 0.2, R, shade(col, 0.04)); plate(x, -q * 0.3, q * 0.22, q * 0.3, q * 0.18, R, shade(col, -0.05)); for (let i = 0; i < 7; i++) { const X = -q * 0.7 + R() * q, Y = (R() - 0.5) * q * 0.4, g = x.createRadialGradient(X, Y, 0, X, Y, q * 0.1); g.addColorStop(0, '#050506'); g.addColorStop(1, 'rgba(20,14,10,0)'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, q * 0.1, 0, TAU); x.fill(); } }
+    bits(16);
+  },
+  relikt(x, r, o, R) {
+    const c = ['#5a6274', '#6c6252', '#4e6866', '#64586e'][o.tint], gl = ['#8ad8ff', '#ffd08a', '#8affd8', '#d0a8ff'][o.tint], line = f => { x.save(); x.strokeStyle = gl; x.shadowColor = gl; x.shadowBlur = 5; x.globalAlpha = 0.7; x.lineWidth = 1; x.beginPath(); f(); x.stroke(); x.restore(); };
+    if (o.form === 'ring') { for (const [w, k] of [[0.24, -0.2], [0.19, 0], [0.07, 0.14]]) { x.strokeStyle = shade(c, k); x.lineWidth = r * w; x.beginPath(); x.ellipse(0, 0, r * 0.84, r * 0.8, 0, 0, TAU); x.stroke(); } for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; line(() => { x.moveTo(Math.cos(a) * r * 0.77, Math.sin(a) * r * 0.73); x.lineTo(Math.cos(a + 0.12) * r * 0.9, Math.sin(a + 0.12) * r * 0.86); }); } }
+    else if (o.form === 'saeule') { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU - 1.57, X = Math.cos(a) * r * 0.72, Y = Math.sin(a) * r * 0.72; x.save(); x.translate(X, Y); x.rotate(a + 1.57); const g = x.createLinearGradient(-r * 0.12, 0, r * 0.12, 0); g.addColorStop(0, shade(c, 0.2)); g.addColorStop(1, shade(c, -0.26)); x.fillStyle = g; x.beginPath(); x.moveTo(-r * 0.1, r * 0.3); x.lineTo(-r * 0.075, -r * 0.26); x.lineTo(0, -r * 0.34); x.lineTo(r * 0.075, -r * 0.26); x.lineTo(r * 0.1, r * 0.3); x.closePath(); x.fill(); line(() => { x.moveTo(0, r * 0.22); x.lineTo(0, -r * 0.18); }); x.restore(); } }
+    else if (o.form === 'gitter') { const P = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]].map(([a, b, d]) => { const X = a * 0.83 + d * 0.56, Z = -a * 0.56 + d * 0.83, Y = b * 0.88 - Z * 0.47; return [X * r * 0.56, Y * r * 0.56, Z]; }), E = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [0, 4], [1, 5], [2, 6], [3, 7]]; E.sort((a, b) => P[a[0]][2] + P[a[1]][2] - P[b[0]][2] - P[b[1]][2]); for (const [a, b] of E) { const k = (P[a][2] + P[b][2]) * 0.05; x.strokeStyle = shade(c, k); x.lineWidth = r * 0.085; x.beginPath(); x.moveTo(P[a][0], P[a][1]); x.lineTo(P[b][0], P[b][1]); x.stroke(); line(() => { x.moveTo(P[a][0], P[a][1]); x.lineTo(P[b][0], P[b][1]); }); } }
+    else { for (let i = 0; i < 26; i++) { const a = i * 0.42, d = r * (0.14 + i * 0.031), s = r * (0.055 + i * 0.004); x.save(); x.translate(Math.cos(a) * d, Math.sin(a) * d); x.rotate(a); const g = x.createLinearGradient(-s * 1.6, 0, s * 1.6, 0); g.addColorStop(0, shade(c, -0.2)); g.addColorStop(1, shade(c, 0.16)); x.fillStyle = g; x.fillRect(-s * 1.6, -s * 0.6, s * 3.2, s * 1.2); x.restore(); if (i % 5 === 0) line(() => { x.arc(Math.cos(a) * d, Math.sin(a) * d, s * 0.3, 0, TAU); }); } }
+  },
+  kristall(x, r, o, R) { const c = ['#6ac0d8', '#b08ae0', '#78cfa0', '#e0a878'][o.tint], g = x.createRadialGradient(0, 0, 0, 0, 0, r * 1.3); g.addColorStop(0, c + '44'); g.addColorStop(1, c + '00'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r * 1.3, 0, TAU); x.fill(); const L = Array.from({ length: 19 }, (_, i) => [i / 19 * TAU + R() * 0.25, r * (0.45 + R() * 0.58), r * (0.05 + R() * 0.07)]).sort((a, b) => b[1] - a[1]); for (const [a, l, w] of L) xShard(x, a, l, w, shade(c, (R() - 0.5) * 0.18)); for (let i = 0; i < 9; i++) xShard(x, R() * TAU, r * (0.2 + R() * 0.2), r * 0.06, shade(c, 0.12)); },
+  klein(x, r, o, R) { const c = ['#8a8078', '#7c848e', '#94785e', '#80766c'][o.tint]; if (o.form === 'duo') { xRock(x, -r * 0.42, 0, r * 0.5, R, c); xRock(x, r * 0.6, r * 0.1, r * 0.33, R, shade(c, -0.05)); } else xRock(x, 0, 0, r * 0.92, R, c); },
+  truemmer(x, r, o, R) { const col = ['#666c78', '#786c5e', '#5c6a70', '#6c6472'][o.tint]; for (let i = 0; i < 54; i++) { const a = R() * TAU, d = r * Math.sqrt(R()) * 1.02, s = r * (0.012 + R() * R() * 0.062); x.save(); x.translate(Math.cos(a) * d, Math.sin(a) * d * 0.72); x.rotate(R() * TAU); if (s > r * 0.03) plate(x, -s * 1.5, -s * 0.5, s * 3, s, R, shade(col, (R() - 0.6) * 0.16)); else { x.fillStyle = shade(col, -0.06 - R() * 0.2); x.beginPath(); x.moveTo(-s, -s * 0.4); x.lineTo(s * 0.8, -s * 0.6); x.lineTo(s, s * 0.3); x.lineTo(-s * 0.5, s * 0.6); x.fill(); } x.restore(); } },
+};
+const _xGl = {}; function xGlow(col) { if (_xGl[col]) return _xGl[col]; const c = _xGl[col] = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d'), g = x.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, '#ffffff'); g.addColorStop(0.2, col); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(0, 0, 48, 48); return c; }
+const UO_DRAW = {
+  schwarm(c, o, p) {
+    const col = ['#8ae8ff', '#b0ffc8', '#ffc8f0', '#ffe0a0'][o.tint], d = Math.hypot(G.pos.x - p.x, G.pos.y - p.y), near = clamp(1 - (d - 200) / 900, 0, 1), h = hashStr(o.id) % 97; c.save(); c.translate(p.x, p.y); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 44; i++) { const k = i * 2.399 + h, q = o.r * Math.sqrt((i + 0.5) / 44) * (1 - 0.3 * near), t = W.t * (0.1 + (i % 5) * 0.017), x = Math.cos(k + t * 0.4) * q + Math.sin(t * 3 + i) * 16, y = Math.sin(k + t * 0.4) * q * 0.7 + Math.cos(t * 2.3 + i * 1.7) * 16, b = 0.35 + 0.3 * Math.sin(W.t * 1.4 + i * 0.9) + 0.35 * near, s = 5 + i % 4 * 1.6; c.globalAlpha = clamp(b, 0.12, 1); c.drawImage(xGlow(col), x - s * 2.6, y - s * 2.6, s * 5.2, s * 5.2); c.strokeStyle = col; c.globalAlpha *= 0.35; c.lineWidth = 1; for (let j = -1; j <= 1; j++) { c.beginPath(); c.moveTo(x + j * 2, y + 2); c.quadraticCurveTo(x + j * 5 + Math.sin(W.t * 2 + i) * 4, y + s, x + j * 4 + Math.sin(W.t * 1.6 + i) * 7, y + s * 2.4); c.stroke(); } } c.restore();
+  },
+  faden(c, o, p) {
+    const A = [['#ff9a70', '#ffd8a0'], ['#70b8ff', '#c8e8ff'], ['#c080ff', '#f0c8ff'], ['#70f0b8', '#d8ffe8']][o.tint], R = o.r, h = hashStr(o.id) % 100 / 16; c.save(); c.translate(p.x, p.y); c.rotate(h); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 7; i++) { const w = Math.sin(W.t * 0.25 + i * 1.3) * 26, H = R * (0.62 + i * 0.045) + w; c.strokeStyle = A[i % 2]; c.globalAlpha = 0.1 + 0.05 * Math.sin(W.t * 0.8 + i * 2); c.lineWidth = 26 - i * 3; c.beginPath(); c.moveTo(-R, R * 0.3 + i * 4); c.bezierCurveTo(-R * 0.7, -H, R * 0.7, -H, R, R * 0.3 - i * 4); c.stroke(); c.globalAlpha *= 2.4; c.lineWidth = 2.2; c.stroke(); } c.restore();
+  },
+};
 
 // ===================== ENTDECKUNGSLOGBUCH (0.60.0) =====================
 // G.disc[Schlüssel] = [Stand, Tag]. Stand 1 = Gerücht (noch nicht überprüft), 2 = entdeckt (tatsächlich besucht). Name und Text kommen immer aus den Spieldaten.
@@ -15740,14 +15870,14 @@ function discInfo(k) { // → { cat, ic, name, typ, sys, ort, txt } oder null, w
   if (a === 'r') { const S = SYSTEMS[id], X = S && REGION[S.region]; return X && { cat: 'pha', name: `${X[0]} von ${S.name}`, typ: 'Weltraumregion', sys: id, ort: at(id), txt: X[1] }; }
   if (a === 'p') { const X = bodyByKey(id); if (!X) return null; const I = bodyInfo(X.s, X.b), rr = (X.b.loc || X.b.decor || {}).rare; return { cat: 'pla', name: X.b.name, typ: I.typ, sys: X.s, ort: at(X.s), txt: rr ? RARE[rr][1] : X.b.loc && X.b.loc.desc || I.fx, rare: rr, body: id }; }
   if (a === 'l') { const L = LOCS[id]; return L && { cat: 'sta', name: L.name, typ: LOC_TYPE_NAMES[L.look] || 'Raumstation', sys: L.sys, ort: at(L.sys), txt: L.desc, loc: id }; }
-  if (a === 'o') { const o = UO_ALL[id]; return o && { cat: UO_RUIN.includes(o.t) || UO_SAT.includes(o.t) || o.t === 'quelle' ? 'sta' : o.t === 'anomalie' ? 'ast' : 'pha', ic: UO_TYP[o.t][1], name: o.hid && !discKnown(k) ? 'Unbekanntes Signal' : o.name, typ: UO_TYP[o.t][0], sys: o.sys, ort: `${uoPlace(o)}${uoPlace(o).includes(SYSTEMS[o.sys].name) ? '' : ', ' + SYSTEMS[o.sys].name}`, txt: o.hid && !discKnown(k) ? 'Aus dieser Gegend kommt ein Funksignal, das niemand zuordnen kann.' : o.txt, uo: o }; }
+  if (a === 'o') { const o = UO_ALL[id]; return o && { cat: UO_XCAT[o.t] ? UO_XCAT[o.t] : UO_RUIN.includes(o.t) || UO_SAT.includes(o.t) || o.t === 'quelle' ? 'sta' : o.t === 'anomalie' ? 'ast' : 'pha', ic: UO_TYP[o.t][1], name: o.hid && !discKnown(k) ? 'Unbekanntes Signal' : o.name, typ: UO_TYP[o.t][0], sys: o.sys, ort: `${uoPlace(o)}${uoPlace(o).includes(SYSTEMS[o.sys].name) ? '' : ', ' + SYSTEMS[o.sys].name}`, txt: o.hid && !discKnown(k) ? 'Aus dieser Gegend kommt ein Funksignal, das niemand zuordnen kann.' : o.txt, uo: o }; }
   if (a === 'e') { const [w, s] = id.split(':'); return SYSTEMS[s] && { cat: 'pha', name: w === 'nova' ? 'Ferne Sternenexplosion' : `Sonnensturm in ${SYSTEMS[s].name}`, typ: w === 'nova' ? 'Supernova' : 'Sonnensturm', sys: s, ort: w === 'nova' ? `Beobachtet von ${SYSTEMS[s].name}` : at(s), txt: w === 'nova' ? 'Ein Stern am Ende seines Lebens. Für kurze Zeit war er heller als alle anderen am Himmel.' : 'Der Stern schleuderte einen Bogen aus heißem Gas ins All.' }; }
   return null;
 }
 function discAdd(k, quiet) { // tatsächlich gesehen oder besucht
   if (!G.disc) G.disc = {}; const old = discState(k); if (old === 2) return false; let I = discInfo(k); if (!I) return false; G.disc[k] = [2, G.day]; I = discInfo(k); const o = I.uo;
   if (!quiet && (I.cat !== 'pla' && I.cat !== 'gal' && I.cat !== 'sys' && !k.startsWith('l:') && !k.startsWith('e:nova') || I.rare)) { msg(`🔭 ${old === 1 ? 'Das Gerücht stimmt' : 'Entdeckt'}: ${I.name} (${I.typ})`, '#a8e0ff'); sfx('ok', { vol: 0.5 }); }
-  if (o && !quiet) { if (W.sig === o) W.sig = null; if (o.t === 'quelle') msg('📻 ' + o.txt, '#a8e8d8'); if (o.info) { const h = discHint(o.sys, 'info' + o.id, 3); if (h) { discRumor(h); const J = discInfo(h); msg(`💾 Im Speicher liegt ein alter Eintrag: ${J.name}, ${J.typ}, im System ${SYSTEMS[J.sys].name}. Als Gerücht notiert.`, '#c8d8a8'); } } } return true;
+  if (o && !quiet) { if (W.sig === o) W.sig = null; if (o.t === 'quelle') msg('📻 ' + o.txt, '#a8e8d8'); if (o.info) { const h = discHint(o.sys, 'info' + o.id, 3); if (h) { discRumor(h); const J = discInfo(h); msg(`💾 Im Speicher liegt ein alter Eintrag: ${J.name}, ${J.typ}, im System ${SYSTEMS[J.sys].name}. Als Gerücht notiert.`, '#c8d8a8'); } } } xGain(k, quiet); return true;
 }
 function discRumor(k) { if (!G.disc) G.disc = {}; if (discState(k)) return false; if (!discInfo(k)) return false; G.disc[k] = [1, G.day]; return true; }
 function discSystem(sys, quiet) { discAdd('g:' + SYSTEMS[sys].gal, quiet); discAdd('s:' + sys, quiet); if (SYSTEMS[sys].region) discAdd('r:' + sys, quiet); }
@@ -15764,13 +15894,20 @@ function discInit(g) { if (!g.disc || typeof g.disc !== 'object') { g.disc = {};
 // ---------- Hinweise aus Bars und alten Datenspeichern: nur echte, noch nicht entdeckte Ziele ----------
 let _hintAll = null;
 function hintAll() { if (_hintAll) return _hintAll; const L = _hintAll = []; for (const s in SYSTEMS) { if (DARK_KIND[SYSTEMS[s].kind]) L.push(['d:' + s, s]); if (SYSTEMS[s].region) L.push(['r:' + s, s]); for (const o of UO[s]) if (o.t !== 'komsat' && o.t !== 'forschsat') L.push(['o:' + o.id, s]); for (const b of sysBodies(s)) if ((b.loc || b.decor || {}).rare) L.push(['p:' + b.key, s]); } return L; }
-function discHint(sys, seed, max) { const L = hintAll().filter(([k, s]) => s !== sys && !discKnown(k) && hops(sys, s) <= max); if (!L.length) return null; const R = seeded('hinweis' + seed), kind = k => k[0] === 'o' ? UO_ALL[k.slice(2)].t : k[0], K = spick(R, [...new Set(L.map(e => kind(e[0])))]); return spick(R, L.filter(e => kind(e[0]) === K))[0]; }
+function discHint(sys, seed, max) { const nah = {}, hop = s => nah[s] == null ? (nah[s] = hops(sys, s) <= max) : nah[s], L = hintAll().filter(([k, s]) => s !== sys && !discKnown(k) && hop(s)); if (!L.length) return null; const R = seeded('hinweis' + seed), kind = k => k[0] === 'o' ? UO_ALL[k.slice(2)].t : k[0], K = spick(R, [...new Set(L.map(e => kind(e[0])))]); return spick(R, L.filter(e => kind(e[0]) === K))[0]; }
 const HINT_TEXT = {
   d: ['Im System {s} soll es {x} geben. Ich habe Piloten gesehen, die danach lange nichts gesagt haben.', 'Kennst du {s}? Dort steht {x}. Man muss es einmal gesehen haben, aus sicherer Entfernung.'],
   r: ['Wer nach {s} fliegt, sieht plötzlich einen anderen Himmel. {x}, sagen die Kartografen dazu.', 'In {s} sieht der Himmel ganz anders aus als hier. Auf den Karten steht dafür nur: {x}.'],
   p: ['Bei {s} kreist eine Welt namens {n}. Es heißt, so etwas gibt es kein zweites Mal.', 'Ein Kartograf war gerade erst in {s}. Er hat den ganzen Abend nur von {n} erzählt.'],
   ruin: ['In {s} soll noch eine alte Station treiben, {n}. Dort war seit Jahren niemand mehr.', 'Ein Frachterpilot hat bei {s} etwas auf dem Radar gehabt. Er meint, das war {n}. Verlassen, ohne Licht.'],
   sat: ['Irgendwo in {s} fliegt noch {n} herum. Was da schon alles vorbeigeflogen sein muss.', 'In {s} soll {n} treiben. Ein altes Ding, längst aus allen Registern gestrichen.'],
+  wrack: ['In {s} treibt ein altes Schiff ohne Besatzung. {n} steht noch am Rumpf.', 'Bei {s} hatte ich etwas Großes auf dem Radar, ganz ohne Licht. Das muss {n} gewesen sein.'],
+  truemmer: ['In {s} soll es einmal eine Schlacht gegeben haben. {n} nennen sie die Stelle. Niemand redet gern darüber.', 'Pass in {s} auf, wo du langfliegst. {n} liegt dort, alles voller alter Teile.'],
+  relikt: ['In {s} steht etwas im All, das keiner von uns gebaut hat. {n}. Mehr sage ich dazu nicht.', 'Eine Forscherin suchte Leute für einen Flug nach {s}. Es ging um {n}. Sie hat ständig geflüstert.'],
+  kristall: ['In {s} wachsen Kristalle mitten im All, {n}. Meine Tochter hat noch heute ein Bild davon über dem Bett.', 'Wenn der Stern in {s} richtig steht, funkelt {n} so hell, dass man es für ein Schiff hält.'],
+  schwarm: ['In {s} leben kleine Lichter im All. Ja, leben. {n} nennt man sie.', 'Schalte in {s} den Antrieb aus und warte. Mit Glück siehst du {n}.'],
+  klein: ['In {s} fliegt eine winzige Welt herum, {n}. Auf den meisten Karten fehlt sie.', '{n} in {s}. Kaum größer als ein Raumhafen, aber mit eigenem Horizont.'],
+  faden: ['In {s} hängt ein leuchtender Bogen im All, {n}. Er flackert wie ein Feuer ohne Holz.', 'Fotografen fliegen nur wegen {n} nach {s}.'],
   komet: ['Zurzeit zieht ein Komet durch {s}. {n}, mit zwei Schweifen. Schön anzusehen.', 'Wenn du Glück hast, siehst du in {s} den Kometen. {n} heißt er.'],
   wolke: ['In {s} hängt eine Gaswolke, {n}. Von innen soll es ganz still sein.', '{n} in {s}. Eine Wolke, die von selbst leuchtet. Mehr weiß ich auch nicht.'],
   anomalie: ['In {s} gibt es eine Stelle, da ziehen alle Schiffe leicht nach links. Zu sehen ist nichts.', 'Halte in {s} die Augen offen. Dort verbiegt etwas das Licht, und keiner kann sagen, was.'],
@@ -15974,6 +16111,47 @@ function feldPilot(A, g, tx, ty, st, dt, belt) {
     const test = (h, m) => { const q = fly(h, m); if (q < best) { best = q; B = { ang: h == null ? G.ang : h, thrust: m === 1, brake: m === 2, boost: false }; } };
     const h0 = Math.atan2(ty - Y, tx - X); if (K.cmd) test(K.cmd.ang, K.cmd.thrust ? 1 : K.cmd.brake ? 2 : 0); for (let i = 0; i < 28; i++) { const h = h0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * TAU / 28; if (!soon) test(h, 1); if (i % 2 === 0) { test(h, 2); test(h, 0); } } K.cmd = B; K.best = Math.round(best); }
   const C = K.cmd; return { ang: C.ang, boost: false, brake: C.brake && v > 45 || belt && v > 320, thrust: C.thrust && Math.abs(angDiff(G.ang, C.ang)) < 0.5 && !(belt && v > 260 && G.vel.x * Math.cos(G.ang) + G.vel.y * Math.sin(G.ang) > 0.8 * v) };
+}
+
+// ===================== ERKUNDUNG (0.77.0, Wunsch von Kris) =====================
+// Jede echte Entdeckung bringt Erfahrung und Erkundungsdaten. Die Daten kauft das Kartografische Institut auf der Erde.
+// Speicher: G.xdat = { l: [[Schlüssel, Wert]…] unverkauft, sold: Summe, n: verkaufte Einträge, full: { System: 1 } }. Fehlt das Feld (alter Spielstand), zählt alles bisher Entdeckte als Daten.
+const XP_FUND = { wrack: 25, truemmer: 20, relikt: 70, kristall: 30, schwarm: 40, klein: 18, faden: 30, komet: 28, wolke: 18, anomalie: 45, quelle: 25, sonde: 15 };
+const CR_FUND = { wrack: 4200, truemmer: 3600, relikt: 12500, kristall: 5400, schwarm: 6800, klein: 3000, faden: 5200, komet: 4600, wolke: 3000, anomalie: 7500, quelle: 4200, sonde: 2600 };
+const X_PING = 2600; // so weit reichen die Sensoren für unbekannte Objekte
+function xWorth(k) { // → [EP, Wert der Daten]
+  const I = discInfo(k); if (!I) return [0, 0]; const a = k[0], o = I.uo; let e = 0, v = 0;
+  if (a === 'g') v = 9000; else if (a === 's') v = 1600; else if (a === 'd') { e = 60; v = 9000; } else if (a === 'r') { e = 20; v = 2600; } else if (a === 'e') { e = 20; v = 3400; } else if (a === 'l') { e = 6; v = 500; }
+  else if (a === 'p') { e = I.rare ? 40 : 10; v = I.rare ? 9000 : 1000; } else if (o) { e = XP_FUND[o.t] || (UO_RUIN.includes(o.t) ? 24 : 10); v = CR_FUND[o.t] || (UO_RUIN.includes(o.t) ? 3800 : 1500); }
+  const far = I.sys ? Math.min(16, hopsC('sol', I.sys) || 0) : 0; return [e, Math.round(v * (1 + far * 0.05) / 50) * 50]; // je weiter von der Erde, desto wertvoller
+}
+const _xKeys = {};
+function xKeys(sys) { if (_xKeys[sys]) return _xKeys[sys]; const L = []; for (const b of sysBodies(sys)) L.push('p:' + b.key); for (const id of locsIn(sys)) if (LOCS[id].type !== 'planet') L.push('l:' + id); if (DARK_KIND[SYSTEMS[sys].kind]) L.push('d:' + sys); if (SYSTEMS[sys].region) L.push('r:' + sys); for (const o of uoList(sys)) L.push('o:' + o.id); return _xKeys[sys] = L.filter(k => discInfo(k)); }
+function xProg(sys) { const L = xKeys(sys); return { n: L.filter(discKnown).length, of: L.length }; }
+function xFullWorth(sys) { const n = xKeys(sys).length; return [60 + n * 6, Math.round((2500 + n * 500) * (1 + Math.min(16, hopsC('sol', sys) || 0) * 0.05) / 50) * 50]; }
+function xInit(g) { if (g.xdat && Array.isArray(g.xdat.l)) { g.xdat.full = g.xdat.full || {}; return; } const G0 = G; G = g; try { g.xdat = { l: Object.keys(g.disc || {}).filter(k => g.disc[k][0] === 2).map(k => [k, xWorth(k)[1]]).filter(e => e[1] > 0), sold: 0, n: 0, full: {} }; } finally { G = G0; } }
+function xSum() { return G.xdat ? G.xdat.l.reduce((n, e) => n + e[1], 0) : 0; }
+function xGain(k, quiet) { // Aufruf aus discAdd
+  if (!G.xdat) xInit(G); const I = discInfo(k), [e, v] = xWorth(k); if (!I) return; if (v && !G.xdat.l.some(q => q[0] === k)) G.xdat.l.push([k, v]); if (e) addXP(e, quiet || e >= 15 ? `Erkundet: ${I.name}` : ''); if (v && !quiet && k[0] !== 's' && k[0] !== 'g') msg(`🛰 Erkundungsdaten: ${fmt(v)} Cr`, '#8ad8c8');
+  const s = I.sys; if (!s || G.xdat.full[s]) return; const P = xProg(s); if (P.n < P.of) return; G.xdat.full[s] = 1; const [fe, fv] = xFullWorth(s); G.xdat.l.push(['voll:' + s, fv]); msg(`🧭 ${SYSTEMS[s].name} ist vollständig erkundet!`, '#ffd700'); addXP(fe, 'Vollständige Karte'); msg(`🛰 Erkundungsdaten: ${fmt(fv)} Cr`, '#8ad8c8'); sfx('level');
+}
+function xSell() { const v = xSum(), n = G.xdat.l.length; if (!v) return 0; addCredits(v, 'Erkundungsdaten verkauft'); G.xdat.sold += v; G.xdat.n += n; G.xdat.l = []; logEvent(`Erkundungsdaten an das Kartografische Institut verkauft: ${fmt(v)} Cr`); return v; }
+// Sensoren: unbekannte Objekte in der Nähe erscheinen als blasses Fragezeichen auf dem Radar
+function xPings() { return uoList(G.sys).filter(o => !o.hid && !discKnown('o:' + o.id)).map(o => ({ o, p: uoPos(o) })).filter(e => Math.hypot(e.p.x - G.pos.x, e.p.y - G.pos.y) < X_PING + e.o.r); }
+function xRadar(c, mx, my, sc) { c.save(); c.textAlign = 'center'; c.font = 'bold 11px sans-serif'; for (const { p } of xPings()) { c.globalAlpha = 0.55 + 0.3 * Math.sin(W.t * 2.4 + p.x); c.fillStyle = '#8ad8c8'; c.fillText('?', mx + p.x * sc, my + p.y * sc + 4); } c.restore(); }
+function xTick() { // alle 0,4 s aus updateObjects: einmal je Besuch auf einen unbekannten Fund hinweisen
+  if (W.xSys !== G.sys) { W.xSys = G.sys; W.xSaid = {}; W.xT = W.t + 8; } if (W.t < W.xT) return; for (const { o } of xPings()) if (!W.xSaid[o.id]) { W.xSaid[o.id] = 1; W.xT = W.t + 25; msg('🛰 Die Sensoren melden etwas Unbekanntes. Auf dem Radar steht dort ein Fragezeichen.', '#8ad8c8'); return; }
+}
+// ---------- Kartografisches Institut (nur auf der Erde) ----------
+const X_SAY = { leer: ['Keine neuen Daten? Macht nichts. Der Himmel läuft Ihnen nicht weg.', 'Unsere Karten haben noch viele weiße Flecken. Fliegen Sie ruhig einmal daran vorbei.', 'Kommen Sie wieder, wenn Sie etwas gesehen haben, das nicht auf unserer Karte steht.'], voll: ['Das sind gute Aufnahmen. Darf ich sie behalten? Gegen Bezahlung, versteht sich.', 'Sehen Sie diese Ecke hier? Bis heute war sie auf unserer Karte einfach leer.', 'Ich habe zwanzig Jahre lang Karten gezeichnet und war nie weiter als der Mond. Zeigen Sie mal her.'], gross: ['So viel auf einmal! Ich rufe die Kollegen, das müssen alle sehen.', 'Damit sind wir wochenlang beschäftigt. Schöner kann Arbeit kaum sein.'] };
+function xRender(body, H) {
+  if (!G.xdat) xInit(G); const { el, btn, section } = H, P = rolePerson('scientist', seeded('kartograf-3')), v = xSum(), L = G.xdat.l, s = section(body, '🛰 Kartografisches Institut der Erde'), row = el('div', 'home-pilot'), im = el('img'); im.src = portraitURL(P, 192); im.width = im.height = 96; row.appendChild(im);
+  const say = X_SAY[!v ? 'leer' : v > 60000 ? 'gross' : 'voll']; row.appendChild(el('div', '', `<b>${esc(P.name)}</b> <small class="muted">Leitung der Sternkarten</small><p>„${say[(G.day + L.length) % say.length]}“</p>`)); s.appendChild(row);
+  const Q = {}; for (const [k, w] of L) { const I = k.startsWith('voll:') ? null : discInfo(k), h = I ? `${DISC_CAT[I.cat][0]} ${DISC_CAT[I.cat][1]}` : '🧭 Vollständige Systemkarten'; Q[h] = Q[h] || [0, 0]; Q[h][0]++; Q[h][1] += w; }
+  if (v) { s.appendChild(el('div', '', `<table class="ms-facts">${Object.keys(Q).map(h => `<tr><td>${h} <small class="muted">× ${Q[h][0]}</small></td><td>${fmt(Q[h][1])} Cr</td></tr>`).join('')}<tr><td><b>Gesamt</b></td><td><b class="gold">${fmt(v)} Cr</b></td></tr></table>`)); const r = el('div', 'btnrow'); r.appendChild(btn(`💰 Alle Erkundungsdaten verkaufen (${fmt(v)} Cr)`, () => { xSell(); sfx('cash'); H.renderStation(); }, 'primary')); s.appendChild(r); }
+  else s.appendChild(el('p', 'muted', 'Du hast keine neuen Erkundungsdaten an Bord. Jede Entdeckung im All bringt welche.'));
+  if (G.xdat.sold) s.appendChild(el('p', 'muted', `Bisher verkauft: ${fmt(G.xdat.n)} Einträge für ${fmt(G.xdat.sold)} Cr.`));
+  const t = section(body, '🗺 Deine Karte des Universums'); let html = ''; for (const g in GALAXIES) { let n = 0, of = 0, f = 0, S = Object.keys(SYSTEMS).filter(k => SYSTEMS[k].gal === g); if (!S.length) continue; for (const k of S) { const q = xProg(k); n += q.n; of += q.of; if (q.n >= q.of) f++; } const seen = S.some(k => discKnown('s:' + k)), pc = of ? n / of * 100 : 0; html += `<tr><td>${seen ? esc(GALAXIES[g].name) : 'Unbekannte Galaxie'}</td><td><div style="background:rgba(120,160,200,.18);border-radius:4px;height:8px;width:150px;display:inline-block;vertical-align:middle"><div style="height:8px;border-radius:4px;width:${pc.toFixed(1)}%;background:${GALAXIES[g].color || '#8ad8c8'}"></div></div> ${pc < 1 && n ? '<1' : Math.floor(pc)} %${f ? ` · ${f} ${f === 1 ? 'System' : 'Systeme'} vollständig` : ''}</td></tr>`; } t.appendChild(el('div', '', `<table class="ms-facts">${html}</table>`));
 }
 
 // ===================== HANDEL =====================
@@ -16959,18 +17137,10 @@ const UI = (() => {
   }
   // ---------- Funkfenster: animiertes Portrait ----------
   const COMM_TINT = { client: '#5ad8ff', vps: '#ffae1a', tower: '#5aff9a', police: '#3a7aff', tru: '#9a1426', pirate: '#ff3a3a', trader: '#ffb030', bounty: '#ff40ff', boss: '#ff2020' };
-  // T.R.U.-Porträt: Bild in Schwarz-Weiß, schwarzer Einsatzhelm mit dunkelrotem Streifen und Visier-Rand, Panzerkragen
+  // T.R.U.-Porträt (0.77.0): Bild in Schwarz-Weiß, nur das Dunkelrot der Uniform bleibt. Uniform und Kopfbedeckung zeichnet 2a_portrait.js (Rolle 'tru').
   function truPortrait(c) {
-    const x = c.getContext('2d'); const im = x.getImageData(0, 0, 200, 200), d = im.data;
-    for (let i = 0; i < d.length; i += 4) { const v = Math.min(255, (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 - 128) * 1.25 + 128); d[i] = d[i + 1] = d[i + 2] = v; } x.putImageData(im, 0, 0);
-    x.save(); x.fillStyle = '#0c0c0f'; x.strokeStyle = '#eceef0'; x.lineWidth = 2.5;
-    x.beginPath(); x.moveTo(40, 112); x.bezierCurveTo(32, 40, 70, 20, 100, 20); x.bezierCurveTo(130, 20, 168, 40, 160, 112); x.lineTo(148, 112); x.lineTo(146, 80); x.quadraticCurveTo(100, 66, 54, 80); x.lineTo(52, 112); x.closePath(); x.fill(); x.stroke(); // Helm
-    x.fillStyle = '#8a1020'; x.beginPath(); x.moveTo(93, 22); x.lineTo(107, 22); x.lineTo(108, 72); x.lineTo(92, 72); x.closePath(); x.fill(); // Mittelstreifen
-    x.strokeStyle = '#c01830'; x.lineWidth = 3; x.beginPath(); x.moveTo(54, 80); x.quadraticCurveTo(100, 66, 146, 80); x.stroke(); // Visier-Kante
-    x.fillStyle = '#fff'; x.font = '900 11px sans-serif'; x.textAlign = 'center'; x.fillText('T.R.U.', 70, 58); x.fillText('T.R.U.', 130, 58);
-    x.fillStyle = '#0c0c0f'; x.beginPath(); x.moveTo(0, 200); x.lineTo(0, 178); x.quadraticCurveTo(50, 158, 72, 160); x.lineTo(128, 160); x.quadraticCurveTo(150, 158, 200, 178); x.lineTo(200, 200); x.closePath(); x.fill(); // Panzerkragen
-    x.strokeStyle = '#eceef0'; x.lineWidth = 2; x.beginPath(); x.moveTo(4, 182); x.quadraticCurveTo(50, 164, 72, 166); x.lineTo(128, 166); x.quadraticCurveTo(150, 164, 196, 182); x.stroke();
-    x.fillStyle = '#8a1020'; x.fillRect(86, 172, 28, 12); x.fillStyle = '#fff'; x.font = '900 8px sans-serif'; x.fillText('TRU', 100, 181); x.restore();
+    const x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+    const wd = c.width; for (let i = 0; i < d.length; i += 4) { const yy = Math.floor(i / 4 / wd) / wd; if ((yy < 0.39 || yy > 0.75) && d[i] > 60 && d[i] > d[i + 1] * 2.6 && d[i] > d[i + 2] * 2.2) continue; const v = Math.min(255, (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 - 128) * 0.98 + 116); d[i] = d[i + 1] = d[i + 2] = v; } x.putImageData(im, 0, 0);
   }
   // 0.57.33: VPS – Graphit-Einsatzjacke mit Bernstein-Paspel, Barett mit Abzeichen, Headset mit Mikrofon
   function vpsPortrait(c) {
@@ -16991,14 +17161,14 @@ const UI = (() => {
     x.fillStyle = '#14171c'; x.fillRect(124, 176, 40, 16); x.strokeStyle = '#c9ced6'; x.lineWidth = 1; x.strokeRect(124, 176, 40, 16); x.fillStyle = '#ffae1a'; x.font = '900 11px sans-serif'; x.fillText('VPS', 144, 188);
     x.restore();
   }
-  function commPortraitURL(person, size, kind) { if (kind !== 'vps') return portraitURL(person, size); const c = document.createElement('canvas'); c.width = c.height = 200; drawPortrait(c.getContext('2d'), person, 0, 0, 200); vpsPortrait(c); const o = document.createElement('canvas'); o.width = o.height = size; o.getContext('2d').drawImage(c, 0, 0, size, size); return o.toDataURL(); }
+  function commPortraitURL(person, size, kind) { if (kind !== 'vps' && kind !== 'tru') return portraitURL(person, size); const c = document.createElement('canvas'); c.width = c.height = 200; drawPortrait(c.getContext('2d'), person, 0, 0, 200); (kind === 'tru' ? truPortrait : vpsPortrait)(c); const o = document.createElement('canvas'); o.width = o.height = size; o.getContext('2d').drawImage(c, 0, 0, size, size); return o.toDataURL(); }
   function commWho(comm) { const B = commBadge(comm), d = el('div', 'comm-who', `<div class="comm-fac" style="--c:${B.c}"><i>${B.ic}</i> ${esc(B.n)}</div>`); d.firstChild.title = 'Fraktion: ' + B.n; return d; }
   function commAnimate(cv2, comm, textLen) {
     const base = document.createElement('canvas'); const Q = cv2.width / 160; base.width = base.height = 200 * Q; { const bx = base.getContext('2d'); bx.scale(Q, Q); drawPortrait(bx, comm.person, 0, 0, 200); }
     if (comm.kind === 'vps') vpsPortrait(base);
     if (comm.kind === 'tru') truPortrait(base); // 0.57.19: T.R.U. in Schwarz/Weiß/Dunkelrot mit Einsatzhelm
     const x = cv2.getContext('2d'); const t0 = performance.now(); const talkUntil = 0.5 + textLen * 0.035; const tint = COMM_TINT[comm.kind] || '#4ad8ff';
-    const skin = LOOK.skin[comm.person.look.skin]; let nextBlink = 1.5 + Math.random() * 2;
+    let skin = LOOK.skin[comm.person.look.skin]; if (comm.kind === 'tru') { const n = parseInt(skin.slice(1), 16), v = Math.round((n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11); skin = `rgb(${v},${v},${v})`; } let nextBlink = 1.5 + Math.random() * 2;
     (function loop() {
       const t = (performance.now() - t0) / 1000; if (!cv2.isConnected) { if (t < 2) requestAnimationFrame(loop); return; }
       x.setTransform(Q, 0, 0, Q, 0, 0); x.save(); x.clearRect(0, 0, 160, 160); x.scale(0.8, 0.8);
@@ -17413,7 +17583,7 @@ const UI = (() => {
   }
   function closeStation() { powDockOff(); root.innerHTML = ''; stationId = null; barCanvas = null; window._barMusic = null; closeModal(); }
   const TABS = [
-    ['overview', '🏠', 'Übersicht', 'Was gibt es hier?'], ['home', '🏡', 'Heimatbasis', 'Dein Hangar & deine Schiffe'], ['board', '📋', 'Aufträge', 'Missionen annehmen'], ['market', '📦', 'Handel', 'Waren kaufen & verkaufen'],
+    ['overview', '🏠', 'Übersicht', 'Was gibt es hier?'], ['home', '🏡', 'Heimatbasis', 'Dein Hangar & deine Schiffe'], ['karto', '🛰', 'Kartografie', 'Erkundungsdaten verkaufen'], ['board', '📋', 'Aufträge', 'Missionen annehmen'], ['market', '📦', 'Handel', 'Waren kaufen & verkaufen'],
     ['yard', '🔧', 'Werft', 'Reparieren & aufrüsten'], ['bar', '🍸', 'Bar', 'Kurze Rast mit Aussicht'], ['police', '👮', 'Behörde', 'Fahndung loswerden'],
     ['politics', '🏛', 'Politik', 'Fraktionen & Diplomatie'], ['gnet', '📡', 'G-Net', 'Galaxy Net – News'], ['pilot', '👤', 'Pilot', 'Fähigkeiten, Ruf, Missionen'], ['log', '📜', 'Logbuch', 'Was bisher geschah'], ['system', '⚙', 'Menü', 'Speichern, Optionen, Anleitung']];
   let tabIntroK = null;
@@ -17461,13 +17631,13 @@ const UI = (() => {
     const tabs = $('#sttabs'); tabs.innerHTML = '';
     const TL = L.truHQ ? TRU_TABS : L.facHQ ? HQ_TABS(L.facHQ) : TABS; if (!TL.some(x => x[0] === tab)) tab = 'overview';
     for (const [k, ico, label, sub] of TL) {
-      if (k === 'yard' && !L.yard) continue; if (k === 'home' && !L.home) continue;
+      if (k === 'yard' && !L.yard) continue; if ((k === 'home' || k === 'karto') && !L.home) continue;
       const fz = k === 'police' && isAnarchy(L.sys); const b = btn(`<span class="nav-ico">${fz ? '🖋' : ico}</span><span class="nav-txt"><b>${fz ? 'Fälscher' : label}</b><small>${fz ? 'Papiere & Fahndung' : sub}</small></span>${k === 'police' && G.wanted > 0 ? '<span class="nav-badge">!</span>' : ''}${k === 'pilot' && G.pilot.skillPoints ? '<span class="nav-badge gold">+</span>' : ''}${k === 'gnet' && gnetUnread() ? `<span class="nav-badge cyan">${Math.min(99, gnetUnread())}</span>` : ''}`, () => goTab(k), 'nav-btn' + (tab === k ? ' sel' : ''), false, sub); b.dataset.tab = k;
       tabs.appendChild(b);
     }
     tabs.appendChild(btn('<span class="nav-ico">🗺</span><span class="nav-txt"><b>Karte</b><small>Galaxie & Systeme</small></span>', () => openMap(), 'nav-btn'));
     const body = $('#stbody'); body.innerHTML = ''; barCanvas = null; window._barMusic = null;
-    if (L.truHQ && (tab === 'overview' || tab === 'bar' || tab.startsWith('tru_'))) truRender(tab, body, L, truH()); else if (L.facHQ && (tab === 'overview' || tab.startsWith('hq_'))) hqRender(tab, body, L, truH()); else ({ overview: tabOverview, home: tabHome, bar: tabBar, board: tabBoard, market: tabMarket, yard: tabYard, police: tabPolice, politics: tabPolitics, gnet: tabGnet, pilot: tabPilot, log: tabLog, system: tabSystem }[tab])(body, L);
+    if (L.truHQ && (tab === 'overview' || tab === 'bar' || tab.startsWith('tru_'))) truRender(tab, body, L, truH()); else if (L.facHQ && (tab === 'overview' || tab.startsWith('hq_'))) hqRender(tab, body, L, truH()); else ({ overview: tabOverview, home: tabHome, karto: b => xRender(b, truH()), bar: tabBar, board: tabBoard, market: tabMarket, yard: tabYard, police: tabPolice, politics: tabPolitics, gnet: tabGnet, pilot: tabPilot, log: tabLog, system: tabSystem }[tab])(body, L);
     if (tabIntroK) { const k = tabIntroK; tabIntroK = null; if (k === tab) tabIntro(k, body, L); }
     if (G.ship.fitNote && G.ship.fitNote.length && !modalOpenNow()) { const ids = G.ship.fitNote; delete G.ship.fitNote;
       setTimeout(() => modal({ title: '🔧 Neue Ausrüstungsregeln', text: `<p>Mit diesem Update gibt es <b>Modulklassen</b> und <b>jeden Modultyp nur einmal pro Schiff</b>. Dein ${SIZE_ADJ[shipSize(G.ship.type)].toLowerCase()} Schiff nutzt Module bis <b>Klasse ${shipSize(G.ship.type)}</b>.</p><p>Diese Teile liegen jetzt sicher in deinem <b>Lager</b> (Werft → Ausrüstung):</p><ul>${ids.map(id => `<li>${ITEMS[id].name}</li>`).join('')}</ul><p>Nichts ist verloren – du kannst sie verkaufen oder auf einem größeren Schiff einbauen.</p>`, choices: [{ t: 'Verstanden', cls: 'primary', fx: closeModal }] }), 300); }
@@ -19776,6 +19946,7 @@ const UI = (() => {
           row.appendChild(bx); }
         body.appendChild(row);
       }
+      { const P = xProg(mapSel); body.appendChild(el('p', 'muted', `🧭 Erkundet: <b>${P.n} von ${P.of}</b>${P.n >= P.of ? ' <span class="gold">✔ vollständig</span>' : ''}`)); }
       { const D = discIn(mapSel); if (D.length) { body.appendChild(el('div', 'disc-h', '🔭 Entdeckt und gehört')); for (const e of D) body.appendChild(discRow(e, renderMapSide)); } }
       body.appendChild(el('p', 'muted', '<small>Tipp: Klick ins Leere auf der Karte setzt einen eigenen Wegpunkt.</small>'));
     }
@@ -19877,7 +20048,7 @@ const UI = (() => {
         c.font = 'bold 14px sans-serif'; c.textAlign = 'center'; const tw = c.measureText(mapFocus.name).width + 24; c.fillStyle = 'rgba(4,14,28,.9)'; c.fillRect(p.x - tw / 2, p.y - 78, tw, 24); c.strokeStyle = '#4affff'; c.lineWidth = 1.5; c.strokeRect(p.x - tw / 2, p.y - 78, tw, 24); c.fillStyle = '#bff'; c.fillText('🔍 ' + mapFocus.name, p.x, p.y - 61); c.textAlign = 'left'; c.restore(); } }
   }
   function tick(dt) { barT += dt; if (stationId && hdrCanvas && document.body.contains(hdrCanvas)) { const x = hdrCanvas.getContext('2d'); x.drawImage(hdrBase, 0, 0); if (!LOCS[stationId].truHQ) drawHeaderLife(x, LOCS[stationId], 1200, 200, barT); } if (barCanvas && document.body.contains(barCanvas.c)) drawBarNow(); }
-  return { modal, landAsk, missionDetail, truH: () => truH(), cloudConflict, fuelMenu, apFuelWarn, toastMsg, commAuto, commCut, showShipInfo, towerComm, towerRefuse, showGuide, showControls, capturing: () => !!capturing, init, showTitle, showCreator, openStation, closeStation, closeAll, closeModal, renderStation, runEvent, hailDialog, hitHail, commToast, scanFound, showReports, pauseMenu, tractorMenu, closeTractor, get tractorOpen() { return tractorIsOpen && modalEl.style.display === 'flex'; }, showDeath, openMap, closeMap, renderMap, tick, showHelp, get mapOpen() { return mapOpen; }, modalOpen: () => modalEl.style.display === 'flex' };
+  return { commPortraitURL, modal, landAsk, missionDetail, truH: () => truH(), cloudConflict, fuelMenu, apFuelWarn, toastMsg, commAuto, commCut, showShipInfo, towerComm, towerRefuse, showGuide, showControls, capturing: () => !!capturing, init, showTitle, showCreator, openStation, closeStation, closeAll, closeModal, renderStation, runEvent, hailDialog, hitHail, commToast, scanFound, showReports, pauseMenu, tractorMenu, closeTractor, get tractorOpen() { return tractorIsOpen && modalEl.style.display === 'flex'; }, showDeath, openMap, closeMap, renderMap, tick, showHelp, get mapOpen() { return mapOpen; }, modalOpen: () => modalEl.style.display === 'flex' };
 })();
 
 function NEW_GALS() { return Object.keys(GALAXIES).filter(g => !['kern', 'drakon', 'nythera'].includes(g)).map(g => `<li><b>${GALAXIES[g].name}:</b> ${GALAXIES[g].desc} <b>Besonderheit:</b> ${GALAXIES[g].perk} <b>Eigene Aufträge:</b> ${galMissTxt(g)}.<ul>${Object.values(SYSTEMS).filter(s => s.gal === g).map(s => `<li><b>${s.name}</b> (${s.cls}): ${s.desc}</li>`).join('')}</ul></li>`).join(''); }
@@ -20134,7 +20305,7 @@ const GUIDE = [
         <li><b>▶ Aktiv setzen</b> legt nur die Route fest. Im All heißt der Knopf „🧭 Als aktive Route festlegen“.</li>
         <li><b>🗺 Auf der Karte zeigen</b> öffnet die Galaxiekarte am Ziel.</li>
         <li><b>✖ Mission abbrechen</b> gibt den Auftrag auf. Vorher wird nachgefragt, und du siehst, wie viel Ruf das kostet.</li></ul></li>
-      <li><b>Systemgrößen:</b> 🔹 Klein, 🔷 Mittel, 💠 Sehr groß. In großen Systemen liegen Planeten weit auseinander (mehr Platz, mehr Verkehr), kleine sind eng und schnell durchflogen. Die Größe steht in der Karte bei jedem System; der Sternpunkt ist entsprechend groß.</li>
+      <li><b>Systemgrößen:</b> 🔹 Klein, 🔷 Mittel, 💠 Sehr groß, 🌌 Weitläufig. In großen Systemen liegen Planeten weit auseinander (mehr Platz, mehr Verkehr), kleine sind eng und schnell durchflogen. Die Größe steht in der Karte bei jedem System; der Sternpunkt ist entsprechend groß.</li>
       <li><b>Mehrere Galaxien:</b> Ein regenbogenfarbener 🌌-Knoten zeigt, wo das Portal in die andere Galaxie liegt.</li>
       <li><b>Rechte Leiste mit 3 Reitern</b> – immer nur einer offen, damit es übersichtlich bleibt:
         <ul><li><b>ℹ System:</b> Herrscher, Gesetz, Polizei, Wirtschaft, Größe, Fahndung, Beschreibung und Knöpfe (Planeten ansehen, Route, Abfliegen).</li>
@@ -20190,9 +20361,17 @@ const GUIDE = [
       <li><b>Landen:</b> Auf vielen Planeten kannst du landen (🛬 auf der Systemkarte). Gasriesen und einige kleine Welten sind nur zum Anschauen.</li>
       <li><b>Sterne:</b> Fliegst du nah an einen Stern, zeigt der Steckbrief Klasse, Größe und Temperatur.</li>
     </ul>` },
-  { t: '🔭 Entdeckungen im All', k: 'entdeckung entdecken logbuch gerücht verlassene station satellit sonde komet anomalie gaswolke signal funksignal schwarzes loch neutronenstern zwerg seltene planeten sonnensturm supernova region nebel sternhaufen', h: `<p>Abseits der Handelsrouten gibt es viel zu sehen. Nichts davon ist Pflicht, und es gibt keine Belohnung dafür. Die meisten Systeme haben nur wenige besondere Orte, manche gar keinen.</p>
+  { t: '🔭 Entdeckungen im All', k: 'entdeckung entdecken erkunden erkundung erkundungsdaten daten verkaufen kartografie institut sensoren fragezeichen wrack schlachtfeld kristall schwarm bauwerk kleinplanet plasma logbuch gerücht verlassene station satellit sonde komet anomalie gaswolke signal funksignal schwarzes loch neutronenstern zwerg seltene planeten sonnensturm supernova region nebel sternhaufen', h: `<p>Abseits der Handelsrouten gibt es viel zu sehen. Nichts davon ist Pflicht. Jede Entdeckung bringt aber <b>Erfahrungspunkte</b> und <b>Erkundungsdaten</b>, die du auf der Erde verkaufen kannst.</p>
     <ul>
       <li><b>So funktioniert es:</b> Flieg nah heran, dann gilt ein Ort als entdeckt. <b>Klick</b> auf ein Objekt zeigt rechts oben Name, Typ, Zustand, Position und ursprünglichen Zweck. Ein Klick daneben schließt die Anzeige.</li>
+      <li><b>🛰 Erkundungsdaten:</b> Dein Bordcomputer zeichnet jede Entdeckung auf: Systeme, Planeten, Monde, Stationen, besondere Sterne, Regionen und Funde im freien Raum. Verkaufen kannst du die Daten nur auf der <b>Erde</b> beim Kartografischen Institut (Menü <b>🛰 Kartografie</b>). Sie wiegen nichts, verfallen nie und gehen auch bei einer Bruchlandung nicht verloren.</li>
+      <li><b>💰 Wert:</b> Seltene Dinge bringen am meisten: fremde Bauwerke, Schwarze Löcher und Neutronensterne, seltene Welten und Anomalien. Je mehr Sprünge ein Fund von der Erde entfernt ist, desto wertvoller sind die Daten, bis zu 80 % mehr.</li>
+      <li><b>🧭 Vollständige Systeme:</b> Auf der Karte steht rechts bei jedem System, wie viel du schon erkundet hast. Hast du alles entdeckt, gibt es zusätzlich Erfahrung und die Daten einer vollständigen Systemkarte.</li>
+      <li><b>❔ Sensoren:</b> Kommt dir ein unbekannter Fund auf etwa 2.600 m nahe, zeigt das Radar dort ein blasses Fragezeichen. Flieg hin und sieh nach. Verborgene Funkquellen zeigen die Sensoren nicht, sie verraten sich nur durch ihr Signal.</li>
+      <li><b>🚢 Schiffswracks und 🛡 alte Schlachtfelder:</b> Frachter, Siedlerschiffe und Kreuzer, die niemand mehr abgeholt hat. Jedes hat seine eigene kleine Geschichte.</li>
+      <li><b>🗿 Fremde Bauwerke:</b> Zwölf gibt es im ganzen Universum, jedes nur einmal. Sie sind die wertvollsten Funde im freien Raum.</li>
+      <li><b>💎 Kristallformationen, 🪨 Kleinplaneten und 🌠 Plasmabögen</b> sind harmlos. Du kannst ganz nah heranfliegen.</li>
+      <li><b>🪼 Leuchtschwärme</b> sind lebendig. Kommst du näher, rücken sie zusammen und werden heller. Sie tun niemandem etwas.</li>
       <li><b>🏚 Verlassene Stationen:</b> Forschungsstationen, Außenposten, Sternwarten und beschädigte Handelshäfen. Betreten kannst du sie nicht. In manchen Speichern liegt noch ein Eintrag über einen Ort in der Nähe, er landet als Gerücht im Logbuch.</li>
       <li><b>🛰 Satelliten und Sonden</b> kreisen um Planeten und Sterne. Einige arbeiten noch, andere sind beschädigt oder längst vergessen.</li>
       <li><b>📻 Funksignale:</b> Selten empfängst du unterwegs ein Signal. Auf dem Radar zeigt ein sanfter türkiser Kreis die ungefähre Gegend. Flieg hin und such die Quelle.</li>
