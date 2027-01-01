@@ -951,7 +951,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ===================== DATEN =====================
 const VERSION = 1;
 // Spielversion – wird mit jedem Update erhöht
-const GAME_VERSION = '0.77.1';
+const GAME_VERSION = '0.78.0';
 // Kanal: 'B' = Beta (in Arbeit), 'L' = Live (hochgeladen). Bei „Lade alles hoch“ auf 'L' setzen.
 const GAME_CHANNEL = 'L';
 // Speicher: Live nutzt die Schlüssel „ksa_…“. Die Beta speichert getrennt unter „ksab_…“
@@ -2802,6 +2802,9 @@ function logoWithSub(w = 760) {
 // Beta-/Testmodus-Hinweise nur zwischen „// <BETA>“ und „// </BETA>“ – der Live-Build entfernt sie (build.js).
 // Jeder Eintrag: v (Version), t (Kurztitel), g (Gruppen: [Überschrift, [Stichpunkte]]).
 const PATCHNOTES = [
+  { v: '0.78.0', t: 'Auf Bewährung', g: [
+    ['Fahndung', ['Je höher dein Gesuchtgrad, desto teurer wird die Strafe: von 40 Cr je Punkt bei kleinen Vergehen bis 500 Cr als Staatsfeind.', 'Kleine Fahndungen kannst du weiter ganz bezahlen. War deine Fahndung 60 oder höher, deckt Geld nur noch die Hälfte. Den Rest musst du dir verdienen.', 'Neu sind Bewährungsaufträge: Piraten vertreiben, Menschen retten, Hilfsgüter liefern, Konvois schützen oder Akten überbringen. Jeder senkt deine Fahndung deutlich.', 'Bewährung: Nach dem Bezahlen und während eines Bewährungsauftrags lassen dich Polizei und T.R.U. in diesem System in Ruhe, und du darfst landen. Eine neue Straftat beendet sie sofort.', 'Abgeschossene Piraten und Bosse senken die Fahndung wie bisher, bis ganz auf 0.']],
+  ] },
   { v: '0.77.1', t: 'Neue Gesichter im Funk', g: [
     ['Neue Inhalte', ['Vier Cyber-Headsets mit Leuchtringen, Mikrofon oder Datenglas für deinen Piloten. Auch viele andere Personen tragen sie.', 'Vier neue Frisuren: Tolle, Wellig, Asymmetrischer Bob und Zwei Dutts.']],
     ['Verbesserungen', ['Die Einsatzkräfte der T.R.U. haben jetzt im Funk natürliche Haut- und Augenfarben. Uniform und Abzeichen bleiben schwarz, weiß und dunkelrot.', 'Auch die Gesichter des VPS-Geleitschutzes wirken natürlicher und haben keinen Gelbstich mehr.']],
@@ -8240,7 +8243,7 @@ function pickTraderDest(n) {
 function defaultRoute(n) { const all = trafficSpots(), nf = all.filter(s => !s.field), S = nearestSpot(nf, n), T = n.miner && all.find(s => s.field) || pick(nf.filter(s => s !== S)); if (T) setRoute(n, S, T); }
 function npcDestPos(n) { return n.dest.loc ? locPos(n.dest.loc) : n.dest; }
 function piratesHostile() { return G.faction !== 'pirates' && G.rep.pirates < 25 && !envSafe('pirates'); }
-function policeHostile() { return G.wanted >= (G.faction && G.faction === sysOwner(G.sys) ? 60 : 30); }
+function policeHostile() { return !bewSafe(G.sys) && G.wanted >= (G.faction && G.faction === sysOwner(G.sys) ? 60 : 30); }
 const NPC_R = { trader: 18, pirate: 16, police: 16, bounty: 22, boss: 75, patrol: 18 };
 function npcRadius(n) { if (n.ast) return n.r * 0.85; if (n.mineE) return 15; if (n.plat) return 30; if (n.gen) return n.gen === 'clone' ? 62 : 20; if (n.base) return 58; if (n.gfn) return 70; if (n.tru) return TRU[n.tru].r; if (n.vps) return VPS[n.vps].r; if (n.hauler) return haulerDef(n).r; if (n.cruiser) return 30; if (n.sz && n.kind === 'trader') return Math.round(16 * n.sz); return NPC_R[n.kind] || 16; }
 
@@ -8901,7 +8904,7 @@ async function tryLand(id) {
   if (L.facHQ && facHostile(L.facHQ)) return hqRefuse(L); // 0.66.0: verfeindet, keine Landung
   const lawless = L.look === 'pirate' || L.sys === 'tortuga';
   const temp = (G.tempLand && G.tempLand[id] === G.day) || G.missions.some(m => m.to === id); const denied = G.towerDeny && G.towerDeny[id] === G.day && !G.missions.some(m => m.to === id);
-  if (!lawless && G.wanted >= 50 && sec >= 2 && !temp) { if (denied) { msg(`🛑 ${L.name} hat dir heute die Landung verweigert. Versuch es nach dem nächsten Sprung erneut.`, '#ff5a5a'); return; } if (!(await UI.towerRefuse(L, id, 'wanted'))) return; }
+  if (!lawless && G.wanted >= 50 && sec >= 2 && !temp && !bewSafe(L.sys)) { if (denied) { msg(`🛑 ${L.name} hat dir heute die Landung verweigert. Versuch es nach dem nächsten Sprung erneut.`, '#ff5a5a'); return; } if (!(await UI.towerRefuse(L, id, 'wanted'))) return; }
   const own = sysOwner(L.sys); const cover = G.missions.some(m => m.to === id && (m.type === 'sabot' || m.type === 'peace'));
   if (!cover && !temp && landRefused(id)) { if (denied) { msg(`🛑 ${L.name} hat dir heute die Landung verweigert. Versuch es nach dem nächsten Sprung erneut.`, '#ff5a5a'); return; } if (!(await UI.towerRefuse(L, id, 'rep'))) return; }
   if (W.npcs.some(n => hostileToPlayer(n) && Math.hypot(n.x - G.pos.x, n.y - G.pos.y) < 700)) { msg('Landung nicht möglich: Feinde in der Nähe!', '#ff5a5a'); return; }
@@ -9041,7 +9044,7 @@ function updateSpace(dt) {
   for (const d of W.drops) d.life -= dt; W.drops = W.drops.filter(d => d.life > 0 && !d.taken);
   for (const m of W.msgs) m.t += dt; W.msgs = W.msgs.filter(m => m.t < 5);
   W.hit = Math.max(0, W.hit - dt);
-  if (Math.random() < dt / 60) G.wanted = Math.max(0, G.wanted - 1);
+  if (Math.random() < dt / 60) G.wanted = Math.max(0, G.wanted - 1); wTick();
 }
 
 // ---------- Rendering ----------
@@ -9242,7 +9245,7 @@ function drawHUD() {
     if (wars.length) flow([[`⚔ Im Krieg mit ${wars.map(f => FACTIONS[f].name).join(', ')}`, '#ff8a5a', F12]]);
     { const fc = frontInfo(G.sys); if (fc != null && own) flow([[`🔥 Frontsystem: ${FACTIONS[own].name} hält ${Math.round(fc)} % Kontrolle`, fc < 30 ? '#ff6a4a' : '#ffb07a', F12]]); }
     flow([[`📅 Tag ${G.day}`, '#9ab', F12], [ECON[S.econ].name, '#9ab', F12], [`Sicherheit ${'★'.repeat(sysSec(G.sys))}${'☆'.repeat(3 - sysSec(G.sys))}`, '#9ab', F12]].concat(G.faction ? [[FACTIONS[G.faction].icon + ' ' + rankName(), FACTIONS[G.faction].color, F12]] : []));
-    if (G.wanted > 0) { const L = WANTED_LV[wantedLv()]; flow([[`🚨 Fahndung ${L.s ? L.s + ' ' : ''}${L.n} (${Math.round(G.wanted)})${G.wanted >= 30 && wantedLv() < 3 ? ' – Polizei greift an!' : ''}`, L.c, F12]]); }
+    if (G.wanted > 0) { const L = WANTED_LV[wantedLv()]; flow([[`🚨 Fahndung ${L.s ? L.s + ' ' : ''}${L.n} (${Math.round(G.wanted)})${bewSafe(G.sys) ? ` – ⚖ Bewährung bis Tag ${G.bew[G.sys].until}` : G.wanted >= 30 && wantedLv() < 3 ? ' – Polizei greift an!' : ''}`, bewSafe(G.sys) ? '#9ad8ff' : L.c, F12]]); }
     const hH = 36 + rows.length * 18; ctx.fillStyle = 'rgba(5,15,30,0.75)'; ctx.fillRect(12, 12, PW, hH); ctx.strokeStyle = an ? '#ff5a5a' : own ? FACTIONS[own].color : '#2a5a8a'; ctx.lineWidth = 2; ctx.strokeRect(12, 12, PW, hH); ctx.lineWidth = 1;
     ctx.fillStyle = S.star; ctx.font = 'bold 18px sans-serif'; ctx.fillText('⭐ ' + S.name, 22, 36);
     if (galInline) { ctx.fillStyle = GALAXIES[S.gal].color; ctx.font = '11px sans-serif'; ctx.textAlign = 'right'; ctx.fillText('🌌 ' + GALAXIES[S.gal].name, 12 + PW - 8, 34); ctx.textAlign = 'left'; }
@@ -13115,7 +13118,7 @@ function envLage(f) {
   else o.push(`Dein Ruf ist <b>${v}</b>. ${v < 20 ? 'Ab <b>20</b> zahlen ihre Aufträge 20 % mehr.' : v < 50 ? 'Ab <b>50</b> bekommst du Premium-Aufträge und darfst ihr Flaggschiff kaufen.' : 'Besser stehen nur wenige da.'}`);
   if (v < 0) o.push(envLeft(f) >= 1 ? `Mit Geld kommst du höchstens bis <b>${envCap(f)}</b>. Den Rest musst du dir mit Taten verdienen.` : 'Mit Geld lässt sich nichts mehr ausgleichen. Jetzt zählt nur noch, was du tust.');
   if (war) o.push(`Deine Fraktion ${FACTIONS[G.faction].name} ist mit ihnen im <b>Krieg</b>. Solange das so ist, hilft guter Ruf allein nicht. Ein Schutzbrief schon.`);
-  if (sy.length) o.push(`Gesucht wirst du in ${sy.map(k => `<b>${esc(SYSTEMS[k].name)}</b> (${Math.round(wantedIn(k))})`).join(', ')}. Das ist Sache der Behörden: Strafe zahlen, dann ist es erledigt.`);
+  if (sy.length) o.push(`Gesucht wirst du in ${sy.map(k => `<b>${esc(SYSTEMS[k].name)}</b> (${Math.round(wantedIn(k))})`).join(', ')}. Das ist Sache der Behörden. Dort kannst du zahlen und dir den Rest mit Bewährungsaufträgen verdienen.`);
   if (E.until >= G.day) o.push(`Dein Schutzbrief gilt bis einschließlich <b>Tag ${E.until}</b>.`);
   if (envTask(f) && envSafe(f)) o.push('Solange der Gefallen läuft, hast du freies Geleit.');
   return o;
@@ -16177,6 +16180,59 @@ function xRender(body, H) {
   const t = section(body, '🗺 Deine Karte des Universums'); let html = ''; for (const g in GALAXIES) { let n = 0, of = 0, f = 0, S = Object.keys(SYSTEMS).filter(k => SYSTEMS[k].gal === g); if (!S.length) continue; for (const k of S) { const q = xProg(k); n += q.n; of += q.of; if (q.n >= q.of) f++; } const seen = S.some(k => discKnown('s:' + k)), pc = of ? n / of * 100 : 0; html += `<tr><td>${seen ? esc(GALAXIES[g].name) : 'Unbekannte Galaxie'}</td><td><div style="background:rgba(120,160,200,.18);border-radius:4px;height:8px;width:150px;display:inline-block;vertical-align:middle"><div style="height:8px;border-radius:4px;width:${pc.toFixed(1)}%;background:${GALAXIES[g].color || '#8ad8c8'}"></div></div> ${pc < 1 && n ? '<1' : Math.floor(pc)} %${f ? ` · ${f} ${f === 1 ? 'System' : 'Systeme'} vollständig` : ''}</td></tr>`; } t.appendChild(el('div', '', `<table class="ms-facts">${html}</table>`));
 }
 
+// ===================== STRAFE UND BEWÄHRUNG (0.78.0, Wunsch von Kris) =====================
+// Kleine Vergehen lassen sich ganz bezahlen. Ab Großfahndung deckt Geld (und alles andere per Klick) nur die Hälfte, den Rest muss man sich verdienen:
+// Bewährungsaufträge, Piratenjagd, Bosse. Der Preis je Punkt steigt mit dem Gesuchtgrad.
+// Speicher: G.wTop[sys] = höchster Stand, seit die Akte zuletzt leer war. G.bew[sys] = { until, w } = Bewährung (Polizei hält still, Landen erlaubt).
+const BEW_FREI = 60, BEW_TAGE = 10;
+const BEW_RATE = [40, 50, 80, 140, 220, 350, 500]; // Cr je Punkt für die Stufen von WANTED_LV
+function wTop(s) {
+  G.wTop = G.wTop || {}; const v = wantedIn(s); if (v <= 0) { delete G.wTop[s]; if (G.bew) delete G.bew[s]; return 0; }
+  if (!(G.wTop[s] >= v)) G.wTop[s] = v; return G.wTop[s];
+}
+function wCap(s) { const t = wTop(s); return t < BEW_FREI ? 0 : Math.ceil(t / 2); } // bis hierhin hilft Geld
+function wPayable(s) { return Math.max(0, wantedIn(s) - wCap(s)); }
+function wRate(s) { return BEW_RATE[wantedLv(wantedIn(s))] * (1 - Math.min(0.6, perkFx('fine'))); }
+function wCost(s, k) { const p = wPayable(s); return p > 0 ? Math.max(50, Math.round(p * wRate(s) * (k || 1) / 10) * 10) : 0; }
+// Senkt die Fahndung per Klick, nie unter die Grenze. pts = höchstens so viele Punkte
+function wClear(s, pts) { const v = wantedIn(s), c = Math.min(v, wCap(s)); if (v <= 0) return 0; const n = Math.max(c, pts == null ? 0 : v - pts); G.wantedSys[s] = n; if (n <= 0) wTop(s); else if (G.bew && G.bew[s]) G.bew[s].w = n; return v - n; }
+function wRest(s) { const r = Math.round(wantedIn(s)); return r > 0 ? ` Es bleiben ${r} Punkte, die du dir abarbeiten musst.` : ''; }
+// ---------- Bewährung ----------
+function bewSafe(s) { const B = G && G.bew && G.bew[s]; return !!(B && B.until >= G.day && wantedIn(s) > 0); }
+function bewGive(s, days) {
+  const v = wantedIn(s); if (v <= 0) return; wTop(s); G.bew = G.bew || {}; const o = G.bew[s]; G.bew[s] = { until: Math.max(o ? o.until : 0, G.day + days), w: v };
+  if (s === G.sys && typeof W !== 'undefined' && W && W.npcs) { for (const n of W.npcs) if (n.kind === 'police') { n.hitBy = null; n.manualHit = false; if (n.target === PLAYER) n.target = null; } feudEnd('police'); }
+}
+// Läuft im All mit: merkt den Höchststand und beendet die Bewährung nach einer neuen Straftat
+function wTick() {
+  const s = G.sys; if (!(wantedIn(s) > 0)) { if ((G.wTop && G.wTop[s]) || (G.bew && G.bew[s])) wTop(s); return; } wTop(s); const B = G.bew && G.bew[s]; if (!B) return; const v = wantedIn(s);
+  if (v > B.w + 0.5) { delete G.bew[s]; msg('⚖ Neue Straftat: Deine Bewährung ist beendet.', '#ff5a5a'); logEvent(`Bewährung in ${SYSTEMS[s].name} verwirkt`); } else { B.w = v; if (B.until < G.day) { delete G.bew[s]; msg(`⚖ Deine Bewährung in ${SYSTEMS[s].name} ist abgelaufen.`, '#ffb04a'); } }
+}
+// ---------- Bewährungsaufträge ----------
+const BEW_ART = ['hunt', 'rescue', 'cargo', 'escort', 'courier'];
+const BEW_TXT = { hunt: 'Piraten vertreiben', rescue: 'Menschen in Not helfen', cargo: 'Hilfsgüter liefern', escort: 'Einen Konvoi schützen', courier: 'Akten überbringen' };
+let _bewOff = null;
+function bewGain(s) { return Math.max(25, Math.ceil(wTop(s) / 4)); }
+function bewTask(s) { return G.missions.find(m => m.bew === s && !m.done) || null; }
+function bewOffers(s, loc) {
+  const key = [s, loc, G.day, G.pilot.name].join('|'); if (_bewOff && _bewOff.key === key) { const ok = _bewOff.list.filter(m => !canAccept(m)); if (ok.length) return ok; }
+  const out = [], r = seeded('bewaehrung' + s + loc + G.day), k0 = Math.floor(r() * BEW_ART.length);
+  for (let i = 0; i < BEW_ART.length && out.length < 2; i++) { const type = BEW_ART[(k0 + i) % BEW_ART.length];
+    for (let q = 0; q < 14; q++) { const m = makeMission(type, r, loc, { nostory: true }); if (!m || (m.diff || 0) > 1) continue;
+      if (type === 'cargo' && m.cargo > cargoFree()) { m.cargo = Math.max(1, Math.floor(cargoFree())); }
+      if (type === 'cargo') m.desc = `Bring ${m.cargo} t ${GOODS[m.good].name} nach ${LOCS[m.to].name}. Dort wird jede Hilfe gebraucht.`;
+      if (type === 'courier') m.desc = `Bring versiegelte Ermittlungsakten nach ${LOCS[m.to].name}. Die Behörde dort wartet darauf.`;
+      m.id = 'bew' + s + G.day + type + q; m.bew = s; m.cf = polFac(s); m.reward = Math.max(100, Math.round(m.reward * 0.3 / 10) * 10); if (m.deadline) m.deadline += 2; if (canAccept(m)) continue;
+      m.title = `⚖ Bewährung: ${BEW_TXT[type]}`; m.person = rolePerson('police', seeded('bewhelfer' + s)); m.person.role = 'Bewährungshilfe'; out.push(m); break; } }
+  _bewOff = { key, list: out }; return out;
+}
+function bewAccept(m) { if (!acceptMission(m)) return false; bewGive(m.bew, Math.max(BEW_TAGE, m.deadline ? m.deadline - G.day : 0)); return true; }
+function bewDone(m) {
+  const s = m.bew, v = wantedIn(s); _bewOff = null; if (v <= 0) return; const g = bewGain(s); G.wantedSys[s] = Math.max(0, v - g); wTop(s); if (G.bew && G.bew[s]) G.bew[s].w = wantedIn(s);
+  const n = Math.round(wantedIn(s)); msg(n > 0 ? `⚖ Bewährungsauftrag erfüllt: Fahndung in ${SYSTEMS[s].name} −${Math.round(v - n)}, noch ${n}.` : `⚖ Bewährung bestanden! In ${SYSTEMS[s].name} sucht dich niemand mehr.`, '#7aff7a'); logEvent(`Bewährungsauftrag erfüllt: Fahndung in ${SYSTEMS[s].name} jetzt ${n}`);
+}
+function bewLost(m) { if (!m.bew) return; _bewOff = null; if (G.bew) delete G.bew[m.bew]; }
+
 // ===================== HANDEL =====================
 const _hopC = {}; function hopsC(a, b) { const k = a + '>' + b; if (_hopC[k] == null) _hopC[k] = hops(a, b); return _hopC[k]; }
 function econMul(good, econ) { const G0 = GOODS[good]; return (ECON[econ].m[good] != null ? ECON[econ].m[good] : G0.em && G0.em[econ] != null ? G0.em[econ] : 1); }
@@ -16415,7 +16471,7 @@ function finishMission(m) {
   const R0 = missionRating(m); const tip = Math.round(m.reward * RATING[R0.stars].tip * (RATING[R0.stars].tip > 0 ? 1 + perkFx('tip') : 1) / 10) * 10;
   const c0 = G.credits, rep0 = Object.assign({}, G.rep); const xpG = Math.round(m.reward / 40 * (1 + (R0.stars - 3) * 0.15));
   addCredits(m.reward - (m.advance || 0), 'Mission erfüllt: ' + m.title + (m.advance ? ` (abzüglich ${fmt(m.advance)} Cr Vorschuss)` : '')); addXP(xpG, 'Auftrag erledigt');
-  { const cb = careerBonus(m.type); if (cb > 0) addCredits(Math.round(m.reward * cb / 10) * 10, 'Berufsbonus (' + careerRank(CAREER_OF[m.type]).name + ')'); } careerAdd(m); if (m.mw) mwKilled(m); arcDone(m); if (!m.arc && !m.envoy) chainFollowUp(m, R0.stars);
+  { const cb = careerBonus(m.type); if (cb > 0) addCredits(Math.round(m.reward * cb / 10) * 10, 'Berufsbonus (' + careerRank(CAREER_OF[m.type]).name + ')'); } careerAdd(m); if (m.mw) mwKilled(m); arcDone(m); if (!m.arc && !m.envoy && !m.bew) chainFollowUp(m, R0.stars);
   { const pb = perkFx('reward') + (['hunt', 'bounty', 'war', ...EIN_KAMPF].includes(m.type) ? perkFx('bounty') : 0); if (pb > 0) addCredits(Math.round(m.reward * pb / 10) * 10, 'Bonus (Skills & Fraktion)'); }
   if (tip) addCredits(tip, tip > 0 ? 'Trinkgeld (Zufriedenheit)' : 'Abzug (Unzufriedenheit)');
   G.stats.missions++;
@@ -16424,7 +16480,7 @@ function finishMission(m) {
   else if (m.type === 'raid' || m.type === 'smuggle') { G.rep.pirates += 4; } else { G.rep.fed += 2; G.rep.guild += 2; }
   deedMission(m); // 0.70.0
   if (m.envoy) { m.rep0 = rep0[m.envoy] || 0; envDone(m); }
-  if ((m.type === 'hunt' || m.type === 'bounty') && wantedIn(m.sys) > 0) { G.wantedSys[m.sys] = Math.floor(wantedIn(m.sys) / 2); msg(`Die Polizei ist dankbar: Fahndung in ${SYSTEMS[m.sys].name} halbiert.`, '#7aff7a'); }
+  if (m.bew) bewDone(m); else if ((m.type === 'hunt' || m.type === 'bounty') && wantedIn(m.sys) > 0) { G.wantedSys[m.sys] = Math.floor(wantedIn(m.sys) / 2); msg(`Die Polizei ist dankbar: Fahndung in ${SYSTEMS[m.sys].name} halbiert.`, '#7aff7a'); }
   logEvent(`Mission erfüllt: ${m.title} (+${fmt(m.reward)} Cr) · ${'★'.repeat(R0.stars)}`);
   const repD = FAC_KEYS.map(f => [f, Math.round((G.rep[f] || 0) - (rep0[f] || 0))]).filter(x => x[1]);
   G.stats.stars = (G.stats.stars || 0) + R0.stars;
@@ -16436,11 +16492,11 @@ function finishMission(m) {
   sfx('cash');
 }
 function failMission(m, why) {
-  envLost(m);
+  envLost(m); bewLost(m);
   repayAdvance(m); G.missions = G.missions.filter(x => x !== m); G.rep[m.cf || 'guild'] -= 3 + (m.premium ? 3 : 0); msg(`Mission gescheitert: ${m.title} (${why})`, '#ff7a7a'); logEvent(`Mission gescheitert: ${m.title} – ${why}`);
 }
 function abandonMission(m) {
-  envLost(m);
+  envLost(m); bewLost(m);
   { const n = newsOf(m); if (n && n.pname) n.jobTaken = false; } // Sichtung wieder offen
   repayAdvance(m); G.missions = G.missions.filter(x => x !== m); if (G.nav && (G.nav.mid === m.id || (m.to && G.nav.loc === m.to))) G.nav = null;
   const cf = m.cf || 'guild'; const pen = (m.illegal && !m.cf ? 0 : 2) + (m.premium ? 3 : 0); G.rep[cf] -= pen;
@@ -16607,7 +16663,7 @@ const EVENTS = [
   { id: 'waisenhaus', cond: L => L.bar >= 4, title: 'Spendengala',
     text: () => 'Eine elegante Gala zugunsten eines Waisenhauses. Alle Augen richten sich auf dich, als die Spendenbox vorbeikommt.',
     choices: [
-      { t: 'Großzügig spenden (2.000 Cr)', ok: () => G.credits >= 2000 || 'Zu wenig Geld', fx: () => { G.credits -= 2000; G.rep.fed += 6; G.rep.guild += 6; G.wanted = Math.max(0, G.wanted - 20); return 'Applaus! Dein Ruf steigt deutlich. (Fahndung -20)'; } },
+      { t: 'Großzügig spenden (2.000 Cr)', ok: () => G.credits >= 2000 || 'Zu wenig Geld', fx: () => { G.credits -= 2000; G.rep.fed += 6; G.rep.guild += 6; const w = Math.round(wClear(G.sys, 20)); return `Applaus! Dein Ruf steigt deutlich.${w ? ` (Fahndung −${w})` : ''}`; } },
       { t: 'Kleine Spende (200 Cr)', ok: () => G.credits >= 200 || 'Zu wenig Geld', fx: () => { G.credits -= 200; G.rep.fed += 1; return 'Ein höfliches Nicken.'; } },
       { t: 'Nichts geben', fx: () => { G.rep.guild -= 1; return 'Getuschel hinter deinem Rücken.'; } },
     ] },
@@ -18033,10 +18089,18 @@ const UI = (() => {
     const o = section(body, 'Angebote'); const opts = el('div', 'optlist'); o.appendChild(opts);
     const opt = (ico, title, desc, label, ok, fx) => { const rr = el('div', 'opt'); rr.innerHTML = `<div class="opt-ico">${ico}</div><div class="opt-txt"><b>${title}</b><br><small>${desc}</small></div>`; rr.appendChild(btn(label, () => { fx(); logEvent(title); sfx('cash'); renderStation(); }, 'primary', ok !== true, ok === true ? '' : ok)); opts.appendChild(rr); };
     if (!list.length) { o.appendChild(el('p', 'green', '✔ Du wirst nirgends gesucht. Der Fälscher zuckt mit den Schultern: „Komm wieder, wenn du Ärger hast.“')); return; }
-    for (const k of list) { const w = wantedIn(k), c = Math.round(w * 18); opt('📄', `Gefälschte Papiere für ${SYSTEMS[k].name}`, `Fahndung dort (${Math.round(w)}) auf 0. Polizeipreis wäre ca. ${fmt(Math.round(w * 40))} Cr.`, `Kaufen (${fmt(c)} Cr)`, G.credits >= c || 'Zu wenig Geld', () => { G.credits -= c; G.wantedSys[k] = 0; msg(`Neue Papiere – in ${SYSTEMS[k].name} bist du sauber.`, '#7aff7a'); }); }
-    if (list.length > 1) { const c = Math.round(total * 15 + 300); opt('🗂', 'Komplettpaket: alle Systeme', `Alle Fahndungen (${list.length} Systeme) auf 0. Günstiger als einzeln.`, `Kaufen (${fmt(c)} Cr)`, G.credits >= c || 'Zu wenig Geld', () => { G.credits -= c; for (const k in G.wantedSys) G.wantedSys[k] = 0; G.rep.pirates += 1; msg('Komplett neue Papiere. Du bist ein unbeschriebenes Blatt.', '#7aff7a'); }); }
-    { const c = Math.round(total * 6 + 100); opt('🎲', 'Billigfälschung (riskant)', 'Sehr günstig, aber schlampig: 30 % Risiko, dass die Fälschung auffliegt – dann steigt die Fahndung überall um 5.', `Riskieren (${fmt(c)} Cr)`, G.credits >= c || 'Zu wenig Geld', () => { G.credits -= c; if (Math.random() < 0.3) { for (const k of list) G.wantedSys[k] = wantedIn(k) + 5; msg('Die Billigfälschung ist aufgeflogen! Fahndung überall +5.', '#ff5a5a'); sfx('alarm'); } else { for (const k in G.wantedSys) G.wantedSys[k] = 0; msg('Glück gehabt – die Billigfälschung hält.', '#7aff7a'); } }); }
-    opt('🕳', 'Untertauchen', 'Du versteckst dich 3 Tage. Fahndung überall −15. Kostet nur Zeit.', 'Untertauchen (3 Tage)', true, () => { G.day += 3; for (const k in G.wantedSys) G.wantedSys[k] = Math.max(0, G.wantedSys[k] - 15); });
+    const HALB = 'Papier hilft hier nicht mehr'; const pay = list.filter(k => wPayable(k) >= 1);
+    if (list.some(k => wCap(k) > 0)) h.appendChild(el('p', 'muted', '„Bei den großen Namen kann ich nur die halbe Akte verschwinden lassen. Den Rest musst du schon selbst geradebiegen.“'));
+    for (const k of list) { const c = wCost(k, 0.45), p = wPayable(k); opt('📄', `Gefälschte Papiere für ${SYSTEMS[k].name}`, `Fahndung dort von ${Math.round(wantedIn(k))} auf ${Math.round(Math.min(wantedIn(k), wCap(k)))}. Bei der Behörde kostet das etwa ${fmt(wCost(k))} Cr.`, p >= 1 ? `Kaufen (${fmt(c)} Cr)` : 'Kaufen', p < 1 ? HALB : G.credits >= c || 'Zu wenig Geld', () => { G.credits -= c; wClear(k); msg(`Neue Papiere für ${SYSTEMS[k].name}.${wRest(k)}`, '#7aff7a'); }); }
+    if (pay.length > 1) { const c = pay.reduce((n, k) => n + wCost(k, 0.38), 300); opt('🗂', 'Komplettpaket: alle Systeme', `Senkt die Fahndung in ${pay.length} Systemen so weit, wie Papier reicht. Günstiger als einzeln.`, `Kaufen (${fmt(c)} Cr)`, G.credits >= c || 'Zu wenig Geld', () => { G.credits -= c; pay.forEach(k => wClear(k)); G.rep.pirates += 1; msg('Komplett neue Papiere.', '#7aff7a'); }); }
+    if (pay.length) { const c = pay.reduce((n, k) => n + wCost(k, 0.15), 100); opt('🎲', 'Billigfälschung (riskant)', 'Wirkt wie das Komplettpaket und ist sehr günstig, aber schlampig: 30 % Risiko, dass die Fälschung auffliegt – dann steigt die Fahndung überall um 5.', `Riskieren (${fmt(c)} Cr)`, G.credits >= c || 'Zu wenig Geld', () => { G.credits -= c; if (Math.random() < 0.3) { for (const k of list) G.wantedSys[k] = wantedIn(k) + 5; msg('Die Billigfälschung ist aufgeflogen! Fahndung überall +5.', '#ff5a5a'); sfx('alarm'); } else { pay.forEach(k => wClear(k)); msg('Glück gehabt – die Billigfälschung hält.', '#7aff7a'); } }); }
+    opt('🕳', 'Untertauchen', 'Du versteckst dich 3 Tage. Fahndung überall −15, bei großen Fahndungen höchstens bis zur Hälfte. Kostet nur Zeit.', 'Untertauchen (3 Tage)', pay.length ? true : 'So viel Gras wächst darüber nicht', () => { G.day += 3; pay.forEach(k => wClear(k, 15)); });
+  }
+  // Bewährungsaufträge ansehen und annehmen
+  function showBew(k, L) {
+    const A = bewOffers(k, L.id), zu = () => { closeModal(); renderStation(); }; if (!A.length) return modal({ title: '⚖ Bewährungshilfe', text: '<p>„Mit Ihrem Schiff habe ich heute nichts Passendes. Kommen Sie morgen wieder, oder machen Sie Laderaum frei.“</p>', choices: [{ t: 'Zurück', fx: zu }] });
+    modal({ title: `⚖ Bewährungshilfe: ${SYSTEMS[k].name}`, wide: true, text: `<div class="md-client"><img src="${portraitURL(A[0].person, 80)}"><div><b>${esc(A[0].person.name)}</b><br><small class="muted">Bewährungshilfe</small><br><i>„Geld allein macht es nicht wieder gut. Zeigen Sie, dass man sich auf Sie verlassen kann.“</i></div></div>` + A.map(m => { const h = hops(G.sys, m.sys); return `<div class="envoy-job"><b>${esc(m.title.replace('⚖ Bewährung: ', ''))}</b><br>${esc(m.desc)}<br><small class="muted">📍 ${esc(SYSTEMS[m.sys].name)}${h ? ` · ${h} ${h === 1 ? 'Sprung' : 'Sprünge'}` : ' (hier)'}${m.deadline ? ` · Frist bis Tag ${m.deadline} (noch ${m.deadline - G.day})` : ''} · Lohn ${fmt(m.reward)} Cr · <span class="green">Fahndung −${bewGain(k)}</span></small></div>`; }).join(''),
+      choices: A.map(m => ({ t: `✔ „${esc(m.title.replace('⚖ Bewährung: ', ''))}“ übernehmen`, fx: () => { if (bewAccept(m)) { msg(`⚖ Bewährung in ${SYSTEMS[k].name} bis Tag ${G.bew[k].until}.`, '#7aff7a'); zu(); } else showBew(k, L); } })).concat([{ t: 'Zurück', fx: zu }]), x: zu });
   }
   function tabPolice(body, L) {
     const sec = sysSec(L.sys); const lawless = L.look === 'pirate' || L.sys === 'tortuga' || sec === 0;
@@ -18045,32 +18109,34 @@ const UI = (() => {
     const list = Object.keys(SYSTEMS).filter(k => wantedIn(k) > 0);
     if (!list.length) s.appendChild(el('p', 'green', '✔ Du wirst nirgends gesucht. Weiter so!'));
     else {
-      const t = el('table', 'market'); t.innerHTML = '<tr><th>System</th><th>Fahndung</th><th>Folge</th></tr>' + list.map(k => { const w = wantedIn(k); return `<tr><td>${SYSTEMS[k].name}${k === L.sys ? ' <small>(hier)</small>' : ''}</td><td class="${w >= 30 ? 'red' : 'gold'}"><b>${Math.round(w)}</b></td><td><small>${w >= 50 ? 'Polizei greift an, sichere Stationen verweigern die Landung' : w >= 30 ? 'Polizei greift an' : 'Polizei ist misstrauisch'}</small></td></tr>`; }).join('');
+      const t = el('table', 'market'); t.innerHTML = '<tr><th>System</th><th>Fahndung</th><th>Mit Geld bis</th><th>Folge</th></tr>' + list.map(k => { const w = wantedIn(k); return `<tr><td>${SYSTEMS[k].name}${k === L.sys ? ' <small>(hier)</small>' : ''}</td><td class="${w >= 30 ? 'red' : 'gold'}"><b>${Math.round(w)}</b></td><td>${Math.round(Math.min(w, wCap(k)))}</td><td><small>${bewSafe(k) ? `⚖ Bewährung bis Tag ${G.bew[k].until}: Die Polizei hält still` : w >= 50 ? 'Polizei greift an, sichere Stationen verweigern die Landung' : w >= 30 ? 'Polizei greift an' : 'Polizei ist misstrauisch'}</small></td></tr>`; }).join('');
       s.appendChild(t);
     }
     const o = section(body, 'Was kannst du hier tun?'); const opts = el('div', 'optlist'); o.appendChild(opts);
     const opt = (ico, title, desc, label, ok, fx) => { const r = el('div', 'opt'); r.innerHTML = `<div class="opt-ico">${ico}</div><div class="opt-txt"><b>${title}</b><br><small>${desc}</small></div>`; r.appendChild(btn(label, () => { fx(); logEvent(title); renderStation(); }, 'primary', ok !== true, ok === true ? '' : ok)); opts.appendChild(r); };
     const total = list.reduce((n, k) => n + wantedIn(k), 0);
     if (!lawless) {
-      const w = wantedIn(L.sys), cost = Math.round(w * 40);
-      if (w > 0) opt('💶', 'Strafe zahlen (dieses System)', `Fahndung in ${SYSTEMS[L.sys].name} auf 0. Ruf bei der Föderation +1.`, `Zahlen (${fmt(cost)} Cr)`, G.credits >= cost || 'Zu wenig Geld', () => { G.credits -= cost; G.wantedSys[L.sys] = 0; G.rep.fed += 1; msg('Strafe bezahlt.', '#7aff7a'); });
-      const others = list.filter(k => k !== L.sys); const oc = Math.round(others.reduce((n, k) => n + wantedIn(k), 0) * 55);
-      if (others.length) opt('📨', 'Strafen anderer Systeme begleichen', `Alle Fahndungen außerhalb von ${SYSTEMS[L.sys].name} auf 0 (mit Bearbeitungsgebühr).`, `Zahlen (${fmt(oc)} Cr)`, G.credits >= oc || 'Zu wenig Geld', () => { G.credits -= oc; others.forEach(k => G.wantedSys[k] = 0); });
-      if (w > 0) { const bc = Math.round(w * 22); opt('🤫', 'Beamten bestechen [Charisma]', `Günstiger als die Strafe, aber riskant. Erfolg: Fahndung hier auf 0. Fliegt es auf: Geld weg und Fahndung +15.`, `Bestechen (${fmt(bc)} Cr)`, G.credits >= bc || 'Zu wenig Geld', () => { G.credits -= bc; if (check('charisma', 5)) { G.wantedSys[L.sys] = 0; msg('Der Beamte lässt deine Akte verschwinden.', '#7aff7a'); } else { G.wantedSys[L.sys] = w + 15; msg('Bestechungsversuch aufgeflogen! Fahndung +15.', '#ff5a5a'); sfx('alarm'); } renderStation(); }); }
-      if (w > 0) opt('🧹', 'Gemeinnützige Arbeit', 'Du schrubbst 2 Tage lang Docks. Kostet kein Geld, aber Zeit (Missionsfristen!). Fahndung hier −25.', 'Arbeiten (2 Tage)', true, () => { G.day += 2; G.wantedSys[L.sys] = Math.max(0, w - 25); msg('Zwei harte Tage … Fahndung −25.', '#7aff7a'); });
+      const w = wantedIn(L.sys), p = wPayable(L.sys), to = Math.round(Math.min(w, wCap(L.sys))), cost = wCost(L.sys), NEIN = 'Das reicht hier nicht mehr'; const goal = to ? `sinkt auf ${to}. Den Rest musst du dir abarbeiten` : 'auf 0';
+      if (w > 0 && wCap(L.sys) > 0) s.appendChild(el('p', 'muted', `Dein Vergehen in ${SYSTEMS[L.sys].name} ist zu groß, um es einfach zu bezahlen. Geld deckt höchstens die Hälfte (bis ${wCap(L.sys)}). Den Rest machst du mit Bewährungsaufträgen und Piratenjagd wieder gut.`));
+      if (w > 0) opt('💶', 'Strafe zahlen (dieses System)', `Fahndung in ${SYSTEMS[L.sys].name} ${goal}. ${Math.round(wRate(L.sys))} Cr je Punkt, je höher der Gesuchtgrad, desto teurer.${to >= 1 ? ` Dafür bekommst du ${BEW_TAGE} Tage Bewährung.` : ' Ruf bei der Föderation +1.'}`, p >= 1 ? `Zahlen (${fmt(cost)} Cr)` : 'Zahlen', p < 1 ? NEIN : G.credits >= cost || 'Zu wenig Geld', () => { G.credits -= cost; wClear(L.sys); G.rep.fed += 1; bewGive(L.sys, BEW_TAGE); msg('Strafe bezahlt.' + wRest(L.sys), '#7aff7a'); });
+      { const T = list.slice().sort((a, b) => (b === L.sys) - (a === L.sys) || wantedIn(b) - wantedIn(a)).slice(0, 3); for (const k of T) { const t = bewTask(k); opt('⚖', `Bewährungsauftrag für ${SYSTEMS[k].name}`, t ? `Läuft: ${esc(t.title.replace('⚖ Bewährung: ', ''))}. Danach sinkt die Fahndung um ${bewGain(k)}.` : `Leiste etwas für die Allgemeinheit. Fahndung dort −${bewGain(k)}. Bis dahin hält die Polizei still und du darfst landen.`, t ? 'Läuft' : 'Aufträge ansehen', t ? 'Du hast schon einen Bewährungsauftrag dafür' : true, () => {}); if (!t) { const q = opts.lastChild.querySelector('button'); q.onclick = () => showBew(k, L); } } }
+      const others = list.filter(k => k !== L.sys && wPayable(k) >= 1); const oc = others.reduce((n, k) => n + wCost(k, 1.35), 0);
+      if (others.length) opt('📨', 'Strafen anderer Systeme begleichen', `Senkt die Fahndungen außerhalb von ${SYSTEMS[L.sys].name} so weit, wie es mit Geld geht (mit Bearbeitungsgebühr).`, `Zahlen (${fmt(oc)} Cr)`, G.credits >= oc || 'Zu wenig Geld', () => { G.credits -= oc; others.forEach(k => { wClear(k); bewGive(k, BEW_TAGE); }); msg('Strafen bezahlt.', '#7aff7a'); });
+      if (w > 0) { const bc = wCost(L.sys, 0.55); opt('🤫', 'Beamten bestechen [Charisma]', `Günstiger als die Strafe, aber riskant. Erfolg: Fahndung hier ${goal}. Fliegt es auf: Geld weg und Fahndung +15.`, p >= 1 ? `Bestechen (${fmt(bc)} Cr)` : 'Bestechen', p < 1 ? NEIN : G.credits >= bc || 'Zu wenig Geld', () => { G.credits -= bc; if (check('charisma', 5)) { wClear(L.sys); bewGive(L.sys, 3); msg('Der Beamte lässt einen Teil deiner Akte verschwinden.' + wRest(L.sys), '#7aff7a'); } else { G.wantedSys[L.sys] = w + 15; msg('Bestechungsversuch aufgeflogen! Fahndung +15.', '#ff5a5a'); sfx('alarm'); } renderStation(); }); }
+      if (w > 0) opt('🧹', 'Gemeinnützige Arbeit', `Du schrubbst 2 Tage lang Docks. Kostet kein Geld, aber Zeit (Missionsfristen!). Fahndung hier −${Math.round(Math.min(25, p))}.`, 'Arbeiten (2 Tage)', p < 1 ? NEIN : true, () => { G.day += 2; const d = wClear(L.sys, 25); msg(`Zwei harte Tage … Fahndung −${Math.round(d)}.`, '#7aff7a'); });
       const ill = Object.keys(G.ship.cargo).filter(g => GOODS[g].illegal && G.ship.cargo[g] > 0); const tons = ill.reduce((n, g) => n + G.ship.cargo[g], 0);
-      if (w > 0 && tons) opt('📦', 'Schmuggelware abgeben', `Du übergibst ${tons} t illegale Ware freiwillig. Fahndung hier −${Math.min(w, tons * 4)}, Föderation +2.`, 'Abgeben', true, () => { ill.forEach(g => { delete G.ship.cargo[g]; delete G.ship.buyPrices[g]; }); G.wantedSys[L.sys] = Math.max(0, w - tons * 4); G.rep.fed += 2; });
-      if (w > 0) opt('🎯', 'Für die Polizei jagen', 'Jeder abgeschossene Pirat in diesem System senkt die Fahndung um 4, ein Boss um 40. Piratenjagd-Aufträge halbieren sie zusätzlich.', 'Verstanden', true, () => msg('Jage Piraten in diesem System, um deine Fahndung zu senken.', '#9ad8ff'));
+      if (w > 0 && tons) opt('📦', 'Schmuggelware abgeben', `Du übergibst ${tons} t illegale Ware freiwillig. Fahndung hier −${Math.round(Math.min(p, tons * 4))}, Föderation +2.`, 'Abgeben', true, () => { ill.forEach(g => { delete G.ship.cargo[g]; delete G.ship.buyPrices[g]; }); wClear(L.sys, tons * 4); G.rep.fed += 2; });
+      if (w > 0) opt('🎯', 'Für die Polizei jagen', 'Jeder abgeschossene Pirat in diesem System senkt die Fahndung um 4, ein Boss um 40. Piratenjagd-Aufträge halbieren sie zusätzlich. Das wirkt immer, bis ganz auf 0.', 'Verstanden', true, () => msg('Jage Piraten in diesem System, um deine Fahndung zu senken.', '#9ad8ff'));
     } else {
-      const wash = 2000 + Math.round(total * 30);
-      if (total > 0) opt('🪪', 'Identität waschen', 'Ein Fälscher löscht dich aus allen Datenbanken. Fahndung überall auf 0. Piraten +2.', `Bezahlen (${fmt(wash)} Cr)`, G.credits >= wash || 'Zu wenig Geld', () => { G.credits -= wash; for (const k in G.wantedSys) G.wantedSys[k] = 0; G.rep.pirates += 2; msg('Neue Identität. Niemand sucht dich mehr.', '#7aff7a'); });
-      const top = list.slice().sort((a, b) => wantedIn(b) - wantedIn(a))[0];
-      if (top) opt('💻', `Polizeidatenbank hacken (${SYSTEMS[top].name})`, `Günstig, aber riskant (Technik-Probe). Erfolg: Fahndung dort auf 0. Misserfolg: +10.`, 'Hacken (600 Cr)', G.credits >= 600 || 'Zu wenig Geld', () => { G.credits -= 600; if (check('tech', 4)) { G.wantedSys[top] = 0; msg('Hack erfolgreich! Akte gelöscht.', '#7aff7a'); } else { G.wantedSys[top] = wantedIn(top) + 10; msg('Hack entdeckt! Fahndung +10.', '#ff7a7a'); } });
-      if (total > 0) opt('🕳', 'Untertauchen', 'Du versteckst dich 3 Tage in den Slums. Fahndung überall −15. Kostet Zeit.', 'Untertauchen (3 Tage)', true, () => { G.day += 3; for (const k in G.wantedSys) G.wantedSys[k] = Math.max(0, G.wantedSys[k] - 15); });
+      const pay = list.filter(k => wPayable(k) >= 1), NEIN = 'Das reicht hier nicht mehr', wash = pay.reduce((n, k) => n + wCost(k, 0.75), 2000);
+      if (total > 0) opt('🪪', 'Identität waschen', 'Ein Fälscher löscht dich aus den Datenbanken, so gut es geht. Kleine Fahndungen fallen auf 0, große auf die Hälfte. Piraten +2.', pay.length ? `Bezahlen (${fmt(wash)} Cr)` : 'Bezahlen', !pay.length ? NEIN : G.credits >= wash || 'Zu wenig Geld', () => { G.credits -= wash; pay.forEach(k => wClear(k)); G.rep.pirates += 2; msg('Neue Identität.', '#7aff7a'); });
+      const top = pay.slice().sort((a, b) => wantedIn(b) - wantedIn(a))[0];
+      if (top) { const hc = Math.max(600, wCost(top, 0.2)); opt('💻', `Polizeidatenbank hacken (${SYSTEMS[top].name})`, `Günstig, aber riskant (Technik-Probe). Erfolg: Fahndung dort auf ${Math.round(wCap(top))}. Misserfolg: +10.`, `Hacken (${fmt(hc)} Cr)`, G.credits >= hc || 'Zu wenig Geld', () => { G.credits -= hc; if (check('tech', 4)) { wClear(top); msg('Hack erfolgreich!' + wRest(top), '#7aff7a'); } else { G.wantedSys[top] = wantedIn(top) + 10; msg('Hack entdeckt! Fahndung +10.', '#ff7a7a'); } }); }
+      if (total > 0) opt('🕳', 'Untertauchen', 'Du versteckst dich 3 Tage in den Slums. Fahndung überall −15, bei großen Fahndungen höchstens bis zur Hälfte. Kostet Zeit.', 'Untertauchen (3 Tage)', pay.length ? true : NEIN, () => { G.day += 3; pay.forEach(k => wClear(k, 15)); });
       if (!total) opt('😎', 'Hier fragt niemand nach', 'In gesetzlosen Raumhäfen gibt es keine Polizei. Falls du gesucht wirst, kannst du hier deine Identität waschen.', 'OK', true, () => {});
     }
     const i = section(body, 'Gut zu wissen');
-    i.innerHTML += `<ul class="tips"><li>Jedes System hat seine <b>eigene Fahndung</b>.</li><li>Sie sinkt langsam von selbst – schneller, wenn du das System verlässt.</li><li>Ab <b>30</b> greift die Polizei an, ab <b>50</b> verweigern sichere Stationen die Landung.</li><li>Per <b>Funk (V)</b> kannst du einer Polizeistreife die Strafe direkt zahlen.</li></ul>`;
+    i.innerHTML += `<ul class="tips"><li>Jedes System hat seine <b>eigene Fahndung</b>.</li><li>Sie sinkt langsam von selbst – schneller, wenn du das System verlässt.</li><li>Ab <b>30</b> greift die Polizei an, ab <b>50</b> verweigern sichere Stationen die Landung.</li><li>Per <b>Funk (V)</b> kannst du einer Polizeistreife die Strafe direkt zahlen.</li><li>Unter Fahndung <b>${BEW_FREI}</b> kannst du alles bezahlen. Darüber deckt Geld nur die Hälfte des höchsten Standes.</li><li>Während der <b>Bewährung</b> hält die Polizei still. Eine neue Straftat beendet sie sofort.</li></ul>`;
   }
 
   // ---------- Bar ----------
@@ -19021,8 +19087,8 @@ const UI = (() => {
           ['🎭 „Das muss eine Verwechslung sein!“', 0.03 + sk('charisma') * 0.015, 'Hm … die Kennung ist wirklich unscharf. Eine Landung, unter Vorbehalt.'],
           hasMed ? ['💊 „Ich habe dringend benötigte Medizin an Bord!“', 0.14 + sk('charisma') * 0.02, 'Medizin? Dann landen Sie. Die Kranken gehen vor.'] : null,
         ].filter(Boolean), wm, ['Das sagen alle. Abgelehnt.', 'Netter Versuch. Nein.', 'Sparen Sie sich die Märchen. Abgelehnt.']);
-        const fine = Math.round(G.wanted * 40 + 400);
-        ch.push({ t: `💰 Kaution hinterlegen (${fmt(fine)} Cr)`, disabled: G.credits < fine ? 'Zu wenig Geld' : '', title: 'Fahndung sinkt unter 50 und du darfst heute landen', fx: () => { G.credits -= fine; G.wanted = Math.min(G.wanted, 45); tempOK('Kaution ist eingegangen. Ihre Fahndung wurde herabgestuft.'); } });
+        const fine = wCost(L.sys, 1) + 400 + Math.round(Math.min(G.wanted, wCap(L.sys)) * 10);
+        ch.push({ t: `💰 Kaution hinterlegen (${fmt(fine)} Cr)`, disabled: G.credits < fine ? 'Zu wenig Geld' : '', title: 'Fahndung sinkt so weit, wie es mit Geld geht, und du darfst heute landen', fx: () => { G.credits -= fine; wClear(L.sys); bewGive(L.sys, 3); tempOK('Kaution ist eingegangen. Klären Sie den Rest mit der Behörde.'); } });
       } else {
         const war = own && atWar(G.faction, own);
         text = `<p>„Hier ${esc(L.name)}${F ? ` (${F.icon} ${esc(F.name)})` : ''}. ${war ? `Ihre Fraktion befindet sich im <b>Krieg</b> mit uns.` : `Ihr Ruf bei uns ist <b>miserabel</b> (${Math.round(G.rep[own] || 0)}).`} Landung abgelehnt.“</p><p class="muted"><small>💡 Grund: ${war ? 'Krieg zwischen deiner Fraktion und dem Systembesitzer.' : 'Ruf −50 oder schlechter beim Systembesitzer.'} Auf jeder anderen Station kannst du unter 🏛 Politik ein Treffen mit dieser Fraktion vereinbaren und die Sache klären.</small></p>`;
@@ -19315,6 +19381,7 @@ const UI = (() => {
         ${m.type === 'mine' ? row('⛏ Abbau', `${m.mined || 0}/${m.qty} t ${GOODS[m.good].name} · ${FIELDS[m.sys].name}`) : ''}
         ${m.target ? row('💀 Gesucht', esc(m.target) + (m.escorts ? ` mit ${m.escorts} Begleitschiff(en)` : '')) : ''}
         ${m.diff != null ? row('⚔ Schwierigkeit', `<span class="diffbadge ${DIFF[m.diff].cls}">${DIFF[m.diff].icon} ${DIFF[m.diff].name}</span> ${v ? `<span class="${v.cls}">${v.icon} ${v.text}</span>` : ''}`) : ''}
+        ${m.bew ? row('⚖ Bewährung', `Erfolg: <span class="green">Fahndung in ${esc(SYSTEMS[m.bew].name)} −${bewGain(m.bew)}</span> · Scheitern: <span class="red">Bewährung vorbei</span><br><small>Bis dahin hält die Polizei dort still, solange du keine neue Straftat begehst.</small>`) : ''}
         ${m.envoy ? row('🤝 Ruf', `Erfolg: <span class="green">${FACTIONS[m.cf].name} mindestens +${envGain(m.cf)}</span> · Scheitern: <span class="red">−3</span><br><small>Bis dahin freies Geleit: Ihre Schiffe lassen dich in Ruhe, solange du nicht zuerst schießt.</small>`) : m.cf ? row('🤝 Ruf', `Erfolg: <span class="green">${FACTIONS[m.cf].name} +${3 + (m.premium ? 3 : 0)}</span> (+1 bis +2 bei 4–5 ★) · Scheitern: <span class="red">−${3 + (m.premium ? 3 : 0)}</span>`) : ''}
         ${row('⭐ Bewertung', '<small>Schnell liefern und wenig Schaden nehmen gibt mehr Sterne und Trinkgeld.</small>')}
       </table>
@@ -19489,13 +19556,13 @@ const UI = (() => {
     } else if (n.kind === 'police') {
       const pir = commPiratesNear(n, 2500).concat(W.npcs.filter(o => !o.dead && o.kind !== 'police' && hostileToPlayer(o) && o.kind !== 'pirate' && Math.hypot(o.x - G.pos.x, o.y - G.pos.y) < 2000));
       if (G.wanted > 0) {
-        const fine = Math.round(G.wanted * 45 * (1 - Math.min(0.6, perkFx('fine'))));
-        text = `„Hier ${esc(n.name)}. Gegen Sie liegt eine Fahndung vor (Stufe ${Math.round(G.wanted)}). Zahlen Sie Ihre Strafe oder wir eröffnen das Feuer.“`;
+        const S0 = G.sys, fine = wCost(S0, 1.1), offen = wPayable(S0) >= 1, safe = bewSafe(S0), give = Math.max(300, offen ? Math.round(fine * 0.8) : Math.round(G.wanted * 15)); const bis = () => { const r = Math.round(G.wanted); return r > 0 ? `<p class="gold">Fahndung jetzt ${r}. Bis Tag ${G.bew[S0].until} bist du auf Bewährung, den Rest musst du dir abarbeiten.</p>` : ''; };
+        text = `„Hier ${esc(n.name)}. Gegen Sie liegt eine Fahndung vor (Stufe ${Math.round(G.wanted)}). ${safe ? `Sie sind auf Bewährung, bis Tag ${G.bew[S0].until}. Machen Sie etwas daraus.` : offen ? 'Zahlen Sie Ihre Strafe oder wir eröffnen das Feuer.' : 'Mit Geld ist das nicht mehr getan. Ergeben Sie sich oder wir eröffnen das Feuer.'}“`;
         const cops = () => W.npcs.filter(o => o.kind === 'police');
-        ch.push({ t: `Strafe zahlen (${fmt(fine)} Cr)`, disabled: G.credits < fine ? 'Zu wenig Geld' : '', fx: () => { G.credits -= fine; G.wanted = 0; cops().forEach(o => o.hitBy = null); feudEnd('police'); logEvent('Strafe an die Polizei bezahlt.'); reply('<p>„Danke für Ihre Kooperation. Guten Flug.“</p>', false); } });
-        if (once('bribe')) { const br = Math.round(fine * 0.6); ch.push({ t: `💰 Bestechen (${fmt(br)} Cr) [Charisma]`, disabled: G.credits < br ? 'Zu wenig Geld' : '', fx: () => { n.comm.bribe = 1; const ok = Math.random() < 0.15 + sk('charisma') * 0.08 - sec * 0.05; if (ok) { G.credits -= br; G.wanted = 0; cops().forEach(o => o.hitBy = null); feudEnd('police'); } else { G.wanted += 10; n.hitBy = 'player'; } reply(ok ? '<p>„… Ich habe nichts gesehen. Und Sie haben mich nie angefunkt.“</p>' : '<p>„Bestechung eines Beamten?! Das kommt in Ihre Akte!“</p><p class="red">Fahndung +10. Die Streife greift an!</p>', false); } }); }
-        if (once('excuse')) ch.push({ t: '🗣 Ausrede vorbringen [Charisma]', fx: () => { n.comm.excuse = 1; const ok = check('charisma', 6); if (ok) G.wanted = Math.round(G.wanted * 0.6); else n.hitBy = 'player'; reply(ok ? '<p>„Hm … klingt plausibel. Ich reduziere den Eintrag. Aber passen Sie auf.“</p><p class="green">Fahndung um 40 % gesenkt.</p>' : '<p>„Das glauben Sie doch selbst nicht. Feuer frei!“</p>', false); } });
-        ch.push({ t: '🏳 Ergeben <small>(Strafe + Beschlagnahmung)</small>', fx: () => { const ill = illegalAboard(); ill.forEach(k => { G.ship.cargo[k] = 0; }); const pay = Math.min(G.credits, Math.round(fine * 0.8)); G.credits -= pay; G.wanted = 0; cops().forEach(o => o.hitBy = null); feudEnd('police'); logEvent('Der Polizei ergeben.'); reply(`<p>„Vernünftig. Wir beschlagnahmen ${ill.length ? 'Ihre illegale Ware und ' : ''}${fmt(pay)} Cr. Sie sind frei.“</p>`, false); } });
+        if (offen) ch.push({ t: `Strafe zahlen (${fmt(fine)} Cr)${wCap(S0) ? ` <small>(Fahndung auf ${wCap(S0)})</small>` : ''}`, disabled: G.credits < fine ? 'Zu wenig Geld' : '', fx: () => { G.credits -= fine; wClear(S0); bewGive(S0, BEW_TAGE); cops().forEach(o => o.hitBy = null); feudEnd('police'); logEvent('Strafe an die Polizei bezahlt.'); reply('<p>„Danke für Ihre Kooperation. Guten Flug.“</p>' + bis(), false); } });
+        if (offen && once('bribe')) { const br = Math.round(fine * 0.6); ch.push({ t: `💰 Bestechen (${fmt(br)} Cr) [Charisma]`, disabled: G.credits < br ? 'Zu wenig Geld' : '', fx: () => { n.comm.bribe = 1; const ok = Math.random() < 0.15 + sk('charisma') * 0.08 - sec * 0.05; if (ok) { G.credits -= br; wClear(S0); bewGive(S0, 3); cops().forEach(o => o.hitBy = null); feudEnd('police'); } else { G.wanted += 10; n.hitBy = 'player'; } reply(ok ? '<p>„… Ich habe nichts gesehen. Und Sie haben mich nie angefunkt.“</p>' + bis() : '<p>„Bestechung eines Beamten?! Das kommt in Ihre Akte!“</p><p class="red">Fahndung +10. Die Streife greift an!</p>', false); } }); }
+        if (offen && !safe && once('excuse')) ch.push({ t: '🗣 Ausrede vorbringen [Charisma]', fx: () => { n.comm.excuse = 1; const ok = check('charisma', 6); const w0 = G.wanted; if (ok) wClear(S0, w0 * 0.4); else n.hitBy = 'player'; const ab = Math.round(w0 - G.wanted); reply(ok ? `<p>„Hm … klingt plausibel. Ich reduziere den Eintrag. Aber passen Sie auf.“</p><p class="green">Fahndung −${ab}.</p>` : '<p>„Das glauben Sie doch selbst nicht. Feuer frei!“</p>', false); } });
+        if (!safe) ch.push({ t: `🏳 Ergeben <small>(${fmt(Math.min(G.credits, give))} Cr + Beschlagnahmung)</small>`, fx: () => { const ill = illegalAboard(); ill.forEach(k => { G.ship.cargo[k] = 0; }); const pay = Math.max(0, Math.min(G.credits, give)); G.credits -= pay; wClear(S0); bewGive(S0, 5); cops().forEach(o => o.hitBy = null); feudEnd('police'); logEvent('Der Polizei ergeben.'); reply(`<p>„Vernünftig. Wir beschlagnahmen ${ill.length ? 'Ihre illegale Ware und ' : ''}${fmt(pay)} Cr. Sie können gehen.“</p>` + bis(), false); } }); ch.push({ t: '⚖ „Wie kann ich das wiedergutmachen?“', fx: () => { reply(`<p>„Holen Sie sich in einer Behörde einen Bewährungsauftrag, egal in welchem System. Und jeder Pirat, den Sie hier vom Himmel holen, spricht für Sie.“</p>${tip('Bewährungsauftrag: Fahndung −' + bewGain(S0) + '. Pirat −4, Boss −40.')}`); } });
       } else {
         text = pir.length ? `„Hier ${esc(n.name)}. Wir sehen Feindkontakt bei Ihnen. Brauchen Sie Unterstützung?“` : `„Hier ${esc(n.name)}. ${pick(['Alles in Ordnung, Pilot?', 'Guten Flug. Melden Sie verdächtige Aktivitäten.', 'Polizeistreife im Dienst. Womit können wir helfen?'])}“`;
         if (!n.escort) ch.push({ t: pir.length ? '🚨 Um Hilfe bitten (Angreifer bekämpfen)' : '🛡 Begleitschutz anfordern (60 s)', disabled: (G.rep.fed || 0) < -10 ? 'Dein Ruf bei der Föderation ist zu schlecht' : (!pir.length && W.escortCd && W.t < W.escortCd) ? `Erst in ${Math.ceil(W.escortCd - W.t)} s wieder` : '', fx: () => { if (!pir.length) W.escortCd = W.t + 120; startEscort(n, pir.length ? 60 : 60); addXP(1); reply(pir.length ? '<p>„Verstanden! Wir nehmen die Angreifer ins Visier.“</p>' : '<p>„In Ordnung, wir begleiten Sie ein Stück.“</p>', false); } });
@@ -20448,7 +20515,7 @@ ${NEW_GALS()}
       <li><b>☠ Piraten (feindlich):</b> Freikaufen, Fracht als Tribut abwerfen (Hälfte der Ladung), Drohen, Bluffen („Die Polizei ist unterwegs!“ – klappt sicher, wenn wirklich Polizei in der Nähe ist), Provozieren (−40 % Schild). Ist der Pirat schwer beschädigt: <b>Kapitulation fordern</b> → Fracht + Lösegeld. Mit gutem Piratenruf: <b>Piratenkodex</b> berufen.</li>
       <li><b>🏴 Piraten (befreundet):</b> Beute-Gerüchte, lohnende Ziele (Wegpunkt zum nächsten Frachter), als Begleitschutz anheuern.</li>
       <li><b>👮 Polizei:</b> Um Hilfe bitten, wenn du angegriffen wirst, oder Begleitschutz (60 s), nach gesuchten Schiffen fragen (Wegpunkt), Fahndungsstatus abfragen, freiwillig scannen lassen (sauber = +2 Ruf Föderation).</li>
-      <li><b>🚨 Polizei bei Fahndung:</b> Strafe zahlen, Bestechen (riskant), Ausrede (−40 % Fahndung bei Erfolg) oder Ergeben (illegale Ware wird beschlagnahmt).</li>
+      <li><b>🚨 Polizei bei Fahndung:</b> Strafe zahlen, Bestechen (riskant), Ausrede (bis −40 % Fahndung bei Erfolg) oder Ergeben (illegale Ware wird beschlagnahmt, danach 5 Tage Bewährung).</li>
       <li><b>🛡 Eigene Fraktion:</b> Begleitschutz (90 s), Notreparatur (+30 % Hülle, 1× pro Tag), Feinde in der Nähe melden lassen. <b>Neutrale Fraktion:</b> Lage, Spende für Ruf. <b>Feindliche Fraktion:</b> nur Wegzoll oder Überreden.</li>
       <li><b>🎯 Kopfgeldziele:</b> Kapitulation fordern, Provozieren oder ein <b>Schmiergeld-Angebot</b> anhören (Geld nehmen und laufen lassen kostet Ruf bei der Föderation).</li>
       <li><b>Bosse:</b> Sie verhöhnen dich. <b>„Provozieren“</b> (Charisma-Probe) schwächt ihre Schilde, <b>„Um Gnade bitten“</b> klappt selten.</li>
@@ -20652,7 +20719,7 @@ ${NEW_GALS()}
       <li><b>💬 Gerüchte:</b> Ab und zu hörst du von etwas Besonderem: einer verlassenen Station, einem Kometen, einem Funksignal, einer seltenen Welt. Diese Orte gibt es wirklich. <b>📍 Auf der Karte markieren</b> setzt einen Wegpunkt, <b>🔖 Im Logbuch merken</b> notiert ein Gerücht. Beides ist freiwillig, es gibt keinen Auftrag und keine Belohnung.</li>
       <li><b>Jede Bar ist anders:</b> klein und eng auf Außenposten, hell und etwas belebter auf großen Stationen und an wichtigen Handelsrouten. Bedient werden alle gleich.</li>
     </ul>` },
-  { t: '👮 Stationsmenü: Behörde', k: 'menü behörde polizei fahndung strafe zahlen wanted', h: `<p>Zeigt deine Fahndung in allen Systemen und alle Wege, sie hier loszuwerden. Siehe auch <b>Fahndung & Polizei</b>.</p>` },
+  { t: '👮 Stationsmenü: Behörde', k: 'menü behörde polizei fahndung strafe zahlen wanted', h: `<p>Zeigt deine Fahndung in allen Systemen und alle Wege, sie hier loszuwerden. Die Spalte „Mit Geld bis“ sagt dir, wie weit Bezahlen hilft. Siehe auch <b>Fahndung & Polizei</b>.</p>` },
   { t: '👤 Stationsmenü: Pilot', k: 'menü pilot profil fähigkeiten skill punkte ruf statistik missionen abbrechen aktiv', h: `<p>Dein Pilot mit <b>Stufe</b>, <b>Erfahrung</b> und <b>Fähigkeiten</b>. Neue Fähigkeitspunkte verteilst du hier mit <b>+</b>. Außerdem: Ruf bei den Fraktionen, aktive Missionen (Route setzen oder abbrechen) und Statistik. Alles über dein Schiff und deinen Laderaum steht in der 🔧 Werft.</p><p><b>Missionen:</b> Alle angenommenen Missionen mit <b>▶ Aktiv setzen</b> (Route dorthin) und <b>✖ Abbrechen</b>. Abbrechen kostet etwas Ruf bei der Händlergilde (außer bei illegalen Aufträgen). Abbrechen geht auch in der Karte über das ✖ neben der Mission.</p>` },
   { t: '📜 Stationsmenü: Logbuch & ⚙ Menü', k: 'menü logbuch speichern laden optionen ton einstellungen anleitung hauptmenü', h: `<p>Das <b>Logbuch</b> zeigt oben deine <b>🔭 Entdeckungen</b> (siehe Kapitel „Entdeckungen im All“) und darunter alles Wichtige, was du erlebt hast. Unter <b>Menü</b> findest du Speichern & Laden, die Optionen (Ton, Start von Hand, Flughilfe, Steuerung anpassen) und diese Spielanleitung.</p>` },
   { t: '📋 Missionsarten', k: 'missionen aufklärung wartung bergung suche patrouille verteidigung verfolgung rennen wettflug rundtour treffen piratennest minen arena abschleppen kontrolle fracht passagiere vip kopfgeld piratenjagd schmuggel überfall schwierigkeit leicht schwer einschätzung', h: `
@@ -20751,13 +20818,17 @@ ${einGuide()}
     </ul>
     <p><b>So wirst du sie los:</b></p>
     <ul>
-      <li>💶 <b>Strafe zahlen</b> (Behörde, sichere Stationen) – auch für andere Systeme gegen Gebühr.</li>
+      <li><b>⚖ Geld hat Grenzen:</b> Lag deine Fahndung in einem System immer <b>unter 60</b>, kannst du alles bezahlen. War sie höher, deckt Geld nur die <b>Hälfte</b> des höchsten Standes, seit deine Akte dort zuletzt leer war. Beispiel: Bei 200 kommst du mit Geld bis 100. Das gilt auch für Bestechung, Fälscher, Hacken, Untertauchen und gemeinnützige Arbeit. Den Rest musst du dir verdienen.</li>
+      <li><b>⚖ Bewährungsaufträge</b> (Behörde, auch für andere Systeme): Piraten vertreiben, Menschen retten, Hilfsgüter liefern, Konvois schützen oder Akten überbringen. Jeder senkt die Fahndung um ein <b>Viertel</b> des höchsten Standes, mindestens um 25. Hast du die Hälfte bezahlt, reichen also zwei Aufträge. Der Lohn ist klein. Es gibt sie auch, wenn du gar nichts zahlen willst.</li>
+      <li><b>🕊 Bewährung:</b> Nach dem Bezahlen (10 Tage), nach Kaution oder Bestechung (3 Tage) und während eines Bewährungsauftrags halten Polizei und T.R.U. in diesem System still, und du darfst landen. Eine neue Straftat beendet die Bewährung sofort. Brichst du den Auftrag ab oder scheiterst du, ist sie ebenfalls vorbei.</li>
+      <li>💶 <b>Strafe zahlen</b> (Behörde, sichere Stationen) – auch für andere Systeme gegen Gebühr. Der Preis je Punkt steigt mit dem <b>Gesuchtgrad</b>:
+        <ul><li>unter 10: 40 Cr · ★ Verdächtig: 50 Cr · ★★ Gesucht: 80 Cr</li><li>★★★ Großfahndung: 140 Cr · ★★★★ Schwerpunktfahndung: 220 Cr</li><li>★★★★★ T.R.U. alarmiert: 350 Cr · ☠ Staatsfeind: 500 Cr</li><li>Skills und Rang-Boni für niedrigere Strafen senken den Preis. Jagst du zuerst Piraten, sinkt der Gesuchtgrad und damit auch der Preis.</li></ul></li>
       <li>🤫 <b>Beamten bestechen</b> (Behörde) – kostet ca. halb so viel wie die Strafe, Charisma-Probe. Fliegt es auf: Geld weg, Fahndung +15.</li>
-      <li>🖋 <b>Fälscher</b> in <b>Anarchie-Systemen</b> (statt Behörde): gefälschte Papiere je System (ca. 45 % des Polizeipreises), <b>Komplettpaket</b> für alle Systeme oder eine <b>Billigfälschung</b> (sehr günstig, 30 % Risiko: Fahndung überall +5).</li>
+      <li>🖋 <b>Fälscher</b> in <b>Anarchie-Systemen</b> (statt Behörde): gefälschte Papiere je System (ca. 45 % des Polizeipreises), <b>Komplettpaket</b> für alle Systeme oder eine <b>Billigfälschung</b> (sehr günstig, wirkt überall, 30 % Risiko: Fahndung überall +5).</li>
       <li>🧹 <b>Gemeinnützige Arbeit</b> – kostet 2 Tage, Fahndung −25.</li>
       <li>📦 <b>Schmuggelware abgeben</b> – illegale Fracht freiwillig übergeben.</li>
-      <li>🎯 <b>Piraten jagen</b> – jeder Pirat −4, ein Boss −40. Piratenjagd- und Kopfgeld-Missionen halbieren die Fahndung.</li>
-      <li>📡 <b>Funk (V)</b> an eine Polizeistreife – Strafe direkt zahlen.</li>
+      <li>🎯 <b>Piraten jagen</b> – jeder Pirat −4, ein Boss −40. Piratenjagd- und Kopfgeld-Missionen halbieren die Fahndung. Das wirkt immer, bis ganz auf 0.</li>
+      <li>📡 <b>Funk (V)</b> an eine Polizeistreife – Strafe direkt zahlen (10 % teurer) oder dich ergeben. Ergeben geht immer und bringt 5 Tage Bewährung.</li>
       <li>🪪 <b>Identität waschen</b>, 💻 <b>Datenbank hacken</b> oder 🕳 <b>Untertauchen</b> in Piraten-Raumhäfen.</li>
       <li>⏳ Mit der Zeit sinkt sie von selbst: im All etwa 1 Punkt pro Minute im aktuellen System. Bei jedem Sprung sinkt sie um 2, aber nur in Systemen, die mindestens 3 Sprünge entfernt sind. Hin- und Herspringen am Tatort und der Notsprung senken sie nicht.</li>
     </ul>` },
@@ -20867,7 +20938,7 @@ ${einGuide()}
       <li><b>🎁 Etwas beisteuern</b> (Ruf 0 bis 49): 1.000 Cr für +5 Ruf, alle fünf Tage.</li>
     </ul>
     <p><b>Freies Geleit</b> gilt mit Schutzbrief und solange ein Gefallen läuft: Die Kriegsschiffe der Fraktion greifen dich nicht an, und du darfst in ihren Systemen landen. Ihr Hauptquartier bleibt bei Feindschaft geschlossen. Schießt du zuerst auf eines ihrer Schiffe, ist das Geleit vorbei und du verlierst zusätzlich 5 Ruf. Bei der Roten Klinge gilt das freie Geleit auch für normale Piraten. Dauerhaft lassen sie dich ab Ruf 25 in Ruhe. Gesuchte Bosse und Gegner aus deinen Aufträgen halten sich nie daran.</p>
-    <p>Eine Fahndung löscht ein Treffen nicht. Dafür musst du deine Strafe bezahlen.</p>` },
+    <p>Eine Fahndung löscht ein Treffen nicht. Dafür gehst du zur Behörde: Strafe zahlen und, bei großen Fahndungen, Bewährungsaufträge erledigen.</p>` },
   { t: '🏛 Politik & Diplomatie', k: 'politik diplomatie krieg frieden bündnis waffenstillstand nachrichten beziehung fraktion beitreten rang sold kriegsrat sabotage kurier verhandlung akte geschichte gründung boni bonus rang-boni', h: `
     <p>Stationsmenü <b>🏛 Politik</b>: alles über Fraktionen, Krieg und Frieden.</p>
     <ul>
@@ -21248,7 +21319,7 @@ ${bossGuide()}
         <li><b>Besondere Technik:</b> schwere Laserstrahlen, Schildprojektoren, Schutzkuppel, Raketenschwärme, Störfeld und EMP.</li>
         <li>Alle Schiffe mit Bild und Werten stehen in der <b>📚 Schiffs-Chronik</b>.</li></ul></li>
       <li><b>Wie kommt man davon?</b>
-        <ul><li>Fahndung senken: Strafe zahlen, Kaution, Bestechen oder Ausrede (siehe „🚨 Fahndung & Polizei“).</li>
+        <ul><li>Fahndung senken: Strafe zahlen, Bewährungsaufträge, Kaution, Bestechen oder Ausrede (siehe „🚨 Fahndung & Polizei“).</li>
         <li>In ein ☠ Anarchie-System fliehen.</li>
         <li><b>Notsprung</b> am Sprungtor (J oder Leertaste): schwer, aber möglich. Danach haben die Verfolger etwa 2 Minuten deine Spur verloren.</li></ul></li>
     </ul>` };
@@ -21459,6 +21530,7 @@ ${bossGuide()}
     <h4>Gesetz</h4>
     <ul>
       <li>Fahndungsstufen ab 10 / 30 / 60 / 150 / 300 / 500 Punkten (gilt je System). Polizei angreifen +15, abschießen +35. Notwehr, Piraten und Feinde der Polizei: keine Fahndung.</li>
+      <li>Strafe je Punkt: 40 / 50 / 80 / 140 / 220 / 350 / 500 Cr, je nach Gesuchtgrad. Ab einem Höchststand von 60 deckt Geld nur die Hälfte. Bewährungsauftrag: −25 % des Höchststands, mindestens −25.</li>
       <li>Fahndung sinkt bei jedem Sprung um 2 – nur in Systemen, die mindestens 3 Sprünge entfernt sind.</li>
       <li>Notsprung: 6 s laden (9 s mit T.R.U. in der Nähe), im Umkreis von 260 m um das Tor bleiben (430 m an einem Galaxie-Portal). Danach ca. 2 Minuten keine T.R.U.-Wellen im Zielsystem. Die Fahndung sinkt dadurch nicht.</li>
       <li>Versicherung: −20 % Credits, Fracht weg, Fahndung im System halbiert, +1 Tag.</li>
@@ -21479,7 +21551,7 @@ ${bossGuide()}
     <ul>
       <li><b>Ich komme nicht weg, der Tank ist leer.</b> Drücke <b>U</b> für das Notfall-Menü (siehe „⛽ Treibstoff & Notfall“).</li>
       <li><b>Ein Teil lässt sich nicht einbauen.</b> Meist reicht die Energie nicht, die Modulklasse ist zu groß oder der Modultyp ist schon eingebaut (siehe „⚡ Energie & Überlast“).</li>
-      <li><b>Die Polizei greift mich an.</b> Du wirst in diesem System gesucht. Bezahle die Strafe in der Behörde, fliehe in ein Anarchie-System oder springe weg (siehe „🚨 Fahndung & Polizei“).</li>
+      <li><b>Die Polizei greift mich an.</b> Du wirst in diesem System gesucht. Bezahle die Strafe in der Behörde oder hol dir dort einen Bewährungsauftrag, dann hält die Polizei still. Sonst fliehe in ein Anarchie-System oder springe weg (siehe „🚨 Fahndung & Polizei“).</li>
       <li><b>Die T.R.U. ist da – was tun?</b> Fliehen ist schwer, aber möglich: Notsprung am Sprungtor (siehe „⬢ Fahndungsstufen & T.R.U.“).</li>
       <li><b>Meine Laser feuern nicht mehr.</b> Sie sind überhitzt. Warten, bis die Wärme unter 30 % ist.</li>
       <li><b>Gegner halten so viel aus.</b> Gegner wachsen mit deiner Feuerkraft mit (siehe „📈 Gegnerstärke“). Wähle die passende Waffenart.</li>
